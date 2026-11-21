@@ -92,6 +92,7 @@ class MentionsCog(commands.Cog):
     @commands.slash_command(
         name="mention",
         description=localized("commands.mention.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     async def mention(self, inter: disnake.ApplicationCommandInteraction):
         # Command group

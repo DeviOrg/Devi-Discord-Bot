@@ -5,6 +5,7 @@ from disnake import TextInputStyle
 from disnake.ext import commands
 
 import i18n
+from i18n import LocaleObject
 from db import db_cursor
 from emojis import get_component_emoji
 from discord_i18n import localized
@@ -16,47 +17,21 @@ from paths import env_bool, env_var
 DEFAULT_NAME_TEMPLATE = env_var("DEFAULT_NAME_TEMPLATE", "[user]`s channel")
 ADMINS_CAN_MANAGE_TEMP_CHANNELS = env_bool("ADMINS_CAN_MANAGE_TEMP_CHANNELS", "False")
 
-REGION_CHOICES = [
-    disnake.OptionChoice(name="Automatic", value="automatic"),
-    disnake.OptionChoice(name="Brazil", value="brazil"),
-    disnake.OptionChoice(name="Hong Kong", value="hongkong"),
-    disnake.OptionChoice(name="India", value="india"),
-    disnake.OptionChoice(name="Japan", value="japan"),
-    disnake.OptionChoice(name="Rotterdam", value="rotterdam"),
-    disnake.OptionChoice(name="Russia", value="russia"),
-    disnake.OptionChoice(name="Singapore", value="singapore"),
-    disnake.OptionChoice(name="South Africa", value="southafrica"),
-    disnake.OptionChoice(name="Sydney", value="sydney"),
-    disnake.OptionChoice(name="US Central", value="us-central"),
-    disnake.OptionChoice(name="US East", value="us-east"),
-    disnake.OptionChoice(name="US South", value="us-south"),
-    disnake.OptionChoice(name="US West", value="us-west"),
-]
+REGIONS = ["automatic", "brazil", "hongkong", "india", "japan", "rotterdam", "russia", "singapore", "southafrica", "sydney", "us-central", "us-east", "us-south", "us-west"]
 
+def region_choices(option_choices: bool = True, locale: LocaleObject = None):
+    return (
+        [disnake.OptionChoice(name=localized(f"temp_voices_cog.regions.{i}"), value=i) for i in REGIONS]
+        if option_choices else
+        [disnake.SelectOption(label=i18n.t(f"temp_voices_cog.regions.{i}", locale=locale), value=i) for i in REGIONS]
+    )
 
 # ------------------------------------------------------------------ logging
 
-
 def log_field(inter: disnake.Interaction, key: str, value: str) -> tuple[str, str]:
-    """Builds a localized (name, value) log field. `key` is the suffix of the
-    locale key temp_voices_cog.logs.field_<key>."""
     return i18n.t(f"temp_voices_cog.logs.field_{key}", locale=inter.guild_id), value
 
-
-async def log_voice(
-    inter: disnake.Interaction,
-    name: str,
-    channel: disnake.abc.GuildChannel,
-    fields: list[tuple[str, str]] | None = None,
-):
-    """
-    Sends a temp voice action log to the guild's log channel.
-
-    `name` is the suffix of the locale key temp_voices_cog.logs.<name> used as the
-    embed title. The acting user and the channel are always the first two fields.
-    The channel is logged by name + id (not by mention), because temp channels
-    are deleted when empty and a mention would turn into "#deleted-channel".
-    """
+async def log_voice(inter: disnake.Interaction, name: str, channel: disnake.abc.GuildChannel, fields: list[tuple[str, str]] | None = None):
     await send_log(
         inter.guild,
         i18n.t(f"temp_voices_cog.logs.{name}", locale=inter.guild_id),
@@ -80,7 +55,7 @@ def get_guild_config(guild_id: int) -> dict | None:
         )
         row = cur.fetchone()
 
-    if row is None:
+    if not row:
         return None
 
     return {
@@ -111,7 +86,7 @@ def get_temp_channel(channel_id: int) -> dict | None:
         )
         row = cur.fetchone()
 
-    if row is None:
+    if not row:
         return None
 
     return {"guild_id": row["guild_id"], "owner_id": row["owner_id"], "created_at": row["created_at"]}
@@ -150,7 +125,7 @@ def get_user_settings(user_id: int) -> dict:
         )
         row = cur.fetchone()
 
-    if row is None:
+    if not row:
         return {"name": None, "user_limit": None, "locked": False, "bitrate": None, "rtc_region": None}
 
     return {
@@ -362,7 +337,7 @@ class VoiceControlView(disnake.ui.View):
 
         region_select = disnake.ui.StringSelect(
             placeholder=i18n.t("temp_voices_cog.select_region_placeholder", locale=guild_id),
-            options=[disnake.SelectOption(label=c.name, value=c.value) for c in REGION_CHOICES],
+            options=region_choices(True, locale=guild_id),
             row=2,
         )
         region_select.callback = self.on_region_select
@@ -389,7 +364,7 @@ class VoiceControlView(disnake.ui.View):
 
     async def on_rename_button(self, inter: disnake.MessageInteraction):
         ctx = await self.cog.resolve_by_id(inter, self.channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         _, record = ctx
         if not self.cog.is_owner(inter, record):
@@ -398,7 +373,7 @@ class VoiceControlView(disnake.ui.View):
 
     async def on_limit_button(self, inter: disnake.MessageInteraction):
         ctx = await self.cog.resolve_by_id(inter, self.channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         _, record = ctx
         if not self.cog.is_owner(inter, record):
@@ -407,7 +382,7 @@ class VoiceControlView(disnake.ui.View):
 
     async def on_bitrate_button(self, inter: disnake.MessageInteraction):
         ctx = await self.cog.resolve_by_id(inter, self.channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         _, record = ctx
         if not self.cog.is_owner(inter, record):
@@ -421,7 +396,7 @@ class VoiceControlView(disnake.ui.View):
     async def on_manage_select(self, inter: disnake.MessageInteraction):
         action = inter.values[0]
         ctx = await self.cog.resolve_by_id(inter, self.channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         _, record = ctx
         if not self.cog.is_owner(inter, record):
@@ -450,7 +425,7 @@ class TempVoicesCog(commands.Cog):
             guild = self.bot.get_guild(record["guild_id"])
             channel = guild.get_channel(record["channel_id"]) if guild else None
 
-            if channel is None:
+            if not channel:
                 remove_temp_channel(record["channel_id"])
                 continue
 
@@ -467,10 +442,10 @@ class TempVoicesCog(commands.Cog):
     async def on_voice_state_update(self, member: disnake.Member, before: disnake.VoiceState, after: disnake.VoiceState):
         config = get_guild_config(member.guild.id)
 
-        if config and after.channel is not None and after.channel.id == config["lobby_channel_id"]:
+        if config and after.channel and after.channel.id == config["lobby_channel_id"]:
             await self._create_temp_channel(member, after.channel, config)
 
-        if before.channel is not None and before.channel != after.channel:
+        if before.channel and before.channel != after.channel:
             await self._maybe_delete_empty_channel(before.channel)
 
     async def _create_temp_channel(self, member: disnake.Member, lobby_channel: disnake.VoiceChannel, config: dict):
@@ -490,7 +465,7 @@ class TempVoicesCog(commands.Cog):
         }
         for target_id, allowed in overwrites_map.items():
             target = member.guild.get_member(target_id)
-            if target is not None:
+            if target:
                 overwrites[target] = disnake.PermissionOverwrite(connect=allowed)
 
         try:
@@ -521,7 +496,7 @@ class TempVoicesCog(commands.Cog):
     async def _maybe_delete_empty_channel(channel: disnake.abc.GuildChannel):
         if not isinstance(channel, disnake.VoiceChannel):
             return
-        if get_temp_channel(channel.id) is None:
+        if not get_temp_channel(channel.id):
             return
         if len(channel.members) > 0:
             return
@@ -549,12 +524,12 @@ class TempVoicesCog(commands.Cog):
     async def resolve_from_voice_state(inter: disnake.ApplicationCommandInteraction) -> tuple[disnake.VoiceChannel, dict] | None:
         """For slash commands: the channel is determined by where the author is CURRENTLY located."""
         voice_state = inter.author.voice
-        if voice_state is None or voice_state.channel is None:
+        if not voice_state or not voice_state.channel:
             await inter.response.send_message(i18n.t("temp_voices_cog.not_in_voice", locale=inter.guild_id), ephemeral=True)
             return None
 
         record = get_temp_channel(voice_state.channel.id)
-        if record is None:
+        if not record:
             await inter.response.send_message(i18n.t("temp_voices_cog.not_a_temp_channel", locale=inter.guild_id), ephemeral=True)
             return None
 
@@ -565,7 +540,7 @@ class TempVoicesCog(commands.Cog):
         """For panel buttons: the channel is already known (baked into the View)."""
         channel = inter.guild.get_channel(channel_id)
         record = get_temp_channel(channel_id)
-        if channel is None or record is None:
+        if not channel or not record:
             await inter.response.send_message(i18n.t("temp_voices_cog.channel_gone", locale=inter.guild_id), ephemeral=True)
             return None
         return channel, record
@@ -574,7 +549,7 @@ class TempVoicesCog(commands.Cog):
         """Sends the control panel for a temporary voice channel."""
 
         record = get_temp_channel(channel.id)
-        if record is None:
+        if not record:
             return None
 
         everyone_connect = channel.overwrites_for(channel.guild.default_role).connect
@@ -647,7 +622,7 @@ class TempVoicesCog(commands.Cog):
 
     async def action_rename(self, inter: disnake.Interaction, channel_id: int, name: str):
         ctx = await self.resolve_by_id(inter, channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         channel, record = ctx
         if not self.is_owner(inter, record):
@@ -669,7 +644,7 @@ class TempVoicesCog(commands.Cog):
 
     async def action_limit(self, inter: disnake.Interaction, channel_id: int, limit: int):
         ctx = await self.resolve_by_id(inter, channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         channel, record = ctx
         if not self.is_owner(inter, record):
@@ -692,7 +667,7 @@ class TempVoicesCog(commands.Cog):
 
     async def _set_lock(self, inter: disnake.Interaction, channel_id: int, target_locked: bool | None):
         ctx = await self.resolve_by_id(inter, channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         channel, record = ctx
         if not self.is_owner(inter, record):
@@ -702,7 +677,7 @@ class TempVoicesCog(commands.Cog):
         current_connect = channel.overwrites_for(everyone).connect
         currently_locked = current_connect is False
 
-        new_locked = (not currently_locked) if target_locked is None else target_locked
+        new_locked = (not currently_locked) if not target_locked else target_locked
 
         try:
             await channel.set_permissions(everyone, connect=not new_locked, reason=f"Access changed ({inter.author})")
@@ -718,14 +693,14 @@ class TempVoicesCog(commands.Cog):
 
     async def action_permission(self, inter: disnake.Interaction, channel_id: int, target_id: int, allowed: bool):
         ctx = await self.resolve_by_id(inter, channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         channel, record = ctx
         if not self.is_owner(inter, record):
             return await inter.response.send_message(i18n.t("temp_voices_cog.not_owner", locale=inter.guild_id), ephemeral=True)
 
         target = inter.guild.get_member(target_id)
-        if target is None:
+        if not target:
             return await inter.response.send_message(i18n.t("temp_voices_cog.member_not_found", locale=inter.guild_id), ephemeral=True)
 
         try:
@@ -750,14 +725,14 @@ class TempVoicesCog(commands.Cog):
 
     async def action_kick(self, inter: disnake.Interaction, channel_id: int, target_id: int):
         ctx = await self.resolve_by_id(inter, channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         channel, record = ctx
         if not self.is_owner(inter, record):
             return await inter.response.send_message(i18n.t("temp_voices_cog.not_owner", locale=inter.guild_id), ephemeral=True)
 
         target = inter.guild.get_member(target_id)
-        if target is None or target not in channel.members:
+        if not target or target not in channel.members:
             return await inter.response.send_message(i18n.t("temp_voices_cog.member_not_in_channel", locale=inter.guild_id), ephemeral=True)
 
         try:
@@ -768,16 +743,17 @@ class TempVoicesCog(commands.Cog):
         await inter.response.send_message(i18n.t("temp_voices_cog.kicked", locale=inter.guild_id, target=target.mention), ephemeral=True)
         return await log_voice(inter, "kick", channel, [log_field(inter, "target", f"{target} ({target.id})")])
 
+    @require_vote
     async def action_transfer(self, inter: disnake.Interaction, channel_id: int, target_id: int):
         ctx = await self.resolve_by_id(inter, channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         channel, record = ctx
         if not self.is_owner(inter, record):
             return await inter.response.send_message(i18n.t("temp_voices_cog.not_owner", locale=inter.guild_id), ephemeral=True)
 
         target = inter.guild.get_member(target_id)
-        if target is None or target not in channel.members:
+        if not target or target not in channel.members:
             return await inter.response.send_message(i18n.t("temp_voices_cog.member_not_in_channel", locale=inter.guild_id), ephemeral=True)
 
         set_temp_channel_owner(channel_id, target.id)
@@ -805,7 +781,7 @@ class TempVoicesCog(commands.Cog):
 
     async def action_bitrate(self, inter: disnake.Interaction, channel_id: int, kbps: int):
         ctx = await self.resolve_by_id(inter, channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         channel, record = ctx
         if not self.is_owner(inter, record):
@@ -828,7 +804,7 @@ class TempVoicesCog(commands.Cog):
 
     async def action_region(self, inter: disnake.Interaction, channel_id: int, region: str | None):
         ctx = await self.resolve_by_id(inter, channel_id)
-        if ctx is None:
+        if not ctx:
             return None
         channel, record = ctx
         if not self.is_owner(inter, record):
@@ -883,29 +859,40 @@ class TempVoicesCog(commands.Cog):
     @voice_command.sub_command(name="interface", description=localized("commands.voice_interface.description"))
     async def voice_interface(self, inter: disnake.ApplicationCommandInteraction):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return None
         channel, record = ctx
 
         return await self.send_interface(channel)
 
     @voice_command.sub_command(name="name", description=localized("commands.voice_name.description"))
-    async def voice_name(self, inter: disnake.ApplicationCommandInteraction, name: str = commands.Param(
-        name=localized("commands.voice_name.param_name_name"), description=localized("commands.voice_name.param_name"),
-    )):
+    async def voice_name(
+        self,
+        inter: disnake.ApplicationCommandInteraction,
+        name: str = commands.Param(
+            name=localized("commands.voice_name.param_name_name"),
+            description=localized("commands.voice_name.param_name")
+        )
+    ):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return
         channel, _ = ctx
         await self.action_rename(inter, channel.id, name)
 
     @voice_command.sub_command(name="limit", description=localized("commands.voice_limit.description"))
-    async def voice_limit(self, inter: disnake.ApplicationCommandInteraction, limit: int = commands.Param(
-        min_value=0, max_value=99,
-        name=localized("commands.voice_limit.param_limit_name"), description=localized("commands.voice_limit.param_limit"),
-    )):
+    async def voice_limit(
+        self,
+        inter: disnake.ApplicationCommandInteraction,
+        limit: int = commands.Param(
+            min_value=0,
+            max_value=99,
+            name=localized("commands.voice_limit.param_limit_name"),
+            description=localized("commands.voice_limit.param_limit")
+        )
+    ):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return
         channel, _ = ctx
         await self.action_limit(inter, channel.id, limit)
@@ -913,7 +900,7 @@ class TempVoicesCog(commands.Cog):
     @voice_command.sub_command(name="open", description=localized("commands.voice_open.description"))
     async def voice_open(self, inter: disnake.ApplicationCommandInteraction):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return
         channel, _ = ctx
         await self._set_lock(inter, channel.id, target_locked=False)
@@ -921,47 +908,67 @@ class TempVoicesCog(commands.Cog):
     @voice_command.sub_command(name="close", description=localized("commands.voice_close.description"))
     async def voice_close(self, inter: disnake.ApplicationCommandInteraction):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return
         channel, _ = ctx
         await self._set_lock(inter, channel.id, target_locked=True)
 
     @voice_command.sub_command(name="allow", description=localized("commands.voice_allow.description"))
-    async def voice_allow(self, inter: disnake.ApplicationCommandInteraction, user: disnake.Member = commands.Param(
-        name=localized("commands.voice_allow.param_user_name"), description=localized("commands.voice_allow.param_user"),
-    )):
+    async def voice_allow(
+        self,
+        inter: disnake.ApplicationCommandInteraction,
+        user: disnake.Member = commands.Param(
+            name=localized("commands.voice_allow.param_user_name"),
+            description=localized("commands.voice_allow.param_user")
+        )
+    ):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return
         channel, _ = ctx
         await self.action_permission(inter, channel.id, user.id, True)
 
     @voice_command.sub_command(name="ban", description=localized("commands.voice_ban.description"))
-    async def voice_ban(self, inter: disnake.ApplicationCommandInteraction, user: disnake.Member = commands.Param(
-        name=localized("commands.voice_ban.param_user_name"), description=localized("commands.voice_ban.param_user"),
-    )):
+    async def voice_ban(
+        self,
+        inter: disnake.ApplicationCommandInteraction,
+        user: disnake.Member = commands.Param(
+            name=localized("commands.voice_ban.param_user_name"),
+            description=localized("commands.voice_ban.param_user")
+        )
+    ):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return
         channel, _ = ctx
         await self.action_permission(inter, channel.id, user.id, False)
 
     @voice_command.sub_command(name="kick", description=localized("commands.voice_kick.description"))
-    async def voice_kick(self, inter: disnake.ApplicationCommandInteraction, user: disnake.Member = commands.Param(
-        name=localized("commands.voice_kick.param_user_name"), description=localized("commands.voice_kick.param_user"),
-    )):
+    async def voice_kick(
+        self,
+        inter: disnake.ApplicationCommandInteraction,
+        user: disnake.Member = commands.Param(
+            name=localized("commands.voice_kick.param_user_name"),
+            description=localized("commands.voice_kick.param_user")
+        )
+    ):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return
         channel, _ = ctx
         await self.action_kick(inter, channel.id, user.id)
 
     @voice_command.sub_command(name="transfer", description=localized("commands.voice_transfer.description"))
-    async def voice_transfer(self, inter: disnake.ApplicationCommandInteraction, user: disnake.Member = commands.Param(
-        name=localized("commands.voice_transfer.param_user_name"), description=localized("commands.voice_transfer.param_user"),
-    )):
+    async def voice_transfer(
+        self,
+        inter: disnake.ApplicationCommandInteraction,
+        user: disnake.Member = commands.Param(
+            name=localized("commands.voice_transfer.param_user_name"),
+            description=localized("commands.voice_transfer.param_user")
+        )
+    ):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return
         channel, _ = ctx
         await self.action_transfer(inter, channel.id, user.id)
@@ -969,28 +976,39 @@ class TempVoicesCog(commands.Cog):
     @voice_command.sub_command(name="claim", description=localized("commands.voice_claim.description"))
     async def voice_claim(self, inter: disnake.ApplicationCommandInteraction):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return
         channel, _ = ctx
         await self.action_claim(inter, channel.id)
 
     @voice_command.sub_command(name="bitrate", description=localized("commands.voice_bitrate.description"))
-    async def voice_bitrate(self, inter: disnake.ApplicationCommandInteraction, kbps: int = commands.Param(
-        name=localized("commands.voice_bitrate.param_kbps_name"), description=localized("commands.voice_bitrate.param_kbps"),
-    )):
+    async def voice_bitrate(
+        self,
+        inter: disnake.ApplicationCommandInteraction,
+        kbps: int = commands.Param(
+            name=localized("commands.voice_bitrate.param_kbps_name"),
+            description=localized("commands.voice_bitrate.param_kbps")
+        )
+    ):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return
         channel, _ = ctx
         await self.action_bitrate(inter, channel.id, kbps)
 
     @voice_command.sub_command(name="region", description=localized("commands.voice_region.description"))
-    async def voice_region(self, inter: disnake.ApplicationCommandInteraction, region: str = commands.Param(
-        choices=REGION_CHOICES,
-        name=localized("commands.voice_region.param_region_name"), description=localized("commands.voice_region.param_region"),
-    )):
+    @require_vote
+    async def voice_region(
+        self,
+        inter: disnake.ApplicationCommandInteraction,
+        region: str = commands.Param(
+            choices=region_choices(),
+            name=localized("commands.voice_region.param_region_name"),
+            description=localized("commands.voice_region.param_region")
+        )
+    ):
         ctx = await self.resolve_from_voice_state(inter)
-        if ctx is None:
+        if not ctx:
             return
         channel, _ = ctx
         await self.action_region(inter, channel.id, None if region == "automatic" else region)

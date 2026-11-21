@@ -16,6 +16,7 @@ class AdminCog(commands.Cog):
     @commands.slash_command(
         name="set_log_channel",
         description=localized("commands.set_log_channel.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     @require_permissions([{Permission.ManageLogs: True}, {disnake.Permissions(manage_guild=True): True}])
     async def set_log_channel(
@@ -39,6 +40,7 @@ class AdminCog(commands.Cog):
     @commands.slash_command(
         name="language",
         description=localized("commands.language.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     @require_permissions([{Permission.Admin: True}, {disnake.Permissions(manage_guild=True): True}])
     async def language(

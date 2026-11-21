@@ -1323,6 +1323,22 @@
             "field_bitrate": "Bitrate",
             "field_region": "Region",
             "field_previous_owner": "Vorheriger Besitzer"
+        },
+        "regions": {
+            "automatic": "Automatisch",
+            "brazil": "Brasilien",
+            "hongkong": "Hongkong",
+            "india": "Indien",
+            "japan": "Japan",
+            "rotterdam": "Rotterdam",
+            "russia": "Russland",
+            "singapore": "Singapur",
+            "southafrica": "Südafrika",
+            "sydney": "Sydney",
+            "us-central": "Zentral-USA",
+            "us-east": "Ost-USA",
+            "us-south": "Süd-USA",
+            "us-west": "West-USA"
         }
     },
     "honeypot_cog": {

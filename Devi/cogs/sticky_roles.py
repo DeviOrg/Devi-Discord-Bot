@@ -290,6 +290,7 @@ class StickyRolesCog(commands.Cog):
         description=localized("commands.sticky_roles.description"),
         contexts=disnake.InteractionContextTypes(guild=True),
     )
+    @require_permissions([{Permission.ManageStickyRoles: True}, {disnake.Permissions(administrator=True): True}])
     async def sticky_roles_command(self, inter: disnake.ApplicationCommandInteraction):
         # Command group
         pass
@@ -298,7 +299,6 @@ class StickyRolesCog(commands.Cog):
         name="enable",
         description=localized("commands.sticky_roles_enable.description"),
     )
-    @require_permissions([{Permission.ManageStickyRoles: True}, {disnake.Permissions(administrator=True): True}])
     async def sticky_roles_enable(
         self,
         inter: disnake.ApplicationCommandInteraction,
@@ -323,7 +323,6 @@ class StickyRolesCog(commands.Cog):
         name="add",
         description=localized("commands.sticky_roles_add.description"),
     )
-    @require_permissions([{Permission.ManageStickyRoles: True}, {disnake.Permissions(administrator=True): True}])
     async def sticky_roles_add(
         self,
         inter: disnake.ApplicationCommandInteraction,
@@ -349,7 +348,6 @@ class StickyRolesCog(commands.Cog):
         name="remove",
         description=localized("commands.sticky_roles_remove.description"),
     )
-    @require_permissions([{Permission.ManageStickyRoles: True}, {disnake.Permissions(administrator=True): True}])
     async def sticky_roles_remove(
         self,
         inter: disnake.ApplicationCommandInteraction,
@@ -374,7 +372,6 @@ class StickyRolesCog(commands.Cog):
         name="list",
         description=localized("commands.sticky_roles_list.description"),
     )
-    @require_permissions([{Permission.ManageStickyRoles: True}, {disnake.Permissions(administrator=True): True}])
     async def sticky_roles_list(self, inter: disnake.ApplicationCommandInteraction):
         gid = inter.guild_id
         guild = inter.guild

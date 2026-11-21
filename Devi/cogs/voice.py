@@ -249,6 +249,7 @@ class VoiceCog(commands.Cog):
     @commands.slash_command(
         name="join",
         description=localized("commands.join.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     async def join(
             self,
@@ -264,6 +265,7 @@ class VoiceCog(commands.Cog):
     @commands.slash_command(
         name="leave",
         description=localized("commands.leave.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     async def leave(self, inter: disnake.ApplicationCommandInteraction):
         gid = inter.guild_id
@@ -290,6 +292,7 @@ class VoiceCog(commands.Cog):
     @commands.slash_command(
         name="tts",
         description=localized("commands.tts.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     @require_permissions([{Permission.TTS: True}, {disnake.Permissions(administrator=True): True}])
     async def tts(

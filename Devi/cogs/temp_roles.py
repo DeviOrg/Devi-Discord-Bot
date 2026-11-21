@@ -86,10 +86,10 @@ class TempRolesCog(commands.Cog):
         for record in expired:
             gid = record["guild_id"]
             guild = self.bot.get_guild(gid)
-            if guild is not None:
+            if guild:
                 member = guild.get_member(record["user_id"])
                 role = guild.get_role(record["role_id"])
-                if member is not None and role is not None and role in member.roles:
+                if member and role and role in member.roles:
                     try:
                         await member.remove_roles(role, reason="Temp role expired")
                     except (disnake.Forbidden, disnake.HTTPException):
@@ -116,6 +116,7 @@ class TempRolesCog(commands.Cog):
     @commands.slash_command(
         name="temp_role",
         description=localized("commands.temp_role.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     @require_permissions({disnake.Permissions(manage_roles=True): True})
     async def temp_role(
@@ -159,7 +160,7 @@ class TempRolesCog(commands.Cog):
                 role=role,
                 duration_seconds=seconds,
                 moderator_id=inter.author.id,
-                reason=f"Временная роль от {inter.author} на {duration}",
+                reason=f"Temporary role by user {inter.author.name} ({inter.author.id}) to {duration}",
             )
         except disnake.Forbidden:
             return await inter.response.send_message(

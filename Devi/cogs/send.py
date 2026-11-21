@@ -160,7 +160,7 @@ class DenySendDmView(disnake.ui.View):
                     child.label = i18n.t(key, locale=guild_id)
 
     @disnake.ui.button(
-        label="Запретить несистемные ЛС", emoji="❌",
+        label="Deny not system DM", emoji="❌",
         style=disnake.ButtonStyle.danger, custom_id="send_dm_deny",
     )
     async def deny_button(self, button: disnake.ui.Button, inter: disnake.MessageInteraction):
@@ -168,7 +168,7 @@ class DenySendDmView(disnake.ui.View):
         await inter.response.send_message(i18n.t("send_dm_cmd.denied", locale=inter), ephemeral=True)
 
     @disnake.ui.button(
-        label="Разрешить несистемные ЛС", emoji="✅",
+        label="Allow not system DM", emoji="✅",
         style=disnake.ButtonStyle.success, custom_id="send_dm_allow",
     )
     async def allow_button(self, button: disnake.ui.Button, inter: disnake.MessageInteraction):
@@ -216,7 +216,7 @@ class SendCog(commands.Cog):
             return
 
         record = get_sticky_message(message.channel.id)
-        if record is None:
+        if not record:
             return
 
         if record["message_id"]:
@@ -239,6 +239,7 @@ class SendCog(commands.Cog):
     @commands.slash_command(
         name="send",
         description=localized("commands.send.description"),
+        contexts=disnake.InteractionContextTypes(guild=True),
     )
     async def send(self, inter: disnake.ApplicationCommandInteraction):
         # Command group

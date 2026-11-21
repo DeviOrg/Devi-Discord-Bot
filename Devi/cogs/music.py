@@ -225,7 +225,7 @@ class GuildMusicState:
 
     async def update_interface_message(self):
         """Redraws the /interface panel embed, if it was opened on this server."""
-        if self.interface_message is None:
+        if not self.interface_message:
             return
         try:
             await self.interface_message.edit(embed=build_interface_embed(self.guild_id, self))
@@ -246,7 +246,7 @@ class GuildMusicState:
             guild = self.bot.get_guild(self.guild_id)
             voice_client = guild.voice_client if guild else None
 
-            if voice_client is None or not voice_client.is_connected():
+            if not voice_client or not voice_client.is_connected():
                 self.loop_mode = "off"
                 await self.update_interface_message()
                 break
@@ -455,12 +455,12 @@ class MusicCog(commands.Cog):
         gid = inter.guild_id
         voice_client = inter.guild.voice_client
 
-        if voice_client is None or not voice_client.is_connected():
+        if not voice_client or not voice_client.is_connected():
             voice_cog = self.bot.get_cog("VoiceCog")
 
             voice_client = await voice_cog.handle_join(inter, None, False) if voice_cog else None
 
-            if voice_client is None:
+            if not voice_client:
                 return await inter.response.send_message(
                     i18n.t("music_cog.not_connected", locale=gid),
                     ephemeral=True,
@@ -495,7 +495,7 @@ class MusicCog(commands.Cog):
     async def handle_pause_resume(self, inter: disnake.Interaction):
         gid = inter.guild_id
         vc = inter.guild.voice_client
-        if vc is None:
+        if not vc:
             return await inter.response.send_message(i18n.t("music_cog.not_connected", locale=gid), ephemeral=True)
 
         # .get() so that we don't spawn a new player task just for logging
@@ -594,7 +594,7 @@ class MusicCog(commands.Cog):
         gid = inter.guild_id
         state = self.get_state(gid)
 
-        if mode is None:
+        if not mode:
             # off -> track -> queue -> off
             order = ["off", "track", "queue"]
             state.loop_mode = order[(order.index(state.loop_mode) + 1) % len(order)]
@@ -622,7 +622,7 @@ class MusicCog(commands.Cog):
 
     # ---------------------------- Commands ----------------------------
 
-    @commands.slash_command(name="music", description=localized("commands.music.description"))
+    @commands.slash_command(name="music", description=localized("commands.music.description"), contexts=disnake.InteractionContextTypes(guild=True))
     async def music_command(self, inter: disnake.ApplicationCommandInteraction):
         # Command group
         pass

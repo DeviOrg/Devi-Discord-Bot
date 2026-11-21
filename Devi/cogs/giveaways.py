@@ -267,6 +267,7 @@ class GiveawayCog(commands.Cog):
     @commands.slash_command(
         name="giveaway",
         description=localized("commands.giveaway.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     async def giveaway(self, inter: disnake.ApplicationCommandInteraction):
         # Command group

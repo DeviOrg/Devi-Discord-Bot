@@ -523,7 +523,12 @@ class PermissionCog(commands.Cog):
     def __init__(self, bot):
         self.bot: commands.Bot = bot
 
-    @commands.slash_command(name="permissions", description=localized("commands.permissions.description"))
+    @commands.slash_command(
+        name="permissions",
+        description=localized("commands.permissions.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
+    )
+    @require_permissions([{Permission.Admin: True}, {disnake.Permissions(administrator=True): True}])
     async def permissions_command(self, inter: disnake.ApplicationCommandInteraction):
         # Command group
         pass
@@ -532,7 +537,6 @@ class PermissionCog(commands.Cog):
         name="manage",
         description=localized("commands.permissions_manage.description"),
     )
-    @require_permissions([{Permission.Admin: True}, {disnake.Permissions(administrator=True): True}])
     async def permissions_command_manage(self, inter: disnake.ApplicationCommandInteraction):
         view = ObjectTypeSelectView(inter.author.id, inter.guild_id)
         embed = disnake.Embed(
@@ -567,7 +571,6 @@ class PermissionCog(commands.Cog):
         name="list",
         description=localized("commands.permissions_list.description")
     )
-    @require_permissions([{Permission.Admin: True}, {disnake.Permissions(administrator=True): True}])
     async def permissions_command_list(self, inter: disnake.ApplicationCommandInteraction):
         snapshot = all_permissions(inter.guild_id)
 

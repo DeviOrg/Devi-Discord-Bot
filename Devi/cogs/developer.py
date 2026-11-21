@@ -31,10 +31,8 @@ class DeveloperCog(commands.Cog):
     )
     @require_permissions({Permission.Developer: True})
     async def reload(self, inter: disnake.ApplicationCommandInteraction):
-        gid = inter.guild_id
-
         triggers_cog = self.bot.get_cog("TriggersCog")
-        if triggers_cog is not None:
+        if triggers_cog:
             triggers_cog.reload_triggers_from_disk()
 
         load_permissions()
@@ -46,13 +44,14 @@ class DeveloperCog(commands.Cog):
         await load_custom_emojis(self.bot)
 
         return  await inter.response.send_message(
-            i18n.t("reload_cmd.success", locale=gid),
+            i18n.t("reload_cmd.success", locale=inter),
             ephemeral=True
         )
 
     @commands.slash_command(
         name="guild_info",
-        description=localized("commands.guild_info.description")
+        description=localized("commands.guild_info.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     @require_permissions({Permission.Developer: True})
     async def guild_info(

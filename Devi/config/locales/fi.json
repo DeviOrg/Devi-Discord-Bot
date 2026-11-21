@@ -1324,6 +1324,22 @@
             "field_bitrate": "Bittinopeus",
             "field_region": "Alue",
             "field_previous_owner": "Aiempi omistaja"
+        },
+        "regions": {
+            "automatic": "Automaattinen",
+            "brazil": "Brasilia",
+            "hongkong": "Hongkong",
+            "india": "Intia",
+            "japan": "Japani",
+            "rotterdam": "Rotterdam",
+            "russia": "Venäjä",
+            "singapore": "Singapore",
+            "southafrica": "Etelä-Afrikka",
+            "sydney": "Sydney",
+            "us-central": "Yhdysvaltojen keskiosa",
+            "us-east": "Yhdysvaltojen itäosa",
+            "us-south": "Yhdysvaltojen eteläosa",
+            "us-west": "Yhdysvaltojen länsiosa"
         }
     },
     "honeypot_cog": {

@@ -86,7 +86,7 @@ class TempBansCog(commands.Cog):
         for record in expired:
             gid = record["guild_id"]
             guild = self.bot.get_guild(gid)
-            if guild is not None:
+            if guild:
                 try:
                     await guild.unban(
                         disnake.Object(id=record["user_id"]),
@@ -115,6 +115,7 @@ class TempBansCog(commands.Cog):
     @commands.slash_command(
         name="temp_ban",
         description=localized("commands.temp_ban.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     @require_permissions({disnake.Permissions(ban_members=True): True})
     async def temp_ban(

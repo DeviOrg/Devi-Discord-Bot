@@ -1324,6 +1324,22 @@
             "field_bitrate": "Бітрейт",
             "field_region": "Регіон",
             "field_previous_owner": "Попередній власник"
+        },
+        "regions": {
+            "automatic": "Автоматично",
+            "brazil": "Бразилія",
+            "hongkong": "Гонконг",
+            "india": "Індія",
+            "japan": "Японія",
+            "rotterdam": "Роттердам",
+            "russia": "Росія",
+            "singapore": "Сінгапур",
+            "southafrica": "Південна Африка",
+            "sydney": "Сідней",
+            "us-central": "Центральний регіон США",
+            "us-east": "Східний регіон США",
+            "us-south": "Південний регіон США",
+            "us-west": "Західний регіон США"
         }
     },
     "honeypot_cog": {

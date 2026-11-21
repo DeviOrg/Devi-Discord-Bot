@@ -445,13 +445,14 @@ class AiCog(commands.Cog):
     ):
         gid = inter.guild_id
 
-        clear_memory(inter.author.id, None if delete_from_all_servers else gid)
+        clear_memory(inter.author.id, None if delete_from_all_servers or not gid else gid)
 
         return await inter.response.send_message(
-            i18n.t("ai_cog.memory_deleted", locale=gid), ephemeral=True
+            i18n.t("ai_cog.memory_deleted", locale=gid or inter), ephemeral=True
         )
 
-    @ai_command.sub_command_group(name="ask")
+    @ai_command.sub_command_group(name="ask", contexts=disnake.InteractionContextTypes(guild=True))
+    @require_permissions([{Permission.AiBlackList: False}])
     async def ai_ask_command(self, inter: disnake.ApplicationCommandInteraction):
         pass
 
@@ -459,7 +460,6 @@ class AiCog(commands.Cog):
         name="text",
         description=localized("commands.ai_ask_text.description"),
     )
-    @require_permissions([{Permission.AiBlackList: False}])
     async def ai_ask_text(
             self,
             inter: disnake.ApplicationCommandInteraction,
@@ -517,7 +517,7 @@ class AiCog(commands.Cog):
         name="voice",
         description=localized("commands.ai_ask_voice.description"),
     )
-    @require_permissions([{Permission.AiBlackList: False, Permission.TTS: True}, {Permission.AiBlackList: False, disnake.Permissions(administrator=True): True}])
+    @require_permissions([{Permission.TTS: True}, {disnake.Permissions(administrator=True): True}])
     async def ai_ask_voice(
             self,
             inter: disnake.ApplicationCommandInteraction,

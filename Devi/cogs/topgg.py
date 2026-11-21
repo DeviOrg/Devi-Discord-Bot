@@ -26,7 +26,7 @@ class TopGGCog(commands.Cog):
 
         voted = await is_voted(inter.author.id)
 
-        voting_text = i18n.t("top_gg_cog.voting", locale=inter.guild_id, bot_mention=self.bot.user.mention,
+        voting_text = i18n.t("top_gg_cog.voting", locale=inter, bot_mention=self.bot.user.mention,
                              AI_COOLDOWN_SECONDS=AI_COOLDOWN_SECONDS,
                              AI_COOLDOWN_SECONDS_VOTED=AI_COOLDOWN_SECONDS_VOTED,
                              AI_MAX_MESSAGES=MAX_MESSAGES,
@@ -44,8 +44,8 @@ class TopGGCog(commands.Cog):
                              MAX_TTS_LENGTH=MAX_TTS_LENGTH,
                              MAX_TTS_LENGTH_VOTED=MAX_TTS_LENGTH_VOTED)
 
-        voted_text = "\n\n" + i18n.t("top_gg_cog." + ("voted" if voted else "not_voted"), locale=inter.guild_id, bot_mention=self.bot.user.mention)
-        vote_link = "\n\n" + i18n.t("top_gg_cog.voting_link", locale=inter.guild_id)
+        voted_text = "\n\n" + i18n.t("top_gg_cog." + ("voted" if voted else "not_voted"), locale=inter, bot_mention=self.bot.user.mention)
+        vote_link = "\n\n" + i18n.t("top_gg_cog.voting_link", locale=inter)
 
         return await inter.followup.send(voting_text + vote_link + voted_text)
 

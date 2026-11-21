@@ -12,6 +12,7 @@ import i18n
 from discord_i18n import localized
 
 from duration_utils import parse_duration_seconds
+from permissions import require_permissions
 
 
 class UtilsCog(commands.Cog):
@@ -39,10 +40,8 @@ class UtilsCog(commands.Cog):
                 description=localized("commands.random.param_count"),
             )
     ):
-        gid = inter.guild_id
-
         if not (0 < count <= 100):
-            return await inter.response.send_message(i18n.t("random_cmd.invalid_count", locale=gid), ephemeral=True)
+            return await inter.response.send_message(i18n.t("random_cmd.invalid_count", locale=inter), ephemeral=True)
 
         results = random.choices(range(min_value, max_value + 1), k=count)
 
@@ -64,12 +63,10 @@ class UtilsCog(commands.Cog):
                 description=localized("commands.coin.param_count"),
             )
     ):
-        gid = inter.guild_id
-
         if not (0 < count <= 100):
-            return await inter.response.send_message(i18n.t("random_cmd.invalid_count", locale=gid), ephemeral=True)
+            return await inter.response.send_message(i18n.t("random_cmd.invalid_count", locale=inter), ephemeral=True)
 
-        sides = i18n.get_raw("random.coin.sides", locale=gid) or ["Heads", "Tails"]
+        sides = i18n.get_raw("random.coin.sides", locale=inter) or ["Heads", "Tails"]
         results = random.choices(sides, k=count)
 
         return await inter.response.send_message(
@@ -174,7 +171,8 @@ class UtilsCog(commands.Cog):
 
     @commands.slash_command(
         name="qr",
-        description=localized("commands.qr.description")
+        description=localized("commands.qr.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     async def qr(
             self,
@@ -258,7 +256,7 @@ class UtilsCog(commands.Cog):
 
     @commands.slash_command(
         name="preview",
-        description=localized("commands.preview.description")
+        description=localized("commands.preview.description"),
     )
     async def preview_application(
             self,
@@ -280,13 +278,15 @@ class UtilsCog(commands.Cog):
 
     @commands.slash_command(
         name="slowmode",
-        description=localized("commands.slowmode.description")
+        description=localized("commands.slowmode.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
+    @require_permissions({disnake.Permissions(manage_channels=True): True}, channel="channel")
     async def slowmode(
             self,
             inter: disnake.ApplicationCommandInteraction,
             time: str = commands.Param(
-                default="0s",
+                default=None,
                 description=localized("commands.slowmode.param_time"),
                 name=localized("commands.slowmode.param_time_name"),
             ),
@@ -298,10 +298,7 @@ class UtilsCog(commands.Cog):
     ):
         gid = inter.guild_id
 
-        if await check_permissions_and_return(inter, [{disnake.Permissions(manage_channels=True): True}]):
-            return None
-
-        seconds, error = parse_duration_seconds(time, locale=gid)
+        seconds, error = parse_duration_seconds(time, locale=gid) if time else (0, "")
 
         if error:
             return await inter.response.send_message(error, ephemeral=True)

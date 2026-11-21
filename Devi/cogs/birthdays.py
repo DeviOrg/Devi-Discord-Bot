@@ -190,6 +190,7 @@ class BirthdayCog(commands.Cog):
     @commands.slash_command(
         name="birthday",
         description=localized("commands.birthday.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     async def birthday_command(self, inter: disnake.ApplicationCommandInteraction):
         # Command group

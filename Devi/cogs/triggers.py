@@ -177,6 +177,7 @@ class TriggersCog(commands.Cog):
     @commands.slash_command(
         name="trigger",
         description=localized("commands.trigger.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     @require_permissions([{Permission.ManageTriggers: True}, {disnake.Permissions(administrator=True): True}])
     async def trigger(
@@ -371,6 +372,7 @@ class TriggersCog(commands.Cog):
     @commands.slash_command(
         name="triggers",
         description=localized("commands.triggers.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     @require_permissions([{Permission.ManageTriggers: True}, {disnake.Permissions(administrator=True): True}])
     async def trigger_list(self, inter: disnake.ApplicationCommandInteraction):

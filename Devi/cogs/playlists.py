@@ -1,13 +1,3 @@
-"""User playlists: /playlist create | add | remove | delete | steal | show | play.
-
-Playlists belong to a Discord user (not to a server) and are public: anybody can
-view them with /playlist show or copy them with /playlist steal.
-
-Only track metadata (title, author, link, length) is stored. The audio is resolved
-by yt-dlp when the playlist is played, so links never go stale because of an
-outdated encoded track.
-"""
-
 import asyncio
 import logging
 from dataclasses import dataclass
@@ -27,7 +17,7 @@ from cogs.music import (
     resolve_query_playlist,
 )
 from db import db_cursor
-from discord_i18n import discord_localizations, localized
+from discord_i18n import localized
 from paths import env_int
 from permissions import Permission, require_permissions
 
@@ -38,11 +28,6 @@ MAX_TRACKS = env_int("PLAYLIST_MAX_TRACKS", 200)
 MAX_NAME_LENGTH = 50
 PAGE_SIZE = 10
 AUTOCOMPLETE_LIMIT = 25  # Discord shows at most 25 choices
-
-
-# ---------------------------- Data layer ----------------------------
-# Plain synchronous functions (psycopg pool); the cog runs them in a worker
-# thread with asyncio.to_thread() so a slow query can never freeze the bot.
 
 class PlaylistError(Exception):
     """Base class for the expected failures below."""
@@ -57,15 +42,11 @@ class LimitReached(PlaylistError):
 
 
 def clean_name(name: str) -> str:
-    """Collapses whitespace and cuts the name to the allowed length."""
     return " ".join(name.split())[:MAX_NAME_LENGTH]
 
 
 def name_key(name: str) -> str:
-    """Case-insensitive comparison key. Done in Python (not with SQL lower()),
-    so it doesn't depend on the database locale and also works for Cyrillic."""
     return clean_name(name).casefold()
-
 
 def db_list_playlists(owner_id: int):
     with db_cursor() as cur:
@@ -114,7 +95,7 @@ def db_create_playlist(owner_id: int, name: str):
             (owner_id, name, name_key(name)),
         )
         row = cur.fetchone()
-        if row is None:
+        if not row:
             raise NameTaken
         return row
 
@@ -250,25 +231,14 @@ def find_track(rows, song: str):
     return (candidates[0] if len(candidates) == 1 else None), len(candidates)
 
 
-# ---------------------------- Helpers ----------------------------
-
 def run_db(func, *args):
-    """Runs a blocking database function in a worker thread."""
     return asyncio.to_thread(func, *args)
 
 
 def esc(text: str) -> str:
     return disnake.utils.escape_markdown(text)
 
-
-def option_name(default: str, key: str) -> disnake.Localized:
-    """Option name with a FIXED canonical form (autocomplete reads sibling options by it)
-    and translations from the locale files."""
-    return disnake.Localized(default, data=discord_localizations(key))
-
-
 def _selected_user_id(inter: disnake.ApplicationCommandInteraction) -> int | None:
-    """Id of the user already picked in the `user` option (used by autocomplete)."""
     raw = inter.filled_options.get("user")
     try:
         return int(getattr(raw, "id", raw))
@@ -286,13 +256,11 @@ async def own_playlists_autocomplete(inter: disnake.ApplicationCommandInteractio
 
 
 async def user_playlists_autocomplete(inter: disnake.ApplicationCommandInteraction, string: str):
-    """Playlists of the user picked in the `user` option (or of the author, if there is none)."""
     owner_id = _selected_user_id(inter) or inter.author.id
     return _matching_names(await run_db(db_list_playlists, owner_id), string)
 
 
 async def remove_song_autocomplete(inter: disnake.ApplicationCommandInteraction, string: str):
-    """Tracks of the selected (or the default) playlist: {label: "id:<row id>"}."""
     name = inter.filled_options.get("playlist")
 
     def load():
@@ -313,9 +281,6 @@ async def remove_song_autocomplete(inter: disnake.ApplicationCommandInteraction,
 # ---------------------------- UI ----------------------------
 
 class PlaylistPagesView(disnake.ui.View):
-    """Paginated track list for /playlist show. The message is ephemeral,
-    so only the author can press the buttons."""
-
     def __init__(self, inter: disnake.Interaction, title: str, owner: str, rows):
         super().__init__(timeout=180)
         self.inter = inter
@@ -380,19 +345,18 @@ class PlaylistCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
-    async def _own_playlist(self, inter: disnake.Interaction, name: str | None):
-        """The author's playlist `name`, or their most recently used one when `name` is omitted.
-        Answers the (already deferred) interaction and returns None if there is no such playlist."""
+    @staticmethod
+    async def _own_playlist(inter: disnake.Interaction, name: str | None):
         gid = inter.guild_id
 
         if name:
             playlist = await run_db(db_find_playlist, inter.author.id, name)
-            if playlist is None:
+            if not playlist:
                 await inter.followup.send(i18n.t("playlist_cog.not_found", locale=gid, name=esc(clean_name(name))), ephemeral=True)
             return playlist
 
         playlist = await run_db(db_default_playlist, inter.author.id)
-        if playlist is None:
+        if not playlist:
             await inter.followup.send(i18n.t("playlist_cog.no_playlists_self", locale=gid), ephemeral=True)
         return playlist
 
@@ -411,12 +375,11 @@ class PlaylistCog(commands.Cog):
         name="create",
         description=localized("commands.playlist_create.description"),
     )
-    @require_permissions({Permission.MusicBlackList: False})
     async def create(
         self,
         inter: disnake.ApplicationCommandInteraction,
         name: str = commands.Param(
-            name=option_name("name", "commands.playlist_create.param_name_name"),
+            name=localized("commands.playlist_create.param_name_name"),
             description=localized("commands.playlist_create.param_name"),
             min_length=1,
             max_length=MAX_NAME_LENGTH,
@@ -442,18 +405,17 @@ class PlaylistCog(commands.Cog):
         name="add",
         description=localized("commands.playlist_add.description"),
     )
-    @require_permissions({Permission.MusicBlackList: False})
     async def add(
         self,
         inter: disnake.ApplicationCommandInteraction,
         song: str = commands.Param(
-            name=option_name("song", "commands.playlist_add.param_song_name"),
+            name=localized("commands.playlist_add.param_song_name"),
             description=localized("commands.playlist_add.param_song"),
             max_length=200,
         ),
         playlist: str = commands.Param(
             default=None,
-            name=option_name("playlist", "commands.playlist_add.param_playlist_name"),
+            name=localized("commands.playlist_add.param_playlist_name"),
             description=localized("commands.playlist_add.param_playlist"),
             autocomplete=own_playlists_autocomplete,
             max_length=MAX_NAME_LENGTH,
@@ -463,7 +425,7 @@ class PlaylistCog(commands.Cog):
         await inter.response.defer(ephemeral=True)
 
         target = await self._own_playlist(inter, playlist)
-        if target is None:
+        if not target:
             return None
 
         # yt-dlp extracts metadata from YouTube, SoundCloud, etc.
@@ -508,19 +470,18 @@ class PlaylistCog(commands.Cog):
         name="remove",
         description=localized("commands.playlist_remove.description"),
     )
-    @require_permissions({Permission.MusicBlackList: False})
     async def remove(
         self,
         inter: disnake.ApplicationCommandInteraction,
         song: str = commands.Param(
-            name=option_name("song", "commands.playlist_remove.param_song_name"),
+            name=localized("commands.playlist_remove.param_song_name"),
             description=localized("commands.playlist_remove.param_song"),
             autocomplete=remove_song_autocomplete,
             max_length=200,
         ),
         playlist: str = commands.Param(
             default=None,
-            name=option_name("playlist", "commands.playlist_remove.param_playlist_name"),
+            name=localized("commands.playlist_remove.param_playlist_name"),
             description=localized("commands.playlist_remove.param_playlist"),
             autocomplete=own_playlists_autocomplete,
             max_length=MAX_NAME_LENGTH,
@@ -530,13 +491,13 @@ class PlaylistCog(commands.Cog):
         await inter.response.defer(ephemeral=True)
 
         target = await self._own_playlist(inter, playlist)
-        if target is None:
+        if not target:
             return None
 
         rows = await run_db(db_get_tracks, target["id"])
         row, candidates = find_track(rows, song)
 
-        if row is None:
+        if not row:
             key = "track_ambiguous" if candidates > 1 else "track_not_found"
             return await inter.followup.send(
                 i18n.t(f"playlist_cog.{key}", locale=gid, song=esc(song[:100]), name=esc(target["name"])),
@@ -553,12 +514,11 @@ class PlaylistCog(commands.Cog):
         name="delete",
         description=localized("commands.playlist_delete.description"),
     )
-    @require_permissions({Permission.MusicBlackList: False})
     async def delete(
         self,
         inter: disnake.ApplicationCommandInteraction,
         name: str = commands.Param(
-            name=option_name("name", "commands.playlist_delete.param_name_name"),
+            name=localized("commands.playlist_delete.param_name_name"),
             description=localized("commands.playlist_delete.param_name"),
             autocomplete=own_playlists_autocomplete,
             max_length=MAX_NAME_LENGTH,
@@ -567,7 +527,7 @@ class PlaylistCog(commands.Cog):
         gid = inter.guild_id
 
         playlist = await run_db(db_find_playlist, inter.author.id, name)
-        if playlist is None:
+        if not playlist:
             return await inter.response.send_message(
                 i18n.t("playlist_cog.not_found", locale=gid, name=esc(clean_name(name))), ephemeral=True
             )
@@ -581,16 +541,15 @@ class PlaylistCog(commands.Cog):
         name="steal",
         description=localized("commands.playlist_steal.description"),
     )
-    @require_permissions({Permission.MusicBlackList: False})
     async def steal(
         self,
         inter: disnake.ApplicationCommandInteraction,
         user: disnake.User = commands.Param(
-            name=option_name("user", "commands.playlist_steal.param_user_name"),
+            name=localized("commands.playlist_steal.param_user_name"),
             description=localized("commands.playlist_steal.param_user"),
         ),
         playlist: str = commands.Param(
-            name=option_name("playlist", "commands.playlist_steal.param_playlist_name"),
+            name=localized("commands.playlist_steal.param_playlist_name"),
             description=localized("commands.playlist_steal.param_playlist"),
             autocomplete=user_playlists_autocomplete,
             max_length=MAX_NAME_LENGTH,
@@ -602,7 +561,7 @@ class PlaylistCog(commands.Cog):
             return await inter.response.send_message(i18n.t("playlist_cog.steal_self", locale=gid), ephemeral=True)
 
         source = await run_db(db_find_playlist, user.id, playlist)
-        if source is None:
+        if not source:
             return await inter.response.send_message(
                 i18n.t("playlist_cog.not_found_user", locale=gid, name=esc(clean_name(playlist)), user=esc(user.display_name)),
                 ephemeral=True,
@@ -627,18 +586,17 @@ class PlaylistCog(commands.Cog):
         name="show",
         description=localized("commands.playlist_show.description"),
     )
-    @require_permissions({Permission.MusicBlackList: False})
     async def show(
         self,
         inter: disnake.ApplicationCommandInteraction,
         user: disnake.User = commands.Param(
             default=None,
-            name=option_name("user", "commands.playlist_show.param_user_name"),
+            name=localized("commands.playlist_show.param_user_name"),
             description=localized("commands.playlist_show.param_user"),
         ),
         name: str = commands.Param(
             default=None,
-            name=option_name("name", "commands.playlist_show.param_name_name"),
+            name=localized("commands.playlist_show.param_name_name"),
             description=localized("commands.playlist_show.param_name"),
             autocomplete=user_playlists_autocomplete,
             max_length=MAX_NAME_LENGTH,
@@ -650,7 +608,7 @@ class PlaylistCog(commands.Cog):
 
         await inter.response.defer(ephemeral=True)
 
-        if name is None:
+        if not name:
             # No name: overview of all playlists of the user
             rows = await run_db(db_list_playlists, target.id)
             if not rows:
@@ -670,7 +628,7 @@ class PlaylistCog(commands.Cog):
             return await inter.followup.send(embed=embed, ephemeral=True)
 
         playlist = await run_db(db_find_playlist, target.id, name)
-        if playlist is None:
+        if not playlist:
             key = "not_found" if is_self else "not_found_user"
             return await inter.followup.send(
                 i18n.t(f"playlist_cog.{key}", locale=gid, name=esc(clean_name(name)), user=esc(target.display_name)),
@@ -689,8 +647,6 @@ class PlaylistCog(commands.Cog):
             return await inter.followup.send(embed=view.build_embed(), view=view, ephemeral=True)
         return await inter.followup.send(embed=view.build_embed(), ephemeral=True)
 
-    # NOTE: Discord requires required options to go before optional ones, so in the
-    # slash command UI `name` is shown first even though `user` is declared first here.
     @playlist_command.sub_command(
         name="play",
         description=localized("commands.playlist_play.description"),
@@ -701,11 +657,11 @@ class PlaylistCog(commands.Cog):
         inter: disnake.ApplicationCommandInteraction,
         user: disnake.User = commands.Param(
             default=None,
-            name=option_name("user", "commands.playlist_play.param_user_name"),
+            name=localized("commands.playlist_play.param_user_name"),
             description=localized("commands.playlist_play.param_user"),
         ),
         name: str = commands.Param(
-            name=option_name("name", "commands.playlist_play.param_name_name"),
+            name=localized("commands.playlist_play.param_name_name"),
             description=localized("commands.playlist_play.param_name"),
             autocomplete=user_playlists_autocomplete,
             max_length=MAX_NAME_LENGTH,
@@ -714,15 +670,14 @@ class PlaylistCog(commands.Cog):
         gid = inter.guild_id
         target = user or inter.author
 
-        # Joining the voice channel can take longer than 3 seconds
         await inter.response.defer(ephemeral=True)
 
         music = self.bot.get_cog("MusicCog")
-        if music is None:
+        if not music:
             return await inter.followup.send(i18n.t("music_cog.lavalink_unavailable", locale=gid), ephemeral=True)
 
         playlist = await run_db(db_find_playlist, target.id, name)
-        if playlist is None:
+        if not playlist:
             key = "not_found" if target.id == inter.author.id else "not_found_user"
             return await inter.followup.send(
                 i18n.t(f"playlist_cog.{key}", locale=gid, name=esc(clean_name(name)), user=esc(target.display_name)),
@@ -735,10 +690,10 @@ class PlaylistCog(commands.Cog):
 
         # Ensure voice connection
         vc = inter.guild.voice_client
-        if vc is None or not vc.is_connected():
+        if not vc or not vc.is_connected():
             voice_cog = self.bot.get_cog("VoiceCog")
             vc = await voice_cog.handle_join(inter, None, False) if voice_cog else None
-            if vc is None:
+            if not vc:
                 return await inter.followup.send(i18n.t("music_cog.not_connected", locale=gid), ephemeral=True)
 
         # Resolve URIs to Track objects and enqueue them

@@ -23,6 +23,7 @@ class ClearCog(commands.Cog):
     @commands.slash_command(
         name="clear",
         description=localized("commands.clear.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     @require_permissions({disnake.Permissions(manage_messages=True): True})
     async def clear_messages(
@@ -61,7 +62,7 @@ class ClearCog(commands.Cog):
             after_time = datetime.now(timezone.utc) - delta
 
         def check(msg: disnake.Message) -> bool:
-            if member is not None and msg.author.id != member.id:
+            if member and msg.author.id != member.id:
                 return False
             return True
 

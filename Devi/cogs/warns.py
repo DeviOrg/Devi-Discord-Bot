@@ -117,7 +117,11 @@ class WarnsCog(commands.Cog):
     async def before_expire_warns_loop(self):
         await self.bot.wait_until_ready()
 
-    @commands.slash_command(name="warn", description=localized("commands.warn.description"))
+    @commands.slash_command(
+        name="warn",
+        description=localized("commands.warn.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
+    )
     async def warn(self, inter: disnake.ApplicationCommandInteraction):
         # Command group
         pass

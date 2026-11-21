@@ -100,6 +100,7 @@ class PersonalizationCog(commands.Cog):
         description=localized("commands.personalization.description"),
         contexts=disnake.InteractionContextTypes(guild=True),
     )
+    @require_permissions({Permission.Developer: True})
     async def personalization_command(self, inter: disnake.ApplicationCommandInteraction):
         # Command group
         pass
@@ -108,7 +109,6 @@ class PersonalizationCog(commands.Cog):
         name="avatar",
         description=localized("commands.personalization_avatar.description"),
     )
-    @require_permissions({Permission.Developer: True})
     async def personalization_avatar(
         self,
         inter: disnake.ApplicationCommandInteraction,
@@ -123,7 +123,6 @@ class PersonalizationCog(commands.Cog):
         name="banner",
         description=localized("commands.personalization_banner.description"),
     )
-    @require_permissions({Permission.Developer: True})
     async def personalization_banner(
         self,
         inter: disnake.ApplicationCommandInteraction,
@@ -138,7 +137,6 @@ class PersonalizationCog(commands.Cog):
         name="reset",
         description=localized("commands.personalization_reset.description"),
     )
-    @require_permissions({Permission.Developer: True})
     async def personalization_reset(
         self,
         inter: disnake.ApplicationCommandInteraction,

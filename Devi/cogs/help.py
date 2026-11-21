@@ -287,7 +287,7 @@ class HelpCog(commands.Cog):
             id = str(COMMAND_MENTIONS.get(command)[1])
         except TypeError:
             return await inter.response.send_message(
-                i18n.t("commands.command_id.unknown_command", locale=inter.guild.id),
+                i18n.t("commands.command_id.unknown_command", locale=inter),
                 ephemeral=True
             )
 
@@ -297,6 +297,7 @@ class HelpCog(commands.Cog):
     @commands.slash_command(
         name="help",
         description=localized("commands.help.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
     async def help_command(
         self,

@@ -199,7 +199,9 @@ class HoneypotCog(commands.Cog):
     @commands.slash_command(
         name="honeypot",
         description=localized("commands.honeypot.description"),
+        contexts=disnake.InteractionContextTypes(guild=True)
     )
+    @require_permissions([{Permission.ManageHoneypots: True}, {disnake.Permissions(administrator=True): True}])
     async def honeypot_command(self, inter: disnake.ApplicationCommandInteraction):
         # Command group
         pass
@@ -208,7 +210,6 @@ class HoneypotCog(commands.Cog):
         name="channel",
         description=localized("commands.honeypot_channel.description"),
     )
-    @require_permissions([{Permission.ManageHoneypots: True}, {disnake.Permissions(administrator=True): True}])
     async def honeypot_channel(
         self,
         inter: disnake.ApplicationCommandInteraction,
@@ -253,7 +254,6 @@ class HoneypotCog(commands.Cog):
         name="punishment",
         description=localized("commands.honeypot_punishment.description"),
     )
-    @require_permissions([{Permission.ManageHoneypots: True}, {disnake.Permissions(administrator=True): True}])
     async def honeypot_punishment(
         self,
         inter: disnake.ApplicationCommandInteraction,
