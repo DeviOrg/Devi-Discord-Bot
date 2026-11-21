@@ -30,7 +30,7 @@
             "action_check": "Verificar",
             "yes": "Sí",
             "no": "No",
-            "access_denied": "Acceso denegado. Permiso requerido: `{permission}`.\n\n```---- AYUDA ----```\n`guild.permission` - permiso del propio Discord.\n`bot.permission` - permiso personalizado del bot.\n`/` = O | `&` = Y\n`[NO]` - el permiso debe estar **ausente**."
+            "access_denied": "Acceso denegado. Permiso requerido: `{permission}`.\n\n```---- AYUDA ----```\n`guild.permission` - permiso del propio Discord.\n`bot.permission` - permiso personalizado del bot.\n`/` = O | `&` = Y\n`[!]` - el permiso debe estar **ausente**."
         },
         "help": {
             "description": "Muestra la lista de comandos del bot",
@@ -575,6 +575,24 @@
         },
         "sticky_roles_list": {
             "description": "Muestra la configuración y la lista de roles que se conservan."
+        },
+        "personalization": {
+            "description": "Cambia el perfil del bot en este servidor (avatar, banner)."
+        },
+        "personalization_avatar": {
+            "description": "Establece el avatar del bot solo en este servidor.",
+            "param_image_name": "imagen",
+            "param_image": "Imagen o archivo .gif."
+        },
+        "personalization_banner": {
+            "description": "Establece el banner del bot solo en este servidor.",
+            "param_image_name": "imagen",
+            "param_image": "Imagen o archivo .gif."
+        },
+        "personalization_reset": {
+            "description": "Restablece el avatar y/o el banner del bot en este servidor.",
+            "param_target_name": "objetivo",
+            "param_target": "Qué restablecer (predeterminado: avatar y banner)."
         }
     },
     "help": {
@@ -656,7 +674,7 @@
             },
             "developer": {
                 "name": "Desarrollador",
-                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload"
+                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload\n• /personalization_avatar\n• /personalization_banner\n• /personalization_reset"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Roles persistentes",
@@ -1461,5 +1479,36 @@
         "channel": ";party; **¡Gracias por agregar a Devi!**\nTodo está listo. Abre el panel de control para configurar a Devi en **{guild_name}** o usa `/help` para ver todo lo que puede hacer.",
         "dm": ";party; **¡Gracias por agregar a Devi a {guild_name}!**\nAbre el panel de control y configura el bot para tu comunidad: solo toma un par de minutos. Todos los comandos están en `/help`.",
         "open_dashboard": "Abrir panel de control"
+    },
+    "personalization_cog": {
+        "avatar_set": ";mark; Se actualizó el avatar del bot en este servidor.",
+        "banner_set": ";mark; Se actualizó el banner del bot en este servidor.",
+        "reset_avatar": ";mark; Se restableció el avatar del bot en este servidor.",
+        "reset_banner": ";mark; Se restableció el banner del bot en este servidor.",
+        "reset_all": ";mark; Se restablecieron el avatar y el banner del bot en este servidor.",
+        "errors": {
+            "too_large": ";no; El archivo es demasiado grande (máximo {max_mb} MB).",
+            "not_image": ";no; Este archivo no es una imagen.",
+            "bad_format": ";no; Formato no compatible. Usa PNG, JPEG, WEBP o GIF.",
+            "bad_animation": ";no; Las imágenes animadas solo se admiten en formato GIF.",
+            "too_big_dimensions": ";no; La imagen es demasiado grande (máximo {max_side}×{max_side} px).",
+            "too_many_frames": ";no; Demasiados fotogramas (máximo {max_frames}).",
+            "corrupted": ";no; El archivo está dañado o incompleto.",
+            "download_failed": ";no; No se pudo descargar el archivo adjunto.",
+            "forbidden": ";no; Discord rechazó el cambio: el bot no tiene el permiso necesario en este servidor.",
+            "discord_error": ";no; Error de la API de Discord: {error}"
+        },
+        "reset_targets": {
+            "avatar": "Avatar",
+            "banner": "Banner",
+            "all": "Avatar y banner"
+        },
+        "logs": {
+            "avatar_set": "Avatar del bot cambiado",
+            "banner_set": "Banner del bot cambiado",
+            "reset_avatar": "Avatar del bot restablecido",
+            "reset_banner": "Banner del bot restablecido",
+            "reset_all": "Avatar y banner del bot restablecidos"
+        }
     }
 }

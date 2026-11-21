@@ -30,7 +30,7 @@
             "action_check": "Check",
             "yes": "Yes",
             "no": "No",
-            "access_denied": "Access denied. Required permission(s): `{permission}`.\n\n```---- HELP ----```\n`guild.permission` - Discord permission.\n`bot.permission` - custom bot permission.\n`/` = OR | `&` = AND\n`[NO]` - Should be **absent**."
+            "access_denied": "Access denied. Required permission(s): `{permission}`.\n\n```---- HELP ----```\n`guild.permission` - Discord permission.\n`bot.permission` - custom bot permission.\n`/` = OR | `&` = AND\n`[!]` - Should be **absent**."
         },
         "help": {
             "description": "Shows the list of bot commands",
@@ -575,6 +575,24 @@
         },
         "sticky_roles_list": {
             "description": "Show the sticky roles settings and the list of kept roles."
+        },
+        "personalization": {
+            "description": "Change the bot's profile on this server (avatar, banner)."
+        },
+        "personalization_avatar": {
+            "description": "Set the bot's avatar on this server only.",
+            "param_image_name": "image",
+            "param_image": "Image or .gif file."
+        },
+        "personalization_banner": {
+            "description": "Set the bot's banner on this server only.",
+            "param_image_name": "image",
+            "param_image": "Image or .gif file."
+        },
+        "personalization_reset": {
+            "description": "Reset the bot's avatar and/or banner on this server.",
+            "param_target_name": "target",
+            "param_target": "What to reset (default: avatar and banner)."
         }
     },
     "help": {
@@ -656,7 +674,7 @@
             },
             "developer": {
                 "name": "Developer",
-                "value": "• /guild_info\n• /ai debug\n• /birthday congratulate\n• /reload"
+                "value": "• /guild_info\n• /ai debug\n• /birthday congratulate\n• /reload\n• /personalization avatar\n• /personalization banner\n• /personalization reset"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Sticky roles",
@@ -1461,5 +1479,36 @@
         "channel": ";party; **Thank you for adding Devi!**\nEverything is ready to go. Open the dashboard to set Devi up for **{guild_name}**, or use `/help` to see what it can do.",
         "dm": ";party; **Thank you for adding Devi to {guild_name}!**\nOpen the dashboard to set the bot up for your community — it only takes a couple of minutes. `/help` lists every command.",
         "open_dashboard": "Open dashboard"
+    },
+    "personalization_cog": {
+        "avatar_set": ";mark; The bot's avatar on this server has been updated.",
+        "banner_set": ";mark; The bot's banner on this server has been updated.",
+        "reset_avatar": ";mark; The bot's avatar on this server has been reset.",
+        "reset_banner": ";mark; The bot's banner on this server has been reset.",
+        "reset_all": ";mark; The bot's avatar and banner on this server have been reset.",
+        "errors": {
+            "too_large": ";no; The file is too large (max {max_mb} MB).",
+            "not_image": ";no; This file is not an image.",
+            "bad_format": ";no; Unsupported format. Use PNG, JPEG, WEBP or GIF.",
+            "bad_animation": ";no; Animated images are supported only as GIF.",
+            "too_big_dimensions": ";no; The image is too big (max {max_side}×{max_side} px).",
+            "too_many_frames": ";no; Too many frames (max {max_frames}).",
+            "corrupted": ";no; The file is corrupted or incomplete.",
+            "download_failed": ";no; Could not download the attachment.",
+            "forbidden": ";no; Discord denied the change: the bot lacks the required permission on this server.",
+            "discord_error": ";no; Discord API error: {error}"
+        },
+        "reset_targets": {
+            "avatar": "Avatar",
+            "banner": "Banner",
+            "all": "Avatar and banner"
+        },
+        "logs": {
+            "avatar_set": "Bot avatar changed",
+            "banner_set": "Bot banner changed",
+            "reset_avatar": "Bot avatar reset",
+            "reset_banner": "Bot banner reset",
+            "reset_all": "Bot avatar and banner reset"
+        }
     }
 }

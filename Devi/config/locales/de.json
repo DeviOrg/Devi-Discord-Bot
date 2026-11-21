@@ -30,7 +30,7 @@
             "action_check": "Prüfen",
             "yes": "Ja",
             "no": "Nein",
-            "access_denied": "Zugriff verweigert. Erforderliche Berechtigungen: `{permission}`.\n\n```---- HILFE ----```\n`guild.permission` – Discord-Berechtigung.\n`bot.permission` – benutzerdefinierte Bot-Berechtigung.\n`/` = ODER | `&` = UND\n`[NO]` – Berechtigung muss **fehlen**."
+            "access_denied": "Zugriff verweigert. Erforderliche Berechtigungen: `{permission}`.\n\n```---- HILFE ----```\n`guild.permission` – Discord-Berechtigung.\n`bot.permission` – benutzerdefinierte Bot-Berechtigung.\n`/` = ODER | `&` = UND\n`[!]` – Berechtigung muss **fehlen**."
         },
         "help": {
             "description": "Zeigt eine Liste der Bot-Befehle an",
@@ -575,6 +575,24 @@
         },
         "sticky_roles_list": {
             "description": "Einstellungen und Liste der gespeicherten Rollen anzeigen."
+        },
+        "personalization": {
+            "description": "Das Profil des Bots auf diesem Server ändern (Avatar, Banner)."
+        },
+        "personalization_avatar": {
+            "description": "Den Avatar des Bots nur auf diesem Server festlegen.",
+            "param_image_name": "bild",
+            "param_image": "Bild oder .gif-Datei."
+        },
+        "personalization_banner": {
+            "description": "Das Banner des Bots nur auf diesem Server festlegen.",
+            "param_image_name": "bild",
+            "param_image": "Bild oder .gif-Datei."
+        },
+        "personalization_reset": {
+            "description": "Avatar und/oder Banner des Bots auf diesem Server zurücksetzen.",
+            "param_target_name": "ziel",
+            "param_target": "Was zurückgesetzt werden soll (Standard: Avatar und Banner)."
         }
     },
     "help": {
@@ -655,7 +673,7 @@
             },
             "developer": {
                 "name": "Entwickler",
-                "value": "• /guild_info\n• /ai debug\n• /birthday congratulate\n• /reload"
+                "value": "• /guild_info\n• /ai debug\n• /birthday congratulate\n• /reload\n• /personalization avatar\n• /personalization banner\n• /personalization reset"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Persistente Rollen",
@@ -1460,5 +1478,36 @@
         "channel": ";party; **Danke, dass du Devi hinzugefügt hast!**\nAlles ist bereit. Öffne das Dashboard, um Devi für **{guild_name}** einzurichten, oder nutze `/help`, um alle Funktionen zu sehen.",
         "dm": ";party; **Danke, dass du Devi zu {guild_name} hinzugefügt hast!**\nÖffne das Dashboard und richte den Bot für deine Community ein – das dauert nur ein paar Minuten. Alle Befehle findest du mit `/help`.",
         "open_dashboard": "Dashboard öffnen"
+    },
+    "personalization_cog": {
+        "avatar_set": ";mark; Der Avatar des Bots auf diesem Server wurde aktualisiert.",
+        "banner_set": ";mark; Das Banner des Bots auf diesem Server wurde aktualisiert.",
+        "reset_avatar": ";mark; Der Avatar des Bots auf diesem Server wurde zurückgesetzt.",
+        "reset_banner": ";mark; Das Banner des Bots auf diesem Server wurde zurückgesetzt.",
+        "reset_all": ";mark; Avatar und Banner des Bots auf diesem Server wurden zurückgesetzt.",
+        "errors": {
+            "too_large": ";no; Die Datei ist zu groß (maximal {max_mb} MB).",
+            "not_image": ";no; Diese Datei ist kein Bild.",
+            "bad_format": ";no; Nicht unterstütztes Format. Verwende PNG, JPEG, WEBP oder GIF.",
+            "bad_animation": ";no; Animierte Bilder werden nur als GIF unterstützt.",
+            "too_big_dimensions": ";no; Das Bild ist zu groß (maximal {max_side}×{max_side} px).",
+            "too_many_frames": ";no; Zu viele Frames (maximal {max_frames}).",
+            "corrupted": ";no; Die Datei ist beschädigt oder unvollständig.",
+            "download_failed": ";no; Der Anhang konnte nicht heruntergeladen werden.",
+            "forbidden": ";no; Discord hat die Änderung abgelehnt: Dem Bot fehlt auf diesem Server eine Berechtigung.",
+            "discord_error": ";no; Discord-API-Fehler: {error}"
+        },
+        "reset_targets": {
+            "avatar": "Avatar",
+            "banner": "Banner",
+            "all": "Avatar und Banner"
+        },
+        "logs": {
+            "avatar_set": "Avatar des Bots geändert",
+            "banner_set": "Banner des Bots geändert",
+            "reset_avatar": "Avatar des Bots zurückgesetzt",
+            "reset_banner": "Banner des Bots zurückgesetzt",
+            "reset_all": "Avatar und Banner des Bots zurückgesetzt"
+        }
     }
 }

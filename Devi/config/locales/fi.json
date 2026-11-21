@@ -30,7 +30,7 @@
             "action_check": "Tarkista",
             "yes": "Kyllä",
             "no": "Ei",
-            "access_denied": "Pääsy evätty. Vaaditut oikeudet: `{permission}`.\n\n```---- OHJE ----```\n`guild.permission` - Discordin oma oikeus.\n`bot.permission` - botin oma oikeus.\n`/` = TAI | `&` = JA\n`[NO]` - oikeuden pitää **puuttua**."
+            "access_denied": "Pääsy evätty. Vaaditut oikeudet: `{permission}`.\n\n```---- OHJE ----```\n`guild.permission` - Discordin oma oikeus.\n`bot.permission` - botin oma oikeus.\n`/` = TAI | `&` = JA\n`[!]` - oikeuden pitää **puuttua**."
         },
         "help": {
             "description": "Näyttää botin komentojen listan",
@@ -575,6 +575,24 @@
         },
         "sticky_roles_list": {
             "description": "Näytä säilyvien roolien asetukset ja luettelo."
+        },
+        "personalization": {
+            "description": "Muuta botin profiilia tällä palvelimella (avatar, banneri)."
+        },
+        "personalization_avatar": {
+            "description": "Aseta botin avatar vain tälle palvelimelle.",
+            "param_image_name": "kuva",
+            "param_image": "Kuva tai .gif-tiedosto."
+        },
+        "personalization_banner": {
+            "description": "Aseta botin banneri vain tälle palvelimelle.",
+            "param_image_name": "kuva",
+            "param_image": "Kuva tai .gif-tiedosto."
+        },
+        "personalization_reset": {
+            "description": "Palauta botin avatar ja/tai banneri tällä palvelimella.",
+            "param_target_name": "kohde",
+            "param_target": "Mitä palautetaan (oletus: avatar ja banneri)."
         }
     },
     "help": {
@@ -656,7 +674,7 @@
             },
             "developer": {
                 "name": "Kehittäjä",
-                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload"
+                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload\n• /personalization_avatar\n• /personalization_banner\n• /personalization_reset"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Säilyvät roolit",
@@ -1461,5 +1479,36 @@
         "channel": ";party; **Kiitos, kun lisäsit Devin!**\nKaikki on valmista. Avaa hallintapaneeli ja määritä Devi palvelimelle **{guild_name}** tai katso kaikki ominaisuudet komennolla `/help`.",
         "dm": ";party; **Kiitos, kun lisäsit Devin palvelimelle {guild_name}!**\nAvaa hallintapaneeli ja määritä botti yhteisöäsi varten – siihen menee vain pari minuuttia. Kaikki komennot näet komennolla `/help`.",
         "open_dashboard": "Avaa hallintapaneeli"
+    },
+    "personalization_cog": {
+        "avatar_set": ";mark; Botin avatar tällä palvelimella on päivitetty.",
+        "banner_set": ";mark; Botin banneri tällä palvelimella on päivitetty.",
+        "reset_avatar": ";mark; Botin avatar tällä palvelimella on palautettu.",
+        "reset_banner": ";mark; Botin banneri tällä palvelimella on palautettu.",
+        "reset_all": ";mark; Botin avatar ja banneri tällä palvelimella on palautettu.",
+        "errors": {
+            "too_large": ";no; Tiedosto on liian suuri (enintään {max_mb} Mt).",
+            "not_image": ";no; Tämä tiedosto ei ole kuva.",
+            "bad_format": ";no; Muotoa ei tueta. Käytä PNG-, JPEG-, WEBP- tai GIF-muotoa.",
+            "bad_animation": ";no; Animoituja kuvia tuetaan vain GIF-muodossa.",
+            "too_big_dimensions": ";no; Kuva on liian suuri (enintään {max_side}×{max_side} px).",
+            "too_many_frames": ";no; Liian monta kuvaruutua (enintään {max_frames}).",
+            "corrupted": ";no; Tiedosto on vioittunut tai puutteellinen.",
+            "download_failed": ";no; Liitettä ei voitu ladata.",
+            "forbidden": ";no; Discord hylkäsi muutoksen: botilta puuttuu tarvittava oikeus tällä palvelimella.",
+            "discord_error": ";no; Discord API -virhe: {error}"
+        },
+        "reset_targets": {
+            "avatar": "Avatar",
+            "banner": "Banneri",
+            "all": "Avatar ja banneri"
+        },
+        "logs": {
+            "avatar_set": "Botin avatar vaihdettu",
+            "banner_set": "Botin banneri vaihdettu",
+            "reset_avatar": "Botin avatar palautettu",
+            "reset_banner": "Botin banneri palautettu",
+            "reset_all": "Botin avatar ja banneri palautettu"
+        }
     }
 }

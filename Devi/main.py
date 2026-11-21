@@ -51,6 +51,7 @@ EXTENSIONS = [
     "cogs.music",
     "cogs.playlists",
     "cogs.developer",
+    "cogs.personalization",
     "cogs.birthdays",
     "cogs.topgg",
     "cogs.temp_voices",

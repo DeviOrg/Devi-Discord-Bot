@@ -305,12 +305,12 @@ async def validate_permissions(
 
             if isinstance(permission, Permission):
                 has_permission = has_permissions(member, channel, permission, check_type)
-                permission_name = f"bot.{permission.name}" if must_have_permission else f"[NO] bot.{permission.name}"
+                permission_name = f"bot.{permission.name}" if must_have_permission else f"[!] bot.{permission.name}"
 
             elif isinstance(permission, int):
                 has_permission = member.guild_permissions.administrator or (member.guild_permissions.value & permission) == permission
                 readable = permissions_to_text(guild_permission or disnake.Permissions(permission))
-                permission_name = f"guild.{readable}" if must_have_permission else f"[NO] guild.{readable}"
+                permission_name = f"guild.{readable}" if must_have_permission else f"[!] guild.{readable}"
 
             # The condition name is always included — it describes the requirement,
             # not the result of a specific check, and is needed for the tree when access is denied
@@ -326,8 +326,8 @@ async def validate_permissions(
 
     # None of the groups (OR) passed completely -> access is denied,
     # respond EXACTLY ONCE, show the entire requirements tree
-    permission_tree = " OR ".join(
-        names[0] if len(names) == 1 else "(" + " AND ".join(names) + ")"
+    permission_tree = " / ".join(
+        names[0] if len(names) == 1 else "(" + " & ".join(names) + ")"
         for names in failed_groups
     )
 

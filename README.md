@@ -623,6 +623,7 @@ bot_project/
         ├── help.py                    # /help, /command_id
         ├── birthdays.py               # /birthday commands + logic
         ├── developer.py               # Developer-only commands
+        ├── personalization.py         # /personalization avatar, banner, reset (per-guild bot profile)
         ├── music.py                   # /music commands + logic
         ├── topgg.py                   # /vote
         ├── temp_voices.py             # /voice commands + temp voices logic

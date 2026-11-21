@@ -30,7 +30,7 @@
             "action_check": "Перевірити",
             "yes": "Так",
             "no": "Ні",
-            "access_denied": "Відмовлено в доступі. Необхідні права: `{permission}`.\n\n```---- ДОВІДКА ----```\n`guild.permission` - право від самого дискорду.\n`bot.permission` - кастомне право від бота.\n`/` = АБО | `&` = І\n`[NO]` - право має **бути відсутнім**."
+            "access_denied": "Відмовлено в доступі. Необхідні права: `{permission}`.\n\n```---- ДОВІДКА ----```\n`guild.permission` - право від самого дискорду.\n`bot.permission` - кастомне право від бота.\n`/` = АБО | `&` = І\n`[!]` - право має **бути відсутнім**."
         },
         "help": {
             "description": "Показує список команд бота",
@@ -575,6 +575,24 @@
         },
         "sticky_roles_list": {
             "description": "Показати налаштування збереження ролей і список ролей."
+        },
+        "personalization": {
+            "description": "Зміна профілю бота на цьому сервері (аватар, банер)."
+        },
+        "personalization_avatar": {
+            "description": "Встановити аватар бота лише на цьому сервері.",
+            "param_image_name": "зображення",
+            "param_image": "Зображення або .gif файл."
+        },
+        "personalization_banner": {
+            "description": "Встановити банер бота лише на цьому сервері.",
+            "param_image_name": "зображення",
+            "param_image": "Зображення або .gif файл."
+        },
+        "personalization_reset": {
+            "description": "Скинути аватар та/або банер бота на цьому сервері.",
+            "param_target_name": "що",
+            "param_target": "Що скинути (за замовчуванням: аватар і банер)."
         }
     },
     "help": {
@@ -656,7 +674,7 @@
             },
             "developer": {
                 "name": "Розробник",
-                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload"
+                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload\n• /personalization_avatar\n• /personalization_banner\n• /personalization_reset"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Збереження ролей",
@@ -1461,5 +1479,36 @@
         "channel": ";party; **Дякуємо, що додали Devi!**\nУсе готово до роботи. Відкрийте панель керування, щоб налаштувати Devi для **{guild_name}**, або скористайтеся `/help`, щоб побачити всі можливості.",
         "dm": ";party; **Дякуємо, що додали Devi на сервер {guild_name}!**\nВідкрийте панель керування й налаштуйте бота під свою спільноту — це займе кілька хвилин. Усі команди можна переглянути через `/help`.",
         "open_dashboard": "Відкрити панель керування"
+    },
+    "personalization_cog": {
+        "avatar_set": ";mark; Аватар бота на цьому сервері оновлено.",
+        "banner_set": ";mark; Банер бота на цьому сервері оновлено.",
+        "reset_avatar": ";mark; Аватар бота на цьому сервері скинуто.",
+        "reset_banner": ";mark; Банер бота на цьому сервері скинуто.",
+        "reset_all": ";mark; Аватар і банер бота на цьому сервері скинуто.",
+        "errors": {
+            "too_large": ";no; Файл завеликий (максимум {max_mb} МБ).",
+            "not_image": ";no; Цей файл не є зображенням.",
+            "bad_format": ";no; Непідтримуваний формат. Використовуйте PNG, JPEG, WEBP або GIF.",
+            "bad_animation": ";no; Анімовані зображення підтримуються лише у форматі GIF.",
+            "too_big_dimensions": ";no; Зображення завелике (максимум {max_side}×{max_side} px).",
+            "too_many_frames": ";no; Забагато кадрів (максимум {max_frames}).",
+            "corrupted": ";no; Файл пошкоджено або він неповний.",
+            "download_failed": ";no; Не вдалося завантажити вкладення.",
+            "forbidden": ";no; Discord відхилив зміну: боту бракує прав на цьому сервері.",
+            "discord_error": ";no; Помилка Discord API: {error}"
+        },
+        "reset_targets": {
+            "avatar": "Аватар",
+            "banner": "Банер",
+            "all": "Аватар і банер"
+        },
+        "logs": {
+            "avatar_set": "Аватар бота змінено",
+            "banner_set": "Банер бота змінено",
+            "reset_avatar": "Аватар бота скинуто",
+            "reset_banner": "Банер бота скинуто",
+            "reset_all": "Аватар і банер бота скинуто"
+        }
     }
 }
