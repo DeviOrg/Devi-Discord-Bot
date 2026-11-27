@@ -366,7 +366,7 @@ class AiCog(commands.Cog):
     @commands.Cog.listener()
     async def on_message(self, message: disnake.Message):
         if message.author.bot:
-            return
+            return None
 
         if not message.guild:
             return await self.bot.process_commands(message)
@@ -451,7 +451,7 @@ class AiCog(commands.Cog):
             i18n.t("ai_cog.memory_deleted", locale=gid or inter), ephemeral=True
         )
 
-    @ai_command.sub_command_group(name="ask", contexts=disnake.InteractionContextTypes(guild=True))
+    @ai_command.sub_command_group(name="ask")
     @require_permissions([{Permission.AiBlackList: False}])
     async def ai_ask_command(self, inter: disnake.ApplicationCommandInteraction):
         pass

@@ -227,6 +227,7 @@ class VoiceCog(commands.Cog):
                 voice_client = await channel.connect()
             else:
                 await voice_client.move_to(channel)
+            await channel.guild.change_voice_state(channel=channel, self_deaf=True)
         except (disnake.ClientException, disnake.HTTPException, asyncio.TimeoutError) as e:
             # channel.connect() raises asyncio.TimeoutError when the handshake takes too long
             if command:

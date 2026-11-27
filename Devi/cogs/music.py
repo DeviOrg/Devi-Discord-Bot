@@ -1,4 +1,5 @@
 import asyncio
+import time
 from dataclasses import dataclass
 import disnake
 from disnake import TextInputStyle
@@ -15,10 +16,8 @@ from logs import send_log, LogColor
 # ---------- yt-dlp settings ----------
 
 YDL_OPTIONS = {
-    # Explicitly prefer an audio stream in the Opus codec (webm/opus) — this is
-    # the same codec Discord's voice chat uses. If the format is already Opus,
-    # ffmpeg can copy the stream WITHOUT re-encoding — this is the main
-    # CPU saving (see build_audio_source below).
+    # Prefer an audio stream in the Opus codec (webm/opus), the same codec
+    # Discord's voice chat uses, and fall back to anything else.
     "format": "bestaudio[acodec=opus]/bestaudio/best",
     "noplaylist": True,
     "default_search": "auto",
@@ -35,7 +34,27 @@ YDL_OPTIONS = {
     },
 }
 
-ydl = yt_dlp.YoutubeDL(YDL_OPTIONS)
+# Direct stream links expire after a few hours. Re-resolve them well before that.
+STREAM_URL_TTL = 3600  # seconds
+
+# A track that "finishes" faster than this almost certainly failed to open
+# (expired link, 403, network error) instead of actually being played.
+MIN_PLAY_SECONDS = 2
+
+
+def extract_info_sync(query: str) -> dict:
+    """
+    Blocking yt-dlp call, meant to be run in an executor.
+
+    A fresh YoutubeDL instance is created per call: a shared instance is not
+    thread-safe, and parallel calls from the executor could hang or break.
+    """
+    with yt_dlp.YoutubeDL(YDL_OPTIONS) as local_ydl:
+        info = local_ydl.extract_info(query, download=False)
+    if "entries" in info:  # search results or playlist
+        info = info["entries"][0]
+    return info
+
 
 # ---------- Playlist constants & helpers ----------
 
@@ -73,16 +92,18 @@ async def resolve_query_playlist(query: str, import_limit: int = MAX_PLAYLIST_IM
 
     Works like MusicCog.extract_track but returns a list of TrackEntry objects
     suitable for playlist storage (raw metadata, no Disnake Member involved).
-    Raises `` yt_dlp.utils.DownloadError `` on network/extract failures.
+    Raises yt_dlp.utils.DownloadError on network/extract failures.
     """
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
 
     def _resolve():
-        _info = ydl.extract_info(query, download=False)
+        # Fresh instance per call (YoutubeDL is not thread-safe)
+        with yt_dlp.YoutubeDL(YDL_OPTIONS) as local_ydl:
+            _info = local_ydl.extract_info(query, download=False)
         if "entries" in _info:  # search results or playlist
-            entries = list(_info["entries"])
+            entries = [e for e in _info["entries"] if e]
             # Limit the number of tracks resolved from a playlist/search
-            return entries[: import_limit]
+            return entries[:import_limit]
         return [_info]
 
     infos = await loop.run_in_executor(None, _resolve)
@@ -126,19 +147,41 @@ class Track:
     ):
         self.title = title
         self.url = url  # direct link to audio
-        self.webpage_url = webpage_url  # direct link to video
+        self.webpage_url = webpage_url  # link to the video page
         self.requester = requester
         # Headers yt-dlp obtained the stream link with. Without them the
         # YouTube CDN often drops the connection a second after playback starts.
         self.http_headers = http_headers or {}
-        # Codec of the source audio stream (usually "opus" for YouTube) —
-        # determines whether the stream can be sent to Discord without re-encoding.
+        # Codec of the source audio stream (usually "opus" for YouTube)
         self.acodec = acodec
+        # When the direct link was obtained (used to detect expired links)
+        self.resolved_at = time.monotonic()
+
+    async def refresh_if_stale(self, force: bool = False):
+        """Re-resolves the direct stream link if it is old enough to have expired."""
+        if not force and time.monotonic() - self.resolved_at < STREAM_URL_TTL:
+            return
+        try:
+            loop = asyncio.get_running_loop()
+            info = await loop.run_in_executor(None, extract_info_sync, self.webpage_url)
+            self.url = info["url"]
+            self.http_headers = info.get("http_headers") or {}
+            self.acodec = info.get("acodec")
+            self.resolved_at = time.monotonic()
+        except Exception as e:
+            # Keep the old link: it may still work, and if not, the failure
+            # is handled by the player loop.
+            print(f"[music] Failed to refresh stream for '{self.title}': {e}")
 
 
 def build_audio_source(track: "Track") -> disnake.FFmpegPCMAudio:
     """Builds an audio source to send to the voice channel."""
     before_options = [
+        "-nostdin",
+        # By default ffmpeg reads up to 5 MB / 5 s of the input before starting
+        # playback, which is a big source of startup delay. Keep probing minimal.
+        "-probesize", "128k",
+        "-analyzeduration", "0",
         "-reconnect", "1",
         "-reconnect_streamed", "1",
         "-reconnect_delay_max", "5",
@@ -219,6 +262,9 @@ class GuildMusicState:
         self.text_channel: disnake.abc.Messageable | None = None
         self.play_next_event = asyncio.Event()
         self.loop_mode = "off"  # "off" | "track" | "queue"
+        # Set by /skip (or by a failed playback) to ignore the "track" loop once,
+        # so the next track is taken from the queue instead of replaying the current one
+        self.force_next = False
         # The /interface panel message that needs to be updated when the track changes
         self.interface_message: disnake.Message | None = None
         self.player_task = self.bot.loop.create_task(self.player_loop())
@@ -237,9 +283,17 @@ class GuildMusicState:
         while True:
             self.play_next_event.clear()
 
-            if self.loop_mode == "track" and self.current is not None:
+            force_next = self.force_next
+            self.force_next = False
+
+            if self.loop_mode == "track" and self.current is not None and not force_next:
                 track = self.current
             else:
+                if force_next:
+                    # Skipped (or failed) while looping a single track: don't replay it,
+                    # take the next one from the queue instead
+                    self.current = None
+                    await self.update_interface_message()
                 track = await self.queue.get()
             self.current = track
 
@@ -247,11 +301,19 @@ class GuildMusicState:
             voice_client = guild.voice_client if guild else None
 
             if not voice_client or not voice_client.is_connected():
+                # Do NOT `break` here: that would kill the player task for good,
+                # and every later track would sit in the queue forever.
                 self.loop_mode = "off"
+                self.current = None
                 await self.update_interface_message()
-                break
+                continue
 
+            failed = False
+            started_at = time.monotonic()
             try:
+                # Make sure the direct link has not expired (matters for long
+                # queues and for looping the same track for hours)
+                await track.refresh_if_stale()
                 source = build_audio_source(track)
 
                 def after_playing(error):
@@ -260,6 +322,7 @@ class GuildMusicState:
                     self.bot.loop.call_soon_threadsafe(self.play_next_event.set)
 
                 voice_client.play(source, after=after_playing)
+                started_at = time.monotonic()
 
                 # The track changed — refresh the /interface panel if it's open
                 await self.update_interface_message()
@@ -269,6 +332,7 @@ class GuildMusicState:
                 # ffmpeg not found (PATH), PyNaCl not installed, or the connection
                 # to the source dropped. Print the full traceback to the console
                 # and post it to the channel.
+                failed = True
                 import traceback
                 traceback.print_exc()
                 if self.text_channel:
@@ -284,8 +348,17 @@ class GuildMusicState:
 
             await self.play_next_event.wait()
 
+            # A track that "finished" almost instantly means ffmpeg could not open it
+            # (expired link, 403...). Don't retry it endlessly in "track" loop mode,
+            # force a fresh link next time and avoid a hot loop.
+            quick_finish = time.monotonic() - started_at < MIN_PLAY_SECONDS
+            if failed or quick_finish:
+                self.force_next = True
+                track.resolved_at = 0.0  # forces a link refresh on the next play
+                await asyncio.sleep(1)
+
             # If queue loop is enabled — the track goes back to the end
-            if self.loop_mode == "queue" and self.current is not None:
+            if self.loop_mode == "queue" and self.current is not None and not failed:
                 await self.queue.put(self.current)
 
     def destroy(self):
@@ -428,15 +501,8 @@ class MusicCog(commands.Cog):
 
     @staticmethod
     async def extract_track(query: str, requester: disnake.Member, guild_id: int) -> Track:
-        loop = asyncio.get_event_loop()
-
-        def _extract():
-            _info = ydl.extract_info(query, download=False)
-            if "entries" in _info:  # result of search / playlist
-                _info = _info["entries"][0]
-            return _info
-
-        info = await loop.run_in_executor(None, _extract)
+        loop = asyncio.get_running_loop()
+        info = await loop.run_in_executor(None, extract_info_sync, query)
         return Track(
             title=info.get("title") or i18n.t("music_cog.untitled_track", locale=guild_id),
             url=info["url"],
@@ -522,6 +588,9 @@ class MusicCog(commands.Cog):
             # state.current as soon as the next track starts
             state = self.states.get(gid)
             skipped = state.current if state else None
+            if state:
+                # Skip must work even when the "track" loop is enabled
+                state.force_next = True
 
             vc.stop()  # will call after_playing -> next track
             await inter.response.send_message(i18n.t("music_cog.skipped", locale=gid), ephemeral=True)
