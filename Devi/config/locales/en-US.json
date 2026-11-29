@@ -57,7 +57,8 @@
                 "MusicBlackList": "Music Blacklist (bot.MusicBlackList)",
                 "ManageLogs": "Manage Logs (bot.ManageLogs)",
                 "ManageHoneypots": "Manage Honeypots (bot.ManageHoneypots)",
-                "ManageStickyRoles": "Manage Sticky Roles (bot.ManageStickyRoles)"
+                "ManageStickyRoles": "Manage Sticky Roles (bot.ManageStickyRoles)",
+                "ManageBotPersonalization": "Manage Bot Personalization (bot.ManageBotPersonalization)"
             }
         },
         "permissions_manage_message": {
@@ -674,12 +675,17 @@
             },
             "developer": {
                 "name": "Developer",
-                "value": "• /guild_info\n• /ai debug\n• /birthday congratulate\n• /reload\n• /personalization avatar\n• /personalization banner\n• /personalization reset"
+                "value": "• /guild_info\n• /ai debug\n• /birthday congratulate\n• /reload"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Sticky roles",
                 "value": "• /sticky_roles enable\n• /sticky_roles add\n• /sticky_roles remove\n• /sticky_roles roles",
                 "additional": "**What are sticky roles?**\nWhen a member leaves the server, the bot remembers their roles and gives them back when the member returns.\n\n**How to set up?**\n1. Turn it on: /sticky_roles enable\n2. By default **all** roles are kept. To keep only some, add them with /sticky_roles add. Once the list is empty again, all roles are kept.\n\nThe bot needs the Manage Roles permission and can only give roles below its own top role. Integration roles and temporary roles are never restored."
+            },
+            "personalization": {
+                "name": ";pencil; Bot profile",
+                "value": "• /personalization avatar\n• /personalization banner\n• /personalization reset",
+                "additional": "**What is it?**\nChange the bot's avatar and banner on this server only. Other servers are not affected.\n\n**Who can use it?**\nMembers with the bot.ManageBotPersonalization permission (grant it with /permissions) and server administrators.\n\n**Limits**\nPNG, JPEG, WEBP or GIF up to 10 MB. Changes are rate limited. Every change is logged to this server's log channel and to the bot's support server, together with a copy of the image."
             }
         }
     },
@@ -1512,7 +1518,11 @@
             "corrupted": ";no; The file is corrupted or incomplete.",
             "download_failed": ";no; Could not download the attachment.",
             "forbidden": ";no; Discord denied the change: the bot lacks the required permission on this server.",
-            "discord_error": ";no; Discord API error: {error}"
+            "discord_error": ";no; Discord API error: {error}",
+            "rate_limited_user": ";no; Please wait {seconds} s before changing the bot's profile again.",
+            "rate_limited_guild": ";no; This server has used all {limit} bot profile changes allowed per {window} min. Try again in {minutes} min.",
+            "busy": ";no; Another profile change is being applied on this server right now. Try again in a moment.",
+            "discord_rate_limited": ";no; Discord is limiting profile changes right now. Try again a bit later."
         },
         "reset_targets": {
             "avatar": "Avatar",
@@ -1525,6 +1535,16 @@
             "reset_avatar": "Bot avatar reset",
             "reset_banner": "Bot banner reset",
             "reset_all": "Bot avatar and banner reset"
-        }
+        },
+        "sources": {
+            "command": "Slash command",
+            "dashboard": "Website dashboard"
+        },
+        "fields": {
+            "source": "Source",
+            "image": "Image"
+        },
+        "image_info": "{format}, {width}×{height} px, {size} KB",
+        "not_attached": "The image is too large to attach here."
     }
 }

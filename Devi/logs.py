@@ -62,7 +62,12 @@ def remove_log_channel(guild_id: int):
 
 async def send_log(guild: "disnake.Guild | int", title: str, description: str = "",
                     color: disnake.Color | None = None, fields: "list[tuple[str, str]] | None" = None,
-                    thumbnail_url: str | None = None, channel_id: int | None = None):
+                    thumbnail_url: str | None = None, channel_id: int | None = None,
+                    file: "disnake.File | None" = None):
+    """Sends an embed to the guild's log channel (or to `channel_id`).
+
+    `file` is an optional image that is attached to the message and shown inside the embed.
+    """
     guild_id = guild.id if isinstance(guild, disnake.Guild) else guild
 
     if guild_id is None or _bot is None:
@@ -93,8 +98,14 @@ async def send_log(guild: "disnake.Guild | int", title: str, description: str = 
     if thumbnail_url:
         embed.set_thumbnail(url=thumbnail_url)
 
+    if file is not None:
+        embed.set_image(url=f"attachment://{file.filename}")
+
     try:
-        await channel.send(embed=embed)
+        if file is not None:
+            await channel.send(embed=embed, file=file)
+        else:
+            await channel.send(embed=embed)
     except (disnake.Forbidden, disnake.HTTPException):
         pass
 

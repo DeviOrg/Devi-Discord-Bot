@@ -13,7 +13,7 @@ from disnake.ext import commands, tasks
 import db
 import permissions
 import logs
-import storage
+import constants
 
 from emojis import load_custom_emojis
 
@@ -26,7 +26,7 @@ _TEST_MODE = env_bool("TEST_ENABLED")
 
 #Do not change queue of initialization
 paths.init()
-storage.init(_TEST_MODE)
+constants.init(_TEST_MODE)
 db.init()
 logs.init(bot)
 permissions.init(bot)

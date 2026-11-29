@@ -73,6 +73,7 @@ The bot uses its own custom permission system, independent of Discord's native r
 | `Giveaways`                            | Manage giveaways                                                                                                     |
 | `Warnings`                             | Manage warnings                                                                                                      |
 | `ManageStickyRoles`                    | Configure sticky roles                                                                                               |
+| `ManageBotPersonalization`             | Change the bot's avatar and banner on the server (`/personalization`)                                                |
 | `Admin` (and `SpecialAdminPermission`) | Administrative permission set — grants all permissions except blacklist permissions                                  |
 | `Developer`                            | Developer permission set. Does **not** include `Admin`. Cannot be granted via command — hardcoded by Discord user ID |
 
@@ -496,32 +497,48 @@ Internal HTTP API used by the [website](https://github.com/security-camera/Devi-
 
 Changes go through the same in-memory caches and checks as the slash commands (the bot keeps permissions, log channels and triggers in memory and rewrites the whole table on every save, so the site must not write to the database directly). Access mirrors the commands:
 
-| Dashboard section                         | Required                                   |
-|-------------------------------------------|--------------------------------------------|
-| Permissions, logs, birthdays, voice lobby | `bot.Admin` or Discord `Administrator`     |
-| Honeypot, language                        | `bot.Admin` or Discord `Administrator`     |
-| Sticky roles                              | `bot.ManageStickyRoles` or `Administrator` |
-| Triggers                                  | `bot.ManageTriggers` or `Administrator`    |
+| Dashboard section                   | Required                                          |
+|-------------------------------------|---------------------------------------------------|
+| Permissions, birthdays, voice lobby | `bot.Admin` or Discord `Administrator`            |
+| Sticky roles                        | `bot.ManageStickyRoles` or `Administrator`        |
+| Bot profile (avatar, banner)        | `bot.ManageBotPersonalization` or `Administrator` |
+| Triggers                            | `bot.ManageTriggers` or `Administrator`           |
+| Honeypots                           | `bot.ManageHoneypots` or `Administrator`          |
+| Logs                                | `bot.ManageLogs` or `Administrator`               |
 
 Every change is also written to the server's log channel.
 
 Enable it by setting `DASHBOARD_API_TOKEN` (24+ characters) in `config/.env`; use the same value as `BOT_API_TOKEN` on the site. The API has no TLS and no rate limiting — keep it on `127.0.0.1` or a private network.
 
-| Method and path                                                 | Description                                                                 |
-|-----------------------------------------------------------------|-----------------------------------------------------------------------------|
-| `POST /v1/access`                                               | Which of the given guilds have the bot and which sections the user may open |
-| `GET /v1/guilds/{id}`                                           | Settings, channels, roles and limits of one guild                           |
-| `PUT /v1/guilds/{id}/log-channel`                               | Set or clear the log channel                                                |
-| `PUT /v1/guilds/{id}/birthday-channel`                          | Set or clear the birthday channel                                           |
-| `PUT /v1/guilds/{id}/temp-voice`                                | Set or clear the lobby channel, category and name template                  |
-| `PUT /v1/guilds/{id}/honeypot`                                  | Set or clear the honeypot channel and its punishment and duration           |
-| `PUT /v1/guilds/{id}/sticky-roles`                              | Turn sticky roles on/off and replace the role list (`enabled`, `role_ids`)  |
-| `PUT /v1/guilds/{id}/language`                                  | Set the server language (`locale`)                                          |
-| `PATCH /v1/guilds/{id}/permissions`                             | Set permission masks for the server, roles, channels and users              |
-| `GET /v1/guilds/{id}/members?q=`                                | Search members by name or id                                                |
-| `POST/PUT /v1/guilds/{id}/triggers`, `POST .../triggers/delete` | Create, edit and delete triggers                                            |
+| Method and path                                                 | Description                                                                            |
+|-----------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| `POST /v1/access`                                               | Which of the given guilds have the bot and which sections the user may open            |
+| `GET /v1/guilds/{id}`                                           | Settings, channels, roles and limits of one guild                                      |
+| `PUT /v1/guilds/{id}/log-channel`                               | Set or clear the log channel                                                           |
+| `PUT /v1/guilds/{id}/birthday-channel`                          | Set or clear the birthday channel                                                      |
+| `PUT /v1/guilds/{id}/temp-voice`                                | Set or clear the lobby channel, category and name template                             |
+| `PUT /v1/guilds/{id}/honeypot`                                  | Set or clear the honeypot channel and its punishment and duration                      |
+| `PUT /v1/guilds/{id}/sticky-roles`                              | Turn sticky roles on/off and replace the role list (`enabled`, `role_ids`)             |
+| `PUT /v1/guilds/{id}/personalization/{avatar\|banner}`          | Upload the bot's avatar/banner for the server (`multipart/form-data`, file in `image`) |
+| `POST /v1/guilds/{id}/personalization-reset`                    | Reset the avatar and/or banner (`target`: `avatar`, `banner` or `all`)                 |
+| `PUT /v1/guilds/{id}/language`                                  | Set the server language (`locale`)                                                     |
+| `PATCH /v1/guilds/{id}/permissions`                             | Set permission masks for the server, roles, channels and users                         |
+| `GET /v1/guilds/{id}/members?q=`                                | Search members by name or id                                                           |
+| `POST/PUT /v1/guilds/{id}/triggers`, `POST .../triggers/delete` | Create, edit and delete triggers                                                       |
 
 All requests need `Authorization: Bearer <token>` and `X-Discord-User-Id`. Snowflake ids are strings.
+
+The personalization endpoints share the rules of `/personalization` (see below). Their errors are `{"error": code, "params": {...}}`: `rate_limited_user`, `rate_limited_guild` and `discord_rate_limited` come with HTTP `429` (`params.retry_after` is in seconds), `busy` with `409`, `too_large` with `413`, `bot_forbidden` and `discord_error` with `502`, the image checks (`not_image`, `bad_format`, `bad_animation`, `too_big_dimensions`, `too_many_frames`, `corrupted`) with `400`. `GET /v1/guilds/{id}` returns the current pictures, the file limits and the remaining rate limit in `settings.personalization`.
+
+---
+
+### 🎨 Personalization (`cogs/personalization.py`)
+
+`/personalization avatar|banner|reset` changes the bot's avatar and banner **on one server only** (PNG, JPEG, WEBP or GIF up to 10 MB; the file is fully decoded and verified first). The website dashboard uses the same code.
+
+- **Access:** `bot.ManageBotPersonalization` or Discord `Administrator`
+- **Rate limit:** one attempt per member per server every 20 s and at most 5 successful changes per server per hour (`USER_COOLDOWN`, `GUILD_LIMIT`, `GUILD_WINDOW` in the cog). Counters are kept in memory. A limited member does not make the bot download anything.
+- **Logs:** every change goes to the server's log channel and to the log channel of `TECHNICAL_SUPPORT_SERVER` (who, which server, source — command or dashboard — and a copy of the image).
 
 ---
 
@@ -565,7 +582,7 @@ bot_project/
 └── Devi/                          # Core directory
     ├── main.py                    # Entry point
     ├── paths.py                   # Single source of truth for paths
-    ├── storage.py                 # Global constants
+    ├── constants.py                 # Global constants
     ├── json_storage.py            # load_json_safe(), save_json_atomic()
     ├── logs.py                    # Log channel, send_log(), get_audit_executor()
     ├── duration_utils.py          # Parsing "30s"/"10м"/"2ч"/"7d"/"4w"
@@ -623,7 +640,7 @@ bot_project/
         ├── help.py                    # /help, /command_id
         ├── birthdays.py               # /birthday commands + logic
         ├── developer.py               # Developer-only commands
-        ├── personalization.py         # /personalization avatar, banner, reset (per-guild bot profile)
+        ├── personalization.py         # /personalization avatar, banner, reset (per-guild bot profile) + dashboard core
         ├── music.py                   # /music commands + logic
         ├── topgg.py                   # /vote
         ├── temp_voices.py             # /voice commands + temp voices logic

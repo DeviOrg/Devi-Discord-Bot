@@ -57,7 +57,8 @@
                 "MusicBlackList": "Lista negra de música (bot.MusicBlackList)",
                 "ManageLogs": "Administración de registros (bot.ManageLogs)",
                 "ManageHoneypots": "Administración de honeypots (bot.ManageHoneypots)",
-                "ManageStickyRoles": "Administrar roles persistentes (bot.ManageStickyRoles)"
+                "ManageStickyRoles": "Administrar roles persistentes (bot.ManageStickyRoles)",
+                "ManageBotPersonalization": "Gestionar personalización del bot (bot.ManageBotPersonalization)"
             }
         },
         "permissions_manage_message": {
@@ -674,12 +675,17 @@
             },
             "developer": {
                 "name": "Desarrollador",
-                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload\n• /personalization_avatar\n• /personalization_banner\n• /personalization_reset"
+                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Roles persistentes",
                 "value": "• /sticky_roles enable\n• /sticky_roles add\n• /sticky_roles remove\n• /sticky_roles roles",
                 "additional": "**¿Qué son los roles persistentes?**\nCuando un miembro sale del servidor, el bot recuerda sus roles y se los devuelve cuando vuelve a entrar.\n\n**¿Cómo configurarlo?**\n1. Actívalo: /sticky_roles enable\n2. Por defecto se conservan **todos** los roles. Para conservar solo algunos, agrégalos con /sticky_roles add. Cuando la lista vuelva a estar vacía, se conservan todos.\n\nEl bot necesita el permiso «Administrar roles» y solo puede dar roles por debajo de su rol más alto. Los roles de integraciones y los roles temporales nunca se restauran."
+            },
+            "personalization": {
+                "name": ";pencil; Perfil del bot",
+                "value": "• /personalization avatar\n• /personalization banner\n• /personalization reset",
+                "additional": "**¿Qué es?**\nCambia el avatar y el banner del bot solo en este servidor. Los demás servidores no se ven afectados.\n\n**¿Quién puede usarlo?**\nLos miembros con el permiso bot.ManageBotPersonalization (se otorga con /permissions) y los administradores del servidor.\n\n**Límites**\nPNG, JPEG, WEBP o GIF de hasta 10 MB. Los cambios tienen un límite de frecuencia. Cada cambio se registra en el canal de registros de este servidor y en el servidor de soporte del bot, junto con una copia de la imagen."
             }
         }
     },
@@ -1512,7 +1518,11 @@
             "corrupted": ";no; El archivo está dañado o incompleto.",
             "download_failed": ";no; No se pudo descargar el archivo adjunto.",
             "forbidden": ";no; Discord rechazó el cambio: el bot no tiene el permiso necesario en este servidor.",
-            "discord_error": ";no; Error de la API de Discord: {error}"
+            "discord_error": ";no; Error de la API de Discord: {error}",
+            "rate_limited_user": ";no; Espera {seconds} s antes de volver a cambiar el perfil del bot.",
+            "rate_limited_guild": ";no; Este servidor alcanzó el límite de {limit} cambios del perfil del bot por {window} min. Inténtalo de nuevo en {minutes} min.",
+            "busy": ";no; En este servidor se está aplicando otro cambio de perfil. Inténtalo de nuevo en un momento.",
+            "discord_rate_limited": ";no; Discord está limitando los cambios de perfil en este momento. Inténtalo un poco más tarde."
         },
         "reset_targets": {
             "avatar": "Avatar",
@@ -1525,6 +1535,16 @@
             "reset_avatar": "Avatar del bot restablecido",
             "reset_banner": "Banner del bot restablecido",
             "reset_all": "Avatar y banner del bot restablecidos"
-        }
+        },
+        "sources": {
+            "command": "Comando de barra",
+            "dashboard": "Panel web"
+        },
+        "fields": {
+            "source": "Origen",
+            "image": "Imagen"
+        },
+        "image_info": "{format}, {width}×{height} px, {size} KB",
+        "not_attached": "La imagen es demasiado grande para adjuntarla aquí."
     }
 }

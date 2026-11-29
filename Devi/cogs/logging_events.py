@@ -7,7 +7,7 @@ from disnake.ext import commands
 import i18n
 from logs import send_log, get_audit_executor, LogColor
 from cogs.clear import purging_channels
-from storage import TECHNICAL_SUPPORT_SERVER
+from constants import TECHNICAL_SUPPORT_SERVER
 
 
 def _guild_id_of(guild_or_id) -> int | None:

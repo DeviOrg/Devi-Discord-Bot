@@ -57,7 +57,8 @@
                 "MusicBlackList": "Чорний список музики (bot.MusicBlackList)",
                 "ManageLogs": "Керування логіми (bot.ManageLogs)",
                 "ManageHoneypots": "Керування каналами-ловушками (bot.ManageHoneypots)",
-                "ManageStickyRoles": "Керування збереженням ролей (bot.ManageStickyRoles)"
+                "ManageStickyRoles": "Керування збереженням ролей (bot.ManageStickyRoles)",
+                "ManageBotPersonalization": "Керування персоналізацією бота (bot.ManageBotPersonalization)"
             }
         },
         "permissions_manage_message": {
@@ -674,12 +675,17 @@
             },
             "developer": {
                 "name": "Розробник",
-                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload\n• /personalization_avatar\n• /personalization_banner\n• /personalization_reset"
+                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Збереження ролей",
                 "value": "• /sticky_roles enable\n• /sticky_roles add\n• /sticky_roles remove\n• /sticky_roles roles",
                 "additional": "**Що таке збереження ролей?**\nКоли учасник залишає сервер, бот запам'ятовує його ролі та повертає їх, коли учасник заходить знову.\n\n**Як налаштувати?**\n1. Увімкніть: /sticky_roles enable\n2. За замовчуванням зберігаються **всі** ролі. Щоб зберігати лише деякі, додайте їх через /sticky_roles add. Коли список знову стане порожнім, зберігаються всі ролі.\n\nБоту потрібне право «Керувати ролями», і він може видавати лише ролі нижче своєї найвищої ролі. Ролі інтеграцій і тимчасові ролі не відновлюються."
+            },
+            "personalization": {
+                "name": ";pencil; Профіль бота",
+                "value": "• /personalization avatar\n• /personalization banner\n• /personalization reset",
+                "additional": "**Що це?**\nЗміна аватара та банера бота лише на цьому сервері. Інші сервери не зачіпаються.\n\n**Хто може користуватися?**\nУчасники з правом bot.ManageBotPersonalization (видається через /permissions) та адміністратори сервера.\n\n**Обмеження**\nPNG, JPEG, WEBP або GIF до 10 МБ. Частота змін обмежена. Кожна зміна записується в канал логів цього сервера та на сервер підтримки бота разом із копією зображення."
             }
         }
     },
@@ -1512,7 +1518,11 @@
             "corrupted": ";no; Файл пошкоджено або він неповний.",
             "download_failed": ";no; Не вдалося завантажити вкладення.",
             "forbidden": ";no; Discord відхилив зміну: боту бракує прав на цьому сервері.",
-            "discord_error": ";no; Помилка Discord API: {error}"
+            "discord_error": ";no; Помилка Discord API: {error}",
+            "rate_limited_user": ";no; Зачекайте {seconds} с перед наступною зміною профілю бота.",
+            "rate_limited_guild": ";no; На цьому сервері вичерпано ліміт змін профілю бота: {limit} за {window} хв. Спробуйте знову через {minutes} хв.",
+            "busy": ";no; На цьому сервері зараз застосовується інша зміна профілю. Спробуйте за кілька секунд.",
+            "discord_rate_limited": ";no; Discord зараз обмежує зміни профілю. Спробуйте пізніше."
         },
         "reset_targets": {
             "avatar": "Аватар",
@@ -1525,6 +1535,16 @@
             "reset_avatar": "Аватар бота скинуто",
             "reset_banner": "Банер бота скинуто",
             "reset_all": "Аватар і банер бота скинуто"
-        }
+        },
+        "sources": {
+            "command": "Слеш-команда",
+            "dashboard": "Панель керування на сайті"
+        },
+        "fields": {
+            "source": "Джерело",
+            "image": "Зображення"
+        },
+        "image_info": "{format}, {width}×{height} px, {size} КБ",
+        "not_attached": "Зображення завелике, щоб прикріпити його сюди."
     }
 }

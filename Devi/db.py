@@ -349,18 +349,17 @@ def init():
     with db_cursor(commit=True) as cur:
         cur.execute(SCHEMA)
 
-        # One-time migration: bot.Admin now includes ManageStickyRoles (1 << 12). Admin grants
-        # stored before that lack the new bit and would stop counting as "Admin".
-        # Old Admin mask = 3517. The marker makes sure this runs only once, so a later
-        # deliberate removal of the bit is not undone on the next restart.
+        # One-time migration: bot.Admin now includes ManageBotPersonalization (1 << 13 = 8192).
+        # Old Admin mask = 7613 (3517 + ManageStickyRoles 4096). Admin grants stored before that lack
+        # the new bit and would stop counting as "Admin". Same marker idea as above: runs only once.
         cur.execute(
-            "INSERT INTO schema_migrations (name) VALUES ('admin_sticky_roles_bit') "
+            "INSERT INTO schema_migrations (name) VALUES ('admin_personalization_bit') "
             "ON CONFLICT DO NOTHING RETURNING name"
         )
         if cur.fetchone():
             cur.execute(
-                "UPDATE permission_grants SET value = value | 4096 "
-                "WHERE (value & 3517) = 3517 AND (value & 4096) = 0"
+                "UPDATE permission_grants SET value = value | 8192 "
+                "WHERE value > 0 AND (value & 7613) = 7613 AND (value & 8192) = 0"
             )
 
     _initialized = True

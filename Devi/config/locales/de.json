@@ -57,7 +57,8 @@
                 "MusicBlackList": "Musik-Sperrliste (bot.MusicBlackList)",
                 "ManageLogs": "Log-Verwaltung (bot.ManageLogs)",
                 "ManageHoneypots": "Honeypot-Verwaltung (bot.ManageHoneypots)",
-                "ManageStickyRoles": "Persistente Rollen verwalten (bot.ManageStickyRoles)"
+                "ManageStickyRoles": "Persistente Rollen verwalten (bot.ManageStickyRoles)",
+                "ManageBotPersonalization": "Bot-Personalisierung verwalten (bot.ManageBotPersonalization)"
             }
         },
         "permissions_manage_message": {
@@ -673,12 +674,17 @@
             },
             "developer": {
                 "name": "Entwickler",
-                "value": "• /guild_info\n• /ai debug\n• /birthday congratulate\n• /reload\n• /personalization avatar\n• /personalization banner\n• /personalization reset"
+                "value": "• /guild_info\n• /ai debug\n• /birthday congratulate\n• /reload"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Persistente Rollen",
                 "value": "• /sticky_roles enable\n• /sticky_roles add\n• /sticky_roles remove\n• /sticky_roles roles",
                 "additional": "**Was sind persistente Rollen?**\nVerlässt ein Mitglied den Server, merkt sich der Bot seine Rollen und gibt sie zurück, sobald das Mitglied wiederkommt.\n\n**Einrichtung**\n1. Einschalten: /sticky_roles enable\n2. Standardmäßig werden **alle** Rollen gespeichert. Um nur bestimmte zu speichern, füge sie mit /sticky_roles add hinzu. Ist die Liste wieder leer, werden alle Rollen gespeichert.\n\nDer Bot braucht die Berechtigung „Rollen verwalten“ und kann nur Rollen unterhalb seiner höchsten Rolle vergeben. Integrationsrollen und temporäre Rollen werden nie wiederhergestellt."
+            },
+            "personalization": {
+                "name": ";pencil; Bot-Profil",
+                "value": "• /personalization avatar\n• /personalization banner\n• /personalization reset",
+                "additional": "**Was ist das?**\nÄndere Avatar und Banner des Bots nur auf diesem Server. Andere Server sind nicht betroffen.\n\n**Wer darf das?**\nMitglieder mit dem Recht bot.ManageBotPersonalization (Vergabe über /permissions) und Serveradministratoren.\n\n**Limits**\nPNG, JPEG, WEBP oder GIF bis 10 MB. Änderungen sind ratenbegrenzt. Jede Änderung wird zusammen mit einer Kopie des Bildes im Log-Kanal dieses Servers und auf dem Support-Server des Bots protokolliert."
             }
         }
     },
@@ -1511,7 +1517,11 @@
             "corrupted": ";no; Die Datei ist beschädigt oder unvollständig.",
             "download_failed": ";no; Der Anhang konnte nicht heruntergeladen werden.",
             "forbidden": ";no; Discord hat die Änderung abgelehnt: Dem Bot fehlt auf diesem Server eine Berechtigung.",
-            "discord_error": ";no; Discord-API-Fehler: {error}"
+            "discord_error": ";no; Discord-API-Fehler: {error}",
+            "rate_limited_user": ";no; Bitte warte {seconds} s, bevor du das Profil des Bots erneut änderst.",
+            "rate_limited_guild": ";no; Dieser Server hat das Limit von {limit} Profiländerungen pro {window} Min. erreicht. Versuche es in {minutes} Min. erneut.",
+            "busy": ";no; Auf diesem Server wird gerade eine andere Profiländerung angewendet. Versuche es gleich noch einmal.",
+            "discord_rate_limited": ";no; Discord begrenzt Profiländerungen gerade. Versuche es etwas später erneut."
         },
         "reset_targets": {
             "avatar": "Avatar",
@@ -1524,6 +1534,16 @@
             "reset_avatar": "Avatar des Bots zurückgesetzt",
             "reset_banner": "Banner des Bots zurückgesetzt",
             "reset_all": "Avatar und Banner des Bots zurückgesetzt"
-        }
+        },
+        "sources": {
+            "command": "Slash-Befehl",
+            "dashboard": "Website-Dashboard"
+        },
+        "fields": {
+            "source": "Quelle",
+            "image": "Bild"
+        },
+        "image_info": "{format}, {width}×{height} px, {size} KB",
+        "not_attached": "Das Bild ist zu groß, um es hier anzuhängen."
     }
 }

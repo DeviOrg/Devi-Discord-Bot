@@ -40,6 +40,7 @@ class Permission(IntFlag):
     ManageHoneypots = 1 << 10
     ManageLogs = 1 << 11
     ManageStickyRoles = 1 << 12
+    ManageBotPersonalization = 1 << 13
 
     Admin = (
             ManageMention
@@ -52,6 +53,7 @@ class Permission(IntFlag):
             | ManageLogs
             | ManageHoneypots
             | ManageStickyRoles
+            | ManageBotPersonalization
     )
 
 

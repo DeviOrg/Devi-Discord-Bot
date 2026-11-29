@@ -20,6 +20,7 @@ Access mirrors the slash commands:
     honeypot                                      -> bot.ManageHoneypots or Discord "Administrator"
     logs                                          -> bot.ManageLogs or Discord "Administrator"
     sticky_roles                                  -> bot.ManageStickyRoles or Discord "Administrator"
+    personalization                               -> bot.ManageBotPersonalization or Discord "Administrator"
 
 All snowflake ids are sent as strings: JavaScript cannot hold 64-bit integers.
 """
@@ -47,6 +48,10 @@ from cogs.honeypots import DEFAULT_TIMEOUT as HONEYPOT_DEFAULT_TIMEOUT
 from cogs.honeypots import MAX_TIMEOUT as HONEYPOT_MAX_TIMEOUT
 from cogs.honeypots import PunishmentType
 from cogs.permissions_commands import ALL_PERMISSIONS, describe_permissions
+from cogs.personalization import FIELDS as PERSONALIZATION_FIELDS
+from cogs.personalization import MAX_FILE_SIZE as PERSONALIZATION_MAX_FILE_SIZE
+from cogs.personalization import RESET_TARGETS as PERSONALIZATION_RESET_TARGETS
+from cogs.personalization import SOURCE_DASHBOARD, PersonalizationError
 from cogs.temp_voices import DEFAULT_NAME_TEMPLATE, get_guild_config, set_guild_config
 from cogs.triggers import save_triggers
 from db import db_cursor
@@ -60,7 +65,7 @@ API_HOST = env_var("DASHBOARD_API_HOST", "127.0.0.1")
 API_PORT = env_int("DASHBOARD_API_PORT", 8765)
 MIN_TOKEN_LENGTH = 24
 
-SECTIONS = ("permissions", "logs", "birthdays", "voice", "honeypot", "sticky_roles", "triggers", "language")
+SECTIONS = ("permissions", "logs", "birthdays", "voice", "honeypot", "sticky_roles", "personalization", "triggers", "language")
 ADMIN_SECTIONS = {"permissions", "birthdays", "voice", "language"}
 
 MAX_TRIGGERS_PER_GUILD = 100
@@ -72,6 +77,17 @@ MAX_PERMISSION_CHANGES = 25
 MAX_STICKY_ROLES = 250  # Discord allows at most 250 roles per server
 MEMBER_SEARCH_LIMIT = 10
 MAX_BODY_BYTES = 64 * 1024
+UPLOAD_CHUNK_BYTES = 64 * 1024
+# Status codes of the personalization errors; everything not listed is the sender's fault (400).
+PERSONALIZATION_STATUS = {
+    "too_large": 413,
+    "rate_limited_user": 429,
+    "rate_limited_guild": 429,
+    "discord_rate_limited": 429,
+    "busy": 409,
+    "forbidden": 502,
+    "discord_error": 502,
+}
 MAX_PUNISHMENT_SECONDS = 10 * 365 * 24 * 60 * 60  # keeps "now + duration" far away from datetime's limits
 
 # Every bit the dashboard may write: exactly the toggles of the bot's own /permissions manage panel.
@@ -92,11 +108,12 @@ SCOPE_EMOJI = {"guild": "🌐", "role": "🎭", "channel": "📺", "user": "👤
 class ApiError(Exception):
     """Error that is returned to the website as {"error": code, "detail": ...}."""
 
-    def __init__(self, status: int, code: str, detail: str | None = None):
+    def __init__(self, status: int, code: str, detail: str | None = None, params: dict | None = None):
         super().__init__(code)
         self.status = status
         self.code = code
         self.detail = detail
+        self.params = params  # machine-readable details, e.g. {"retry_after": 12}
 
 
 # ------------------------------------------------------------------ helpers
@@ -183,6 +200,8 @@ def _sections_for(member) -> set[str]:
         sections.add("honeypot")
     if has_permissions(member, _NO_CHANNEL, Permission.ManageStickyRoles):
         sections.add("sticky_roles")
+    if has_permissions(member, _NO_CHANNEL, Permission.ManageBotPersonalization):
+        sections.add("personalization")
     if has_permissions(member, _NO_CHANNEL, Permission.ManageTriggers):
         sections.add("triggers")
     if has_permissions(member, _NO_CHANNEL, Permission.ManageLogs):
@@ -221,6 +240,46 @@ def _pick_channel(guild, raw, kinds: set[str], *, nullable: bool = True):
     if channel is None or _channel_kind(channel) not in kinds:
         raise ApiError(400, "invalid_channel")
     return channel
+
+
+async def _read_upload(request: web.Request, *, field: str = "image", max_bytes: int) -> bytes:
+    """Reads one file of a multipart/form-data request without ever holding more than `max_bytes` of it.
+
+    The ordinary body limit of the API (MAX_BODY_BYTES) is for JSON; images are streamed instead.
+    """
+    too_large = ApiError(413, "too_large", params={"max_mb": max_bytes // (1024 * 1024)})
+
+    if request.content_type != "multipart/form-data":
+        raise ApiError(400, "invalid_body")
+    if request.content_length is not None and request.content_length > max_bytes + UPLOAD_CHUNK_BYTES:
+        raise too_large
+
+    try:
+        reader = await request.multipart()
+        part = await reader.next()
+        if part is None or getattr(part, "name", None) != field:
+            raise ApiError(400, "invalid_body")
+
+        data = bytearray()
+        while True:
+            chunk = await part.read_chunk(UPLOAD_CHUNK_BYTES)
+            if not chunk:
+                break
+            data += chunk
+            if len(data) > max_bytes:
+                raise too_large
+    except (ValueError, AssertionError):
+        raise ApiError(400, "invalid_body") from None
+
+    if not data:
+        raise ApiError(400, "invalid_body")
+    return bytes(data)
+
+
+def _personalization_api_error(error: PersonalizationError) -> ApiError:
+    # "forbidden" would be mistaken for "the website user may not do this" (HTTP 403 of this API).
+    code = "bot_forbidden" if error.key == "forbidden" else error.key
+    return ApiError(PERSONALIZATION_STATUS.get(error.key, 400), code, params=error.fmt or None)
 
 
 # ---------------------------------------------------------------- serializers
@@ -409,6 +468,12 @@ class DashboardApi:
             raise ApiError(503, "sticky_roles_unavailable")
         return cog
 
+    def personalization_cog(self):
+        cog = self.bot.get_cog("PersonalizationCog")
+        if cog is None:
+            raise ApiError(503, "personalization_unavailable")
+        return cog
+
     @staticmethod
     def user_id(request: web.Request) -> int:
         return _parse_id(request.headers.get("X-Discord-User-Id"), code="invalid_user")
@@ -472,7 +537,7 @@ class DashboardApi:
         return web.json_response({"guilds": result})
 
     async def snapshot(self, request: web.Request) -> web.Response:
-        guild, _member, sections = await self.context(request, None)
+        guild, member, sections = await self.context(request, None)
 
         honeypot = self.bot.get_cog("HoneypotCog")
         if honeypot is None:  # the cog is switched off: do not offer a section that cannot work
@@ -481,6 +546,10 @@ class DashboardApi:
         sticky_roles = self.bot.get_cog("StickyRolesCog")
         if sticky_roles is None:
             sections = sections - {"sticky_roles"}
+
+        personalization = self.bot.get_cog("PersonalizationCog")
+        if personalization is None:
+            sections = sections - {"personalization"}
 
         settings: dict = {}
         if "logs" in sections:
@@ -498,6 +567,8 @@ class DashboardApi:
             settings["honeypot"] = _serialize_honeypot(guild, honeypot)
         if "sticky_roles" in sections:
             settings["sticky_roles"] = _serialize_sticky_roles(guild, sticky_roles)
+        if "personalization" in sections:
+            settings["personalization"] = personalization.serialize(guild, member.id)
         if "language" in sections:
             settings["language"] = _serialize_language(guild)
         if "triggers" in sections:
@@ -667,6 +738,42 @@ class DashboardApi:
         )
         await self.audit(guild, member, "sticky_roles", details)
         return web.json_response(_serialize_sticky_roles(guild, cog))
+
+    async def put_personalization(self, request: web.Request) -> web.Response:
+        """Sets the bot's avatar or banner on the server. multipart/form-data with the file in `image`."""
+        guild, member, _ = await self.context(request, "personalization")
+        cog = self.personalization_cog()
+
+        field = request.match_info["field"]
+        if field not in PERSONALIZATION_FIELDS:
+            raise ApiError(404, "invalid_field")
+
+        async def load() -> bytes:
+            # Called by the cog only after its rate limits passed: a limited member uploads nothing.
+            return await _read_upload(request, max_bytes=PERSONALIZATION_MAX_FILE_SIZE)
+
+        try:
+            await cog.set_image(guild, member, field, load, source=SOURCE_DASHBOARD)
+        except PersonalizationError as error:
+            raise _personalization_api_error(error) from None
+
+        return web.json_response(cog.serialize(guild, member.id))
+
+    async def reset_personalization(self, request: web.Request) -> web.Response:
+        """Removes the per-server avatar and/or banner. JSON: {"target": "avatar" | "banner" | "all"}."""
+        guild, member, _ = await self.context(request, "personalization")
+        cog = self.personalization_cog()
+
+        target = (await _read_json(request)).get("target", "all")
+        if target not in PERSONALIZATION_RESET_TARGETS:
+            raise ApiError(400, "invalid_target")
+
+        try:
+            await cog.reset(guild, member, target, source=SOURCE_DASHBOARD)
+        except PersonalizationError as error:
+            raise _personalization_api_error(error) from None
+
+        return web.json_response(cog.serialize(guild, member.id))
 
     async def put_language(self, request: web.Request) -> web.Response:
         guild, member, _ = await self.context(request, "language")
@@ -907,6 +1014,8 @@ def build_app(bot: commands.Bot, token: str | None = None) -> web.Application:
             payload = {"error": error.code}
             if error.detail:
                 payload["detail"] = error.detail
+            if error.params:
+                payload["params"] = error.params
             return web.json_response(payload, status=error.status)
         except web.HTTPRequestEntityTooLarge:
             return web.json_response({"error": "payload_too_large"}, status=413)
@@ -934,6 +1043,8 @@ def build_app(bot: commands.Bot, token: str | None = None) -> web.Application:
         web.put("/v1/guilds/{guild_id}/temp-voice", api.put_temp_voice),
         web.put("/v1/guilds/{guild_id}/honeypot", api.put_honeypot),
         web.put("/v1/guilds/{guild_id}/sticky-roles", api.put_sticky_roles),
+        web.put("/v1/guilds/{guild_id}/personalization/{field}", api.put_personalization),
+        web.post("/v1/guilds/{guild_id}/personalization-reset", api.reset_personalization),
         web.put("/v1/guilds/{guild_id}/language", api.put_language),
         web.patch("/v1/guilds/{guild_id}/permissions", api.patch_permissions),
         web.get("/v1/guilds/{guild_id}/members", api.search_members),

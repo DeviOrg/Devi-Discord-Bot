@@ -57,7 +57,8 @@
                 "MusicBlackList": "Musiikin mustalista (bot.MusicBlackList)",
                 "ManageLogs": "Lokijärjestelmän hallinta (bot.ManageLogs)",
                 "ManageHoneypots": "Honeypot-kanavien hallinta (bot.ManageHoneypots)",
-                "ManageStickyRoles": "Hallitse säilyviä rooleja (bot.ManageStickyRoles)"
+                "ManageStickyRoles": "Hallitse säilyviä rooleja (bot.ManageStickyRoles)",
+                "ManageBotPersonalization": "Hallitse botin mukautusta (bot.ManageBotPersonalization)"
             }
         },
         "permissions_manage_message": {
@@ -674,12 +675,17 @@
             },
             "developer": {
                 "name": "Kehittäjä",
-                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload\n• /personalization_avatar\n• /personalization_banner\n• /personalization_reset"
+                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Säilyvät roolit",
                 "value": "• /sticky_roles enable\n• /sticky_roles add\n• /sticky_roles remove\n• /sticky_roles roles",
                 "additional": "**Mitä säilyvät roolit ovat?**\nKun jäsen poistuu palvelimelta, botti muistaa hänen roolinsa ja antaa ne takaisin, kun jäsen palaa.\n\n**Käyttöönotto**\n1. Ota käyttöön: /sticky_roles enable\n2. Oletuksena säilytetään **kaikki** roolit. Jos haluat säilyttää vain tietyt, lisää ne komennolla /sticky_roles add. Kun luettelo on taas tyhjä, kaikki roolit säilytetään.\n\nBotti tarvitsee Hallitse rooleja -oikeuden ja voi antaa vain omaa korkeinta rooliaan alempia rooleja. Integraatioroolit ja väliaikaiset roolit eivät koskaan palaudu."
+            },
+            "personalization": {
+                "name": ";pencil; Botin profiili",
+                "value": "• /personalization avatar\n• /personalization banner\n• /personalization reset",
+                "additional": "**Mikä tämä on?**\nMuuta botin avataria ja banneria vain tällä palvelimella. Muut palvelimet eivät muutu.\n\n**Kuka voi käyttää?**\nJäsenet, joilla on oikeus bot.ManageBotPersonalization (myönnetään komennolla /permissions), sekä palvelimen ylläpitäjät.\n\n**Rajoitukset**\nPNG, JPEG, WEBP tai GIF, enintään 10 Mt. Muutosten tiheys on rajattu. Jokainen muutos kirjataan tämän palvelimen lokikanavalle ja botin tukipalvelimelle kuvan kopion kanssa."
             }
         }
     },
@@ -1512,7 +1518,11 @@
             "corrupted": ";no; Tiedosto on vioittunut tai puutteellinen.",
             "download_failed": ";no; Liitettä ei voitu ladata.",
             "forbidden": ";no; Discord hylkäsi muutoksen: botilta puuttuu tarvittava oikeus tällä palvelimella.",
-            "discord_error": ";no; Discord API -virhe: {error}"
+            "discord_error": ";no; Discord API -virhe: {error}",
+            "rate_limited_user": ";no; Odota {seconds} s ennen kuin muutat botin profiilia uudelleen.",
+            "rate_limited_guild": ";no; Tämä palvelin on käyttänyt kaikki sallitut {limit} botin profiilimuutosta {window} minuutin aikana. Yritä uudelleen {minutes} minuutin kuluttua.",
+            "busy": ";no; Toista profiilimuutosta otetaan juuri käyttöön tällä palvelimella. Yritä hetken kuluttua uudelleen.",
+            "discord_rate_limited": ";no; Discord rajoittaa profiilimuutoksia juuri nyt. Yritä myöhemmin uudelleen."
         },
         "reset_targets": {
             "avatar": "Avatar",
@@ -1525,6 +1535,16 @@
             "reset_avatar": "Botin avatar palautettu",
             "reset_banner": "Botin banneri palautettu",
             "reset_all": "Botin avatar ja banneri palautettu"
-        }
+        },
+        "sources": {
+            "command": "Slash-komento",
+            "dashboard": "Verkkosivuston hallintapaneeli"
+        },
+        "fields": {
+            "source": "Lähde",
+            "image": "Kuva"
+        },
+        "image_info": "{format}, {width}×{height} px, {size} kt",
+        "not_attached": "Kuva on liian suuri liitettäväksi tähän."
     }
 }

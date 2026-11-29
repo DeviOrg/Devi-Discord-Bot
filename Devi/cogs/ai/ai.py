@@ -33,7 +33,7 @@ from cogs.ai.prompts import (
     get_user_instruction, set_user_instruction, delete_user_instruction, PRONOUNS
 )
 
-from storage import AI_SIGNAL_CHANNEL, TECHNICAL_SUPPORT_SERVER
+from constants import AI_SIGNAL_CHANNEL, TECHNICAL_SUPPORT_SERVER
 from apis_integration.topgg import is_voted
 from paths import env_int
 
@@ -275,7 +275,8 @@ class AiCog(commands.Cog):
         except disnake.HTTPException as e:
             raise SignalException(f"HTTPException: {e}")
 
-    def _error_message(self, error: Exception, locale) -> str:
+    @staticmethod
+    def _error_message(error: Exception, locale) -> str:
         if isinstance(error, (aiohttp.ClientError, asyncio.TimeoutError, TimeoutError)):
             print(f"❌ AI network error: {error!r}")
             return i18n.t("ai_cog.network_error", locale=locale)
