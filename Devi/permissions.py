@@ -65,7 +65,7 @@ class PermissionCheckType(IntEnum):
     Guild = 4   # Guild-wide permission
 
 DEVELOPER_LIST = [695556106591928351]
-ADMIN_EXCLUDED = Permission.MentionBlackList | Permission.AiBlackList | Permission.MusicBlackList | Permission.Developer
+ADMIN_EXCLUDED = Permission.MentionBlackList | Permission.AiBlackList | Permission.MusicBlackList
 
 
 # guild_id -> {"guild": Permission, "users": {...}, "roles": {...}, "channels": {...}}
@@ -395,17 +395,43 @@ def revoke_permissions(
     if object_type == PermissionCheckType.NONE:
         raise ValueError("PermissionCheckType.NONE is not a valid target for revoke_permissions")
 
+    permission_value = int(permission)
+
+    if permission_value == 0:
+        raise ValueError("Cannot revoke Permission.NONE")
+
+    if permission_value < 0:
+        raise ValueError("Cannot revoke negative or special permissions")
+
     gp = _permissions.get(guild_id)
     if gp is None:
         return
 
     if object_type == PermissionCheckType.Guild:
-        gp["guild"] &= ~permission
+        current_value = int(gp["guild"])
+        updated_value = current_value & ~permission_value
+
+        if updated_value == current_value:
+            return
+
+        gp["guild"] = Permission(updated_value)
+
     else:
         target_dict = _target_dict(gp, object_type)
+
         if id not in target_dict:
             return
-        target_dict[id] &= ~permission
+
+        current_value = int(target_dict[id])
+        updated_value = current_value & ~permission_value
+
+        if updated_value == current_value:
+            return
+
+        if updated_value == 0:
+            target_dict.pop(id, None)
+        else:
+            target_dict[id] = Permission(updated_value)
 
     save_permissions()
 
