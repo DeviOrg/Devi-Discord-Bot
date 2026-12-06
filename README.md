@@ -16,21 +16,22 @@ A multifunctional Discord bot built on [disnake](https://github.com/DisnakeDev/d
 
 ## Features
 
-|    |                                                    |
-|----|----------------------------------------------------|
-| 📣 | User and role mentions                             |
-| 💬 | Auto-reply system (triggers)                       |
-| ⚠️ | Warning system (Warns)                             |
-| 🎭 | Temporary roles and bans                           |
-| 🔊 | Voice commands and TTS                             |
-| 🔐 | Flexible custom permission system                  |
-| 📝 | Action logging                                     |
-| 🎲 | Fun commands                                       |
-| 🎉 | Giveaway system                                    |
-| 🎂 | Birthday tracking                                  |
-| 💬 | AI assistant powered by ProxyAPI, DeepSeek or Qwen |
-| 🛡 | Honeypot channels                                  |
-| 🎭 | Sticky roles (roles survive leaving and rejoining) |
+|    |                                                                                                                                     |
+|----|-------------------------------------------------------------------------------------------------------------------------------------|
+| 📣 | User and role mentions                                                                                                              |
+| 💬 | Auto-reply system (triggers)                                                                                                        |
+| ⚠️ | Warning system (Warns)                                                                                                              |
+| 🎭 | Temporary roles and bans                                                                                                            |
+| 🔊 | Voice commands, music and TTS                                                                                                       |
+| 🔐 | Flexible custom permission system                                                                                                   |
+| 📝 | Action logging                                                                                                                      |
+| 🎲 | Fun commands                                                                                                                        |
+| 🎉 | Giveaway system                                                                                                                     |
+| 🎂 | Birthday tracking                                                                                                                   |
+| 💬 | AI assistant powered by ProxyAPI, DeepSeek or Qwen                                                                                  |
+| 🛡 | Honeypot channels                                                                                                                   |
+| 🎭 | Sticky roles (roles survive leaving and rejoining)                                                                                  |
+| 🏆 | Levels: XP for messages and voice, voice activity tracking, role rewards (by level or voice time), leaderboard, gradient level card |
 
 ## Configuration
 
@@ -74,6 +75,7 @@ The bot uses its own custom permission system, independent of Discord's native r
 | `Warnings`                             | Manage warnings                                                                                                      |
 | `ManageStickyRoles`                    | Configure sticky roles                                                                                               |
 | `ManageBotPersonalization`             | Change the bot's avatar and banner on the server (`/personalization`)                                                |
+| `ManageLevelSystem`                    | Configure the level system, rewards and member levels (`/levels`)                                                    |
 | `Admin` (and `SpecialAdminPermission`) | Administrative permission set — grants all permissions except blacklist permissions                                  |
 | `Developer`                            | Developer permission set. Does **not** include `Admin`. Cannot be granted via command — hardcoded by Discord user ID |
 
@@ -501,6 +503,7 @@ Changes go through the same in-memory caches and checks as the slash commands (t
 |-------------------------------------|---------------------------------------------------|
 | Permissions, birthdays, voice lobby | `bot.Admin` or Discord `Administrator`            |
 | Sticky roles                        | `bot.ManageStickyRoles` or `Administrator`        |
+| Levels                              | `bot.ManageLevelSystem` or `Administrator`        |
 | Bot profile (avatar, banner)        | `bot.ManageBotPersonalization` or `Administrator` |
 | Triggers                            | `bot.ManageTriggers` or `Administrator`           |
 | Honeypots                           | `bot.ManageHoneypots` or `Administrator`          |
@@ -510,25 +513,32 @@ Every change is also written to the server's log channel.
 
 Enable it by setting `DASHBOARD_API_TOKEN` (24+ characters) in `config/.env`; use the same value as `BOT_API_TOKEN` on the site. The API has no TLS and no rate limiting — keep it on `127.0.0.1` or a private network.
 
-| Method and path                                                 | Description                                                                            |
-|-----------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| `POST /v1/access`                                               | Which of the given guilds have the bot and which sections the user may open            |
-| `GET /v1/guilds/{id}`                                           | Settings, channels, roles and limits of one guild                                      |
-| `PUT /v1/guilds/{id}/log-channel`                               | Set or clear the log channel                                                           |
-| `PUT /v1/guilds/{id}/birthday-channel`                          | Set or clear the birthday channel                                                      |
-| `PUT /v1/guilds/{id}/temp-voice`                                | Set or clear the lobby channel, category and name template                             |
-| `PUT /v1/guilds/{id}/honeypot`                                  | Set or clear the honeypot channel and its punishment and duration                      |
-| `PUT /v1/guilds/{id}/sticky-roles`                              | Turn sticky roles on/off and replace the role list (`enabled`, `role_ids`)             |
-| `PUT /v1/guilds/{id}/personalization/{avatar\|banner}`          | Upload the bot's avatar/banner for the server (`multipart/form-data`, file in `image`) |
-| `POST /v1/guilds/{id}/personalization-reset`                    | Reset the avatar and/or banner (`target`: `avatar`, `banner` or `all`)                 |
-| `PUT /v1/guilds/{id}/language`                                  | Set the server language (`locale`)                                                     |
-| `PATCH /v1/guilds/{id}/permissions`                             | Set permission masks for the server, roles, channels and users                         |
-| `GET /v1/guilds/{id}/members?q=`                                | Search members by name or id                                                           |
-| `POST/PUT /v1/guilds/{id}/triggers`, `POST .../triggers/delete` | Create, edit and delete triggers                                                       |
+| Method and path                                                 | Description                                                                             |
+|-----------------------------------------------------------------|-----------------------------------------------------------------------------------------|
+| `POST /v1/access`                                               | Which of the given guilds have the bot and which sections the user may open             |
+| `GET /v1/guilds/{id}`                                           | Settings, channels, roles and limits of one guild                                       |
+| `PUT /v1/guilds/{id}/log-channel`                               | Set or clear the log channel                                                            |
+| `PUT /v1/guilds/{id}/birthday-channel`                          | Set or clear the birthday channel                                                       |
+| `PUT /v1/guilds/{id}/temp-voice`                                | Set or clear the lobby channel, category and name template                              |
+| `PUT /v1/guilds/{id}/honeypot`                                  | Set or clear the honeypot channel and its punishment and duration                       |
+| `PUT /v1/guilds/{id}/sticky-roles`                              | Turn sticky roles on/off and replace the role list (`enabled`, `role_ids`)              |
+| `PUT /v1/guilds/{id}/levels`                                    | Save all level system settings at once (switches, XP, formula, both blacklists)         |
+| `POST /v1/guilds/{id}/levels/formula`                           | Check a formula without saving it and get a preview (`formula`)                         |
+| `PUT /v1/guilds/{id}/levels/rewards`, `POST .../rewards/delete` | Create / replace and delete the reward of a goal (`kind`, `threshold`, roles)           |
+| `GET /v1/guilds/{id}/levels/leaderboard?sort=&page=`            | One page of the ranking (`sort`: `level` or `voice`)                                    |
+| `GET/POST /v1/guilds/{id}/levels/member`                        | A member's level card data / set their level or XP inside the level (`action`, `value`) |
+| `PUT /v1/guilds/{id}/personalization/{avatar\|banner}`          | Upload the bot's avatar/banner for the server (`multipart/form-data`, file in `image`)  |
+| `POST /v1/guilds/{id}/personalization-reset`                    | Reset the avatar and/or banner (`target`: `avatar`, `banner` or `all`)                  |
+| `PUT /v1/guilds/{id}/language`                                  | Set the server language (`locale`)                                                      |
+| `PATCH /v1/guilds/{id}/permissions`                             | Set permission masks for the server, roles, channels and users                          |
+| `GET /v1/guilds/{id}/members?q=`                                | Search members by name or id (sections Permissions and Levels)                          |
+| `POST/PUT /v1/guilds/{id}/triggers`, `POST .../triggers/delete` | Create, edit and delete triggers                                                        |
 
 All requests need `Authorization: Bearer <token>` and `X-Discord-User-Id`. Snowflake ids are strings.
 
 The personalization endpoints share the rules of `/personalization` (see below). Their errors are `{"error": code, "params": {...}}`: `rate_limited_user`, `rate_limited_guild` and `discord_rate_limited` come with HTTP `429` (`params.retry_after` is in seconds), `busy` with `409`, `too_large` with `413`, `bot_forbidden` and `discord_error` with `502`, the image checks (`not_image`, `bad_format`, `bad_animation`, `too_big_dimensions`, `too_many_frames`, `corrupted`) with `400`. `GET /v1/guilds/{id}` returns the current pictures, the file limits and the remaining rate limit in `settings.personalization`.
+
+The levels endpoints use the very same code as `/levels` and `/level` (`LevelsCog.apply_settings`, `put_reward`, `set_member_level`, ...), so the rules cannot differ between Discord and the website. A rejected request changes nothing. Errors are `{"error": code, "params": {...}}`: invalid formulas come as `formula_syntax`, `formula_too_long`, `formula_too_complex`, `formula_forbidden`, `formula_unknown_name`, `formula_unknown_function`, `formula_bad_arguments`, `formula_math` and `formula_range` (`detail` names the problem, e.g. `N = 100`), reward problems as `reward_roles_required`, `reward_role_not_allowed`, `reward_role_too_high`, `reward_same_role`, `too_many_rewards`, `invalid_threshold` and `reward_not_found` (`404`), manual changes as `xp_out_of_range`, `max_level` (`409`), `bot_target` and `invalid_level`, settings as `invalid_xp_amount`, `invalid_role`, `invalid_channel` and `too_many_blacklist`.
 
 ---
 
@@ -539,6 +549,29 @@ The personalization endpoints share the rules of `/personalization` (see below).
 - **Access:** `bot.ManageBotPersonalization` or Discord `Administrator`
 - **Rate limit:** one attempt per member per server every 20 s and at most 5 successful changes per server per hour (`USER_COOLDOWN`, `GUILD_LIMIT`, `GUILD_WINDOW` in the cog). Counters are kept in memory. A limited member does not make the bot download anything.
 - **Logs:** every change goes to the server's log channel and to the log channel of `TECHNICAL_SUPPORT_SERVER` (who, which server, source — command or dashboard — and a copy of the image).
+
+---
+
+### 🏆 Level system (`cogs/levels`)
+
+Members earn XP for text messages and for time in voice channels; levels, rewards and the ranking come from that. Only the **total XP** and the **minutes of voice activity** are stored, a level is calculated from them with the server's formula, so changing the formula never loses progress.
+
+| Command                                              | What it does                                                                                                |
+|------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
+| `/level [user]`                                      | Gradient card with avatar, level, XP, voice activity and server rank                                        |
+| `/leaderboard [sort]`                                | Paged ranking, by level (default) or by voice activity                                                      |
+| `/levels system\|text\|voice`                        | Turn the system (off by default), XP for messages (on) and XP for voice (on) on or off                      |
+| `/levels xp message\|voice`                          | XP per message (15) and per minute in voice (10), 0–1000                                                    |
+| `/levels formula set\|reset`                         | XP needed to go from level `N` to `N + 1`, default `100 + 45 * N + 7 * N ** 2`                              |
+| `/levels blacklist role\|channel\|list`              | Roles, channels and categories that earn nothing (30 entries of each kind)                                  |
+| `/levels reward`, `/levels rewards`                  | Role rewards for a level or for minutes of voice activity (give and/or take away a role), up to 25          |
+| `/levels set level\|xp`                              | Set a member's level, or their XP inside the current level (no rewards, no announcements)                   |
+
+- **Access:** `/levels` needs `bot.ManageLevelSystem` or Discord `Administrator`. `/level` and `/leaderboard` are for everyone.
+- **XP rules:** a message earns XP at most once per `LEVELS_MESSAGE_COOLDOWN` seconds. A minute in voice counts when the microphone is on (not muted or deafened, not an audience member of a stage), the channel is not the AFK channel and at least `LEVELS_VOICE_MIN_HUMANS` humans are in it. Every counted minute is saved as voice activity even when voice XP is 0. Blacklisted roles and channels (a category covers its channels, a thread its parent) earn neither XP nor voice minutes.
+- **Formula:** numbers, `N`, `+ - * / // % **`, parentheses and `sqrt`, `log`, `log2`, `log10`, `floor`, `ceil`, `round`, `abs`, `min`, `max`. It is parsed into an AST and checked against a whitelist (no `eval`), and dry-run for every level up to 1000 (the maximum level): the result must always be a finite number of at least 1. Levels are looked up with a binary search over precomputed XP thresholds.
+- **Rewards:** when a member reaches a level or an amount of voice minutes the bot gives and/or takes away the configured roles and announces it together with the level-up message (in the channel of the message, or in the chat of the voice channel). Jumping over several rewards gives the same result as reaching them one by one. Rewards are not given retroactively. The bot needs *Manage Roles* and its top role must be above the reward roles.
+- **Storage:** `level_settings`, `level_blacklist`, `level_users` (`xp`, `voice_minutes`) and `level_rewards` (`kind`, `threshold`); see `SCHEMA` in `db.py`. Member data is not deleted when the bot leaves a server.
 
 ---
 
@@ -624,6 +657,11 @@ bot_project/
         │   ├── __init__.py
         │   ├── renderer.py 
         │   └── captions.py
+        ├── levels/                    # Level system (XP for messages and voice time)
+        │   ├── __init__.py
+        │   ├── formula.py             # Safe level formula parser, XP thresholds
+        │   ├── renderer.py            # Gradient /level card (Pillow)
+        │   └── levels.py              # /level, /leaderboard, /levels config, rewards, manual set, XP and voice time accrual
         ├── welcome.py                 # welcome message      
         ├── admin.py                   # /set_log_channel, /set_language
         ├── mentions.py                # /mention commands
