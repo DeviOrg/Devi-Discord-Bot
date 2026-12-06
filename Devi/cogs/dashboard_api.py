@@ -21,6 +21,7 @@ Access mirrors the slash commands:
     logs                                          -> bot.ManageLogs or Discord "Administrator"
     sticky_roles                                  -> bot.ManageStickyRoles or Discord "Administrator"
     personalization                               -> bot.ManageBotPersonalization or Discord "Administrator"
+    levels                                        -> bot.ManageLevelSystem or Discord "Administrator"
 
 All snowflake ids are sent as strings: JavaScript cannot hold 64-bit integers.
 """
@@ -47,6 +48,12 @@ from cogs.birthdays import (
 from cogs.honeypots import DEFAULT_TIMEOUT as HONEYPOT_DEFAULT_TIMEOUT
 from cogs.honeypots import MAX_TIMEOUT as HONEYPOT_MAX_TIMEOUT
 from cogs.honeypots import PunishmentType
+from cogs.levels.formula import MAX_FORMULA_LENGTH as LEVELS_MAX_FORMULA
+from cogs.levels.formula import MAX_LEVEL as LEVELS_MAX_LEVEL
+from cogs.levels.formula import FormulaError
+from cogs.levels.levels import LEADERBOARD_PAGE_SIZE as LEVELS_PAGE_SIZE
+from cogs.levels.levels import REWARD_KINDS as LEVELS_REWARD_KINDS
+from cogs.levels.levels import LevelsError
 from cogs.permissions_commands import ALL_PERMISSIONS, describe_permissions
 from cogs.personalization import FIELDS as PERSONALIZATION_FIELDS
 from cogs.personalization import MAX_FILE_SIZE as PERSONALIZATION_MAX_FILE_SIZE
@@ -65,7 +72,7 @@ API_HOST = env_var("DASHBOARD_API_HOST", "127.0.0.1")
 API_PORT = env_int("DASHBOARD_API_PORT", 8765)
 MIN_TOKEN_LENGTH = 24
 
-SECTIONS = ("permissions", "logs", "birthdays", "voice", "honeypot", "sticky_roles", "personalization", "triggers", "language")
+SECTIONS = ("permissions", "logs", "birthdays", "voice", "honeypot", "sticky_roles", "levels", "personalization", "triggers", "language")
 ADMIN_SECTIONS = {"permissions", "birthdays", "voice", "language"}
 
 MAX_TRIGGERS_PER_GUILD = 100
@@ -76,6 +83,8 @@ MAX_NAME_TEMPLATE_LENGTH = 100  # Discord channel name limit
 MAX_PERMISSION_CHANGES = 25
 MAX_STICKY_ROLES = 250  # Discord allows at most 250 roles per server
 MEMBER_SEARCH_LIMIT = 10
+# Status codes of the level system errors; everything not listed is the sender's fault (400).
+LEVELS_STATUS = {"reward_not_found": 404, "max_level": 409}
 MAX_BODY_BYTES = 64 * 1024
 UPLOAD_CHUNK_BYTES = 64 * 1024
 # Status codes of the personalization errors; everything not listed is the sender's fault (400).
@@ -168,6 +177,32 @@ def _asset_url(asset, size: int = 64) -> str | None:
     except Exception:  # noqa: BLE001 - an avatar must never break an API answer
         return None
 
+def _serialize_member(member) -> dict:
+    return {
+        "id": str(member.id),
+        "name": member.display_name,
+        "username": member.name,
+        "avatar": _asset_url(member.display_avatar),
+        "bot": bool(member.bot),
+    }
+
+
+def _levels_api_error(error: LevelsError) -> ApiError:
+    """Level system errors for the website: a code and the plain values the message may mention."""
+    params = {}
+    for name, value in error.fmt.items():
+        if isinstance(value, disnake.Role):
+            params["role"] = value.name
+        elif isinstance(value, (int, str)) and not isinstance(value, bool):
+            params[name] = value
+    return ApiError(LEVELS_STATUS.get(error.code, 400), error.code, params=params or None)
+
+
+def _formula_api_error(error: FormulaError) -> ApiError:
+    params = {"max": LEVELS_MAX_LEVEL, "length": LEVELS_MAX_FORMULA}
+    return ApiError(400, f"formula_{error.code}", error.detail or None, params)
+
+
 def _clip(text: str, limit: int = 1000) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
@@ -202,6 +237,8 @@ def _sections_for(member) -> set[str]:
         sections.add("sticky_roles")
     if has_permissions(member, _NO_CHANNEL, Permission.ManageBotPersonalization):
         sections.add("personalization")
+    if has_permissions(member, _NO_CHANNEL, Permission.ManageLevelSystem):
+        sections.add("levels")
     if has_permissions(member, _NO_CHANNEL, Permission.ManageTriggers):
         sections.add("triggers")
     if has_permissions(member, _NO_CHANNEL, Permission.ManageLogs):
@@ -468,6 +505,12 @@ class DashboardApi:
             raise ApiError(503, "sticky_roles_unavailable")
         return cog
 
+    def levels_cog(self):
+        cog = self.bot.get_cog("LevelsCog")
+        if cog is None:
+            raise ApiError(503, "levels_unavailable")
+        return cog
+
     def personalization_cog(self):
         cog = self.bot.get_cog("PersonalizationCog")
         if cog is None:
@@ -551,6 +594,10 @@ class DashboardApi:
         if personalization is None:
             sections = sections - {"personalization"}
 
+        levels = self.bot.get_cog("LevelsCog")
+        if levels is None:
+            sections = sections - {"levels"}
+
         settings: dict = {}
         if "logs" in sections:
             settings["logs"] = {"channel_id": _sid(get_log_channel_id(guild.id))}
@@ -567,6 +614,8 @@ class DashboardApi:
             settings["honeypot"] = _serialize_honeypot(guild, honeypot)
         if "sticky_roles" in sections:
             settings["sticky_roles"] = _serialize_sticky_roles(guild, sticky_roles)
+        if "levels" in sections:
+            settings["levels"] = levels.serialize(guild)
         if "personalization" in sections:
             settings["personalization"] = personalization.serialize(guild, member.id)
         if "language" in sections:
@@ -593,7 +642,7 @@ class DashboardApi:
 
         # Channel and role names are only for people who configure the bot; a triggers-only
         # editor does not need to see private channels.
-        if sections & (ADMIN_SECTIONS | {"honeypot", "logs", "sticky_roles"}):
+        if sections & (ADMIN_SECTIONS | {"honeypot", "logs", "sticky_roles", "levels"}):
             data["channels"], data["categories"] = _serialize_channels(guild)
             data["roles"] = _serialize_roles(guild)
 
@@ -859,7 +908,9 @@ class DashboardApi:
         return web.json_response(_serialize_permissions(guild))
 
     async def search_members(self, request: web.Request) -> web.Response:
-        guild, _member, _ = await self.context(request, "permissions")
+        guild, _member, sections = await self.context(request, None)
+        if not sections & {"permissions", "levels"}:  # the pickers of both sections search members
+            raise ApiError(403, "forbidden")
         query = request.query.get("q", "").strip()
         found = []
 
@@ -875,16 +926,162 @@ class DashboardApi:
                     if len(found) >= MEMBER_SEARCH_LIMIT:
                         break
 
-        return web.json_response({"members": [
-            {
-                "id": str(item.id),
-                "name": item.display_name,
-                "username": item.name,
-                "avatar": _asset_url(item.display_avatar),
-                "bot": bool(item.bot),
-            }
-            for item in found
-        ]})
+        return web.json_response({"members": [_serialize_member(item) for item in found]})
+
+    # -- levels
+
+    @staticmethod
+    def _pick_role(guild, raw):
+        """A role from a request body: None for "no role", ApiError if it does not exist."""
+        if raw is None or raw == "":
+            return None
+        role = guild.get_role(_parse_id(raw, code="invalid_role"))
+        if role is None:
+            raise ApiError(400, "invalid_role")
+        return role
+
+    @staticmethod
+    def _reward_goal(body: dict) -> tuple[str, int]:
+        kind, threshold = body.get("kind"), body.get("threshold")
+        if kind not in LEVELS_REWARD_KINDS or isinstance(threshold, bool) or not isinstance(threshold, int):
+            raise ApiError(400, "invalid_body")
+        return kind, threshold
+
+    async def _levels_member(self, guild, raw_id):
+        member = await _get_member(guild, _parse_id(raw_id, code="invalid_id"))
+        if member is None:
+            raise ApiError(404, "unknown_user")
+        return member
+
+    async def put_levels(self, request: web.Request) -> web.Response:
+        """Saves all level system settings at once: switches, XP amounts, formula and both blacklists."""
+        guild, member, _ = await self.context(request, "levels")
+        cog = self.levels_cog()
+
+        try:
+            await cog.apply_settings(guild, await _read_json(request))
+        except LevelsError as error:
+            raise _levels_api_error(error) from None
+        except FormulaError as error:
+            raise _formula_api_error(error) from None
+
+        data = cog.serialize(guild)
+        on = lambda flag: "✅" if flag else "⛔"  # noqa: E731
+        lines = [
+            f"{on(data['enabled'])} ⚙️  {on(data['text_enabled'])} 💬  {on(data['voice_enabled'])} 🔊",
+            f"💬 {data['message_xp']} XP · 🔊 {data['voice_xp']} XP",
+            "📐 `" + data["formula"].replace("`", "'") + "`",
+            "🚫 " + (" ".join([f"<@&{i}>" for i in data["blacklist_roles"]] + [f"<#{i}>" for i in data["blacklist_channels"]]) or "—"),
+        ]
+        await self.audit(guild, member, "levels", "\n".join(lines))
+        return web.json_response(data)
+
+    async def post_levels_formula(self, request: web.Request) -> web.Response:
+        """Checks a formula without saving it and shows what it does (for the live preview)."""
+        await self.context(request, "levels")
+        expression = (await _read_json(request)).get("formula")
+        if not isinstance(expression, str):
+            raise ApiError(400, "invalid_body")
+
+        try:
+            return web.json_response(await self.levels_cog().preview_formula(expression))
+        except FormulaError as error:
+            raise _formula_api_error(error) from None
+
+    async def put_level_reward(self, request: web.Request) -> web.Response:
+        guild, member, _ = await self.context(request, "levels")
+        body = await _read_json(request)
+        cog = self.levels_cog()
+
+        kind, threshold = self._reward_goal(body)
+        add_role = self._pick_role(guild, body.get("add_role_id"))
+        remove_role = self._pick_role(guild, body.get("remove_role_id"))
+
+        try:
+            await cog.put_reward(guild, kind, threshold, add_role, remove_role)
+        except LevelsError as error:
+            raise _levels_api_error(error) from None
+
+        await self.audit(
+            guild, member, "levels",
+            f"🎁 {cog.describe_goal(kind, threshold, guild.id)}\n➕ {add_role.mention if add_role else '—'}  ➖ {remove_role.mention if remove_role else '—'}",
+        )
+        return web.json_response({"rewards": cog.serialize(guild)["rewards"]})
+
+    async def delete_level_reward(self, request: web.Request) -> web.Response:
+        guild, member, _ = await self.context(request, "levels")
+        cog = self.levels_cog()
+        kind, threshold = self._reward_goal(await _read_json(request))
+
+        try:
+            await cog.remove_reward(guild.id, kind, threshold)
+        except LevelsError as error:
+            raise _levels_api_error(error) from None
+
+        await self.audit(guild, member, "levels", f"🗑️ {cog.describe_goal(kind, threshold, guild.id)}")
+        return web.json_response({"rewards": cog.serialize(guild)["rewards"]})
+
+    async def get_levels_leaderboard(self, request: web.Request) -> web.Response:
+        guild, _member, _ = await self.context(request, "levels")
+        cog = self.levels_cog()
+
+        sort = request.query.get("sort", "level")
+        if sort not in ("level", "voice"):
+            raise ApiError(400, "invalid_body")
+        try:
+            page = int(request.query.get("page", "1")) - 1
+        except ValueError:
+            raise ApiError(400, "invalid_body") from None
+
+        rows, total, pages = await cog.leaderboard_page(guild.id, sort, page)
+        page = min(max(page, 0), pages - 1)
+
+        entries = []
+        for place, (user_id, xp, voice_minutes) in enumerate(rows, start=page * LEVELS_PAGE_SIZE + 1):
+            holder = guild.get_member(user_id) or self.bot.get_user(user_id)  # cache only: no REST call per row
+            entries.append({
+                "place": place,
+                "id": str(user_id),
+                "name": getattr(holder, "display_name", None) or getattr(holder, "name", None),
+                "username": getattr(holder, "name", None),
+                "avatar": _asset_url(holder.display_avatar) if holder else None,
+                "level": cog.member_stats(guild.id, xp, None, voice_minutes)["level"],
+                "xp": xp,
+                "voice_minutes": voice_minutes,
+            })
+
+        return web.json_response({"sort": sort, "page": page + 1, "pages": pages, "total": total, "entries": entries})
+
+    async def get_level_member(self, request: web.Request) -> web.Response:
+        guild, _member, _ = await self.context(request, "levels")
+        target = await self._levels_member(guild, request.query.get("user_id"))
+        stats = await self.levels_cog().stats_of(guild.id, target.id)
+        return web.json_response({"member": _serialize_member(target), "stats": stats})
+
+    async def post_level_member(self, request: web.Request) -> web.Response:
+        """Sets a member's level, or their XP inside the current level (/levels set level | xp)."""
+        guild, member, _ = await self.context(request, "levels")
+        body = await _read_json(request)
+        cog = self.levels_cog()
+
+        action, value = body.get("action"), body.get("value")
+        if action not in ("level", "xp") or isinstance(value, bool) or not isinstance(value, int):
+            raise ApiError(400, "invalid_body")
+        target = await self._levels_member(guild, body.get("user_id"))
+
+        try:
+            if action == "level":
+                stats = await cog.set_member_level(guild.id, target, value)
+            else:
+                stats = await cog.set_member_xp(guild.id, target, value)
+        except LevelsError as error:
+            raise _levels_api_error(error) from None
+
+        await self.audit(
+            guild, member, "levels",
+            f"🛠️ {target.mention}: 🏆 {stats['level']} · {stats['xp_in_level']} / {stats['xp_needed']} XP",
+        )
+        return web.json_response({"member": _serialize_member(target), "stats": stats})
 
     # -- triggers
 
@@ -1043,6 +1240,13 @@ def build_app(bot: commands.Bot, token: str | None = None) -> web.Application:
         web.put("/v1/guilds/{guild_id}/temp-voice", api.put_temp_voice),
         web.put("/v1/guilds/{guild_id}/honeypot", api.put_honeypot),
         web.put("/v1/guilds/{guild_id}/sticky-roles", api.put_sticky_roles),
+        web.put("/v1/guilds/{guild_id}/levels", api.put_levels),
+        web.post("/v1/guilds/{guild_id}/levels/formula", api.post_levels_formula),
+        web.put("/v1/guilds/{guild_id}/levels/rewards", api.put_level_reward),
+        web.post("/v1/guilds/{guild_id}/levels/rewards/delete", api.delete_level_reward),
+        web.get("/v1/guilds/{guild_id}/levels/leaderboard", api.get_levels_leaderboard),
+        web.get("/v1/guilds/{guild_id}/levels/member", api.get_level_member),
+        web.post("/v1/guilds/{guild_id}/levels/member", api.post_level_member),
         web.put("/v1/guilds/{guild_id}/personalization/{field}", api.put_personalization),
         web.post("/v1/guilds/{guild_id}/personalization-reset", api.reset_personalization),
         web.put("/v1/guilds/{guild_id}/language", api.put_language),
