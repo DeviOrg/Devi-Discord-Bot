@@ -63,7 +63,6 @@ EXTENSIONS = [
     "cogs.captions",
     "cogs.sticky_roles",
     "cogs.welcome",
-    "cogs.levels",
 ]
 
 for extension in EXTENSIONS:

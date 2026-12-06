@@ -337,43 +337,6 @@ CREATE TABLE IF NOT EXISTS sticky_roles_saved (
     PRIMARY KEY (guild_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS idx_sticky_roles_saved_at ON sticky_roles_saved(saved_at);
-
-CREATE TABLE IF NOT EXISTS level_settings (
-    guild_id BIGINT PRIMARY KEY,
-    enabled BOOLEAN NOT NULL DEFAULT FALSE,
-    text_enabled BOOLEAN NOT NULL DEFAULT TRUE,
-    voice_enabled BOOLEAN NOT NULL DEFAULT TRUE,
-    message_xp INTEGER NOT NULL DEFAULT 15,
-    voice_xp INTEGER NOT NULL DEFAULT 10,
-    formula TEXT  -- NULL = default formula
-);
-
-CREATE TABLE IF NOT EXISTS level_blacklist (
-    guild_id BIGINT NOT NULL,
-    target_type TEXT NOT NULL CHECK (target_type IN ('role', 'channel')),
-    target_id BIGINT NOT NULL,
-    PRIMARY KEY (guild_id, target_type, target_id)
-);
-
-CREATE TABLE IF NOT EXISTS level_users (
-    guild_id BIGINT NOT NULL,
-    user_id BIGINT NOT NULL,
-    xp BIGINT NOT NULL DEFAULT 0,
-    voice_minutes BIGINT NOT NULL DEFAULT 0,
-    PRIMARY KEY (guild_id, user_id)
-);
-ALTER TABLE level_users ADD COLUMN IF NOT EXISTS voice_minutes BIGINT NOT NULL DEFAULT 0;
-CREATE INDEX IF NOT EXISTS idx_level_users_rank ON level_users(guild_id, xp DESC);
-CREATE INDEX IF NOT EXISTS idx_level_users_voice ON level_users(guild_id, voice_minutes DESC);
-
-CREATE TABLE IF NOT EXISTS level_rewards (
-    guild_id BIGINT NOT NULL,
-    kind TEXT NOT NULL DEFAULT 'level' CHECK (kind IN ('level', 'voice')),  -- level / minutes of voice activity
-    threshold INTEGER NOT NULL,
-    add_role_id BIGINT,
-    remove_role_id BIGINT,
-    PRIMARY KEY (guild_id, kind, threshold)
-);
 """
 
 
@@ -398,34 +361,5 @@ def init():
                 "UPDATE permission_grants SET value = value | 8192 "
                 "WHERE value > 0 AND (value & 7613) = 7613 AND (value & 8192) = 0"
             )
-
-        # One-time migration: bot.Admin now includes ManageLevelSystem (1 << 14 = 16384).
-        # Old Admin mask = 15805 (7613 + ManageBotPersonalization 8192).
-        cur.execute(
-            "INSERT INTO schema_migrations (name) VALUES ('admin_level_system_bit') "
-            "ON CONFLICT DO NOTHING RETURNING name"
-        )
-        if cur.fetchone():
-            cur.execute(
-                "UPDATE permission_grants SET value = value | 16384 "
-                "WHERE value > 0 AND (value & 15805) = 15805 AND (value & 16384) = 0"
-            )
-
-        # One-time migration: level_rewards got a "kind" column (level / voice) and "level" became "threshold".
-        cur.execute(
-            "INSERT INTO schema_migrations (name) VALUES ('level_rewards_kind') "
-            "ON CONFLICT DO NOTHING RETURNING name"
-        )
-        if cur.fetchone():
-            cur.execute(
-                "SELECT 1 FROM information_schema.columns "
-                "WHERE table_name = 'level_rewards' AND column_name = 'level'"
-            )
-            if cur.fetchone():  # table created by the first version of the level system
-                cur.execute("ALTER TABLE level_rewards RENAME COLUMN level TO threshold")
-                cur.execute("ALTER TABLE level_rewards ADD COLUMN kind TEXT NOT NULL DEFAULT 'level'")
-                cur.execute("ALTER TABLE level_rewards ADD CONSTRAINT level_rewards_kind_check CHECK (kind IN ('level', 'voice'))")
-                cur.execute("ALTER TABLE level_rewards DROP CONSTRAINT level_rewards_pkey")
-                cur.execute("ALTER TABLE level_rewards ADD PRIMARY KEY (guild_id, kind, threshold)")
 
     _initialized = True

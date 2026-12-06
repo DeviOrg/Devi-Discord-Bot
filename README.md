@@ -31,7 +31,6 @@ A multifunctional Discord bot built on [disnake](https://github.com/DisnakeDev/d
 | 💬 | AI assistant powered by ProxyAPI, DeepSeek or Qwen |
 | 🛡 | Honeypot channels                                  |
 | 🎭 | Sticky roles (roles survive leaving and rejoining) |
-| 🏆 | Levels: XP for messages and voice, voice activity tracking, role rewards (by level or voice time), leaderboard, gradient level card |
 
 ## Configuration
 
@@ -75,7 +74,6 @@ The bot uses its own custom permission system, independent of Discord's native r
 | `Warnings`                             | Manage warnings                                                                                                      |
 | `ManageStickyRoles`                    | Configure sticky roles                                                                                               |
 | `ManageBotPersonalization`             | Change the bot's avatar and banner on the server (`/personalization`)                                                |
-| `ManageLevelSystem`                    | Configure the level system, rewards and member levels (`/levels`)                                                    |
 | `Admin` (and `SpecialAdminPermission`) | Administrative permission set — grants all permissions except blacklist permissions                                  |
 | `Developer`                            | Developer permission set. Does **not** include `Admin`. Cannot be granted via command — hardcoded by Discord user ID |
 
@@ -626,11 +624,6 @@ bot_project/
         │   ├── __init__.py
         │   ├── renderer.py 
         │   └── captions.py
-        ├── levels/                    # Level system (XP for messages and voice time)
-        │   ├── __init__.py
-        │   ├── formula.py             # Safe level formula parser, XP thresholds
-        │   ├── renderer.py            # Gradient /level card (Pillow)
-        │   └── levels.py              # /level, /leaderboard, /levels config, rewards, manual set, XP and voice time accrual
         ├── welcome.py                 # welcome message      
         ├── admin.py                   # /set_log_channel, /set_language
         ├── mentions.py                # /mention commands

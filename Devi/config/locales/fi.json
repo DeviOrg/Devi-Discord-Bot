@@ -58,8 +58,7 @@
                 "ManageLogs": "Lokijärjestelmän hallinta (bot.ManageLogs)",
                 "ManageHoneypots": "Honeypot-kanavien hallinta (bot.ManageHoneypots)",
                 "ManageStickyRoles": "Hallitse säilyviä rooleja (bot.ManageStickyRoles)",
-                "ManageBotPersonalization": "Hallitse botin mukautusta (bot.ManageBotPersonalization)",
-                "ManageLevelSystem": "Hallitse tasojärjestelmää (bot.ManageLevelSystem)"
+                "ManageBotPersonalization": "Hallitse botin mukautusta (bot.ManageBotPersonalization)"
             }
         },
         "permissions_manage_message": {
@@ -595,116 +594,6 @@
             "description": "Palauta botin avatar ja/tai banneri tällä palvelimella.",
             "param_target_name": "kohde",
             "param_target": "Mitä palautetaan (oletus: avatar ja banneri)."
-        },
-        "level": {
-            "description": "Näyttää jäsenen tasokortin (taso, XP, sijoitus palvelimella).",
-            "param_user_name": "jäsen",
-            "param_user": "Näytettävä jäsen (oletus: sinä)."
-        },
-        "levels": {
-            "description": "Määritä tasojärjestelmän asetukset."
-        },
-        "levels_system": {
-            "description": "Ota koko tasojärjestelmä käyttöön tai pois käytöstä.",
-            "param_enabled_name": "käytössä",
-            "param_enabled": "True - käyttöön, False - pois käytöstä."
-        },
-        "levels_text": {
-            "description": "Ota XP tekstiviesteistä käyttöön tai pois käytöstä.",
-            "param_enabled_name": "käytössä",
-            "param_enabled": "True - lasketaan viestit, False - ei lasketa."
-        },
-        "levels_voice": {
-            "description": "Ota XP puhekanavista käyttöön tai pois käytöstä.",
-            "param_enabled_name": "käytössä",
-            "param_enabled": "True - lasketaan puheaika, False - ei lasketa."
-        },
-        "levels_settings": {
-            "description": "Näytä tasojärjestelmän nykyiset asetukset."
-        },
-        "levels_blacklist": {
-            "description": "Roolit ja kanavat, joista ei saa XP:tä."
-        },
-        "levels_blacklist_role": {
-            "description": "Lisää rooli tasojen estolistalle tai poista se sieltä.",
-            "param_action_name": "toiminto",
-            "param_action": "Lisää estolistalle tai poista siitä.",
-            "param_role_name": "rooli",
-            "param_role": "Rooli."
-        },
-        "levels_blacklist_channel": {
-            "description": "Lisää kanava tai kategoria tasojen estolistalle tai poista se sieltä.",
-            "param_action_name": "toiminto",
-            "param_action": "Lisää estolistalle tai poista siitä.",
-            "param_channel_name": "kanava",
-            "param_channel": "Kanava tai kategoria."
-        },
-        "levels_blacklist_list": {
-            "description": "Näytä tasojen estolista."
-        },
-        "levels_formula": {
-            "description": "Seuraavaan tasoon tarvittava XP."
-        },
-        "levels_formula_set": {
-            "description": "Aseta seuraavan tason kaava (N on nykyinen taso).",
-            "param_expression_name": "kaava",
-            "param_expression": "Kaava, jossa N, esim. 100 + 45 * N + 7 * N ** 2."
-        },
-        "levels_formula_reset": {
-            "description": "Palauta seuraavan tason oletuskaava."
-        },
-        "levels_xp": {
-            "description": "Annettavan XP:n määrä."
-        },
-        "levels_xp_message": {
-            "description": "Aseta viestistä saatava XP.",
-            "param_amount_name": "määrä",
-            "param_amount": "XP viestiä kohden (0 - ei mitään)."
-        },
-        "levels_xp_voice": {
-            "description": "Aseta puhekanavassa minuutissa saatava XP.",
-            "param_amount_name": "määrä",
-            "param_amount": "XP minuutissa (0 - ei mitään)."
-        },
-        "leaderboard": {
-            "description": "Näyttää palvelimen tasolistan.",
-            "param_sort_name": "lajittelu",
-            "param_sort": "Miten lista lajitellaan (oletus: tason mukaan).",
-            "choice_level": "Tason mukaan",
-            "choice_voice": "Puheaktiivisuuden mukaan"
-        },
-        "levels_reward": {
-            "description": "Aseta tai poista tason tai puheaktiivisuuden palkinto (ilman rooleja poistetaan).",
-            "param_role_to_add_name": "lisättävä_rooli",
-            "param_role_to_add": "Rooli, joka annetaan tällä tasolla (valinnainen).",
-            "param_role_to_remove_name": "poistettava_rooli",
-            "param_role_to_remove": "Rooli, joka poistetaan tällä tasolla (valinnainen).",
-            "param_type_name": "tyyppi",
-            "param_type": "Mistä palkinto annetaan: tasosta tai puheaktiivisuuden minuuteista.",
-            "choice_level": "Taso",
-            "choice_voice": "Puheaktiivisuus (minuutit)",
-            "param_value_name": "arvo",
-            "param_value": "Tason numero tai puheaktiivisuuden minuutit tyypistä riippuen."
-        },
-        "levels_rewards": {
-            "description": "Näytä kaikki tasopalkinnot."
-        },
-        "levels_set": {
-            "description": "Muuta jäsenen tasoa tai XP:tä käsin."
-        },
-        "levels_set_level": {
-            "description": "Aseta jäsenen taso (XP muuttuu kyseisen tason alkuun).",
-            "param_level_name": "taso",
-            "param_level": "Uusi taso.",
-            "param_user_name": "jäsen",
-            "param_user": "Muutettava jäsen (oletus: sinä)."
-        },
-        "levels_set_xp": {
-            "description": "Aseta jäsenen XP nykyisen tason sisällä (taso ei muutu).",
-            "param_xp_name": "xp",
-            "param_xp": "XP nykyisen tason sisällä.",
-            "param_user_name": "jäsen",
-            "param_user": "Muutettava jäsen (oletus: sinä)."
         }
     },
     "help": {
@@ -797,11 +686,6 @@
                 "name": ";pencil; Botin profiili",
                 "value": "• /personalization avatar\n• /personalization banner\n• /personalization reset",
                 "additional": "**Mikä tämä on?**\nMuuta botin avataria ja banneria vain tällä palvelimella. Muut palvelimet eivät muutu.\n\n**Kuka voi käyttää?**\nJäsenet, joilla on oikeus bot.ManageBotPersonalization (myönnetään komennolla /permissions), sekä palvelimen ylläpitäjät.\n\n**Rajoitukset**\nPNG, JPEG, WEBP tai GIF, enintään 10 Mt. Muutosten tiheys on rajattu. Jokainen muutos kirjataan tämän palvelimen lokikanavalle ja botin tukipalvelimelle kuvan kopion kanssa."
-            },
-            "levels": {
-                "name": ";crown; Tasot",
-                "value": "• /level\n• /leaderboard\n• /levels system\n• /levels text\n• /levels voice\n• /levels settings\n• /levels blacklist role\n• /levels blacklist channel\n• /levels blacklist list\n• /levels formula set\n• /levels formula reset\n• /levels reward\n• /levels rewards\n• /levels set level\n• /levels set xp\n• /levels xp message\n• /levels xp voice",
-                "additional": "**Miten tasot otetaan käyttöön?**\n1. Ota järjestelmä käyttöön komennolla /levels system\n2. Säädä halutessasi XP-määriä: /levels xp message ja /levels xp voice\n3. Sulje halutessasi roolit tai kanavat pois: /levels blacklist role ja /levels blacklist channel\n4. Jaa halutessasi rooleja: /levels reward\n\nJäsenet saavat XP:tä viesteistä (enintään kerran minuutissa) ja ajasta puhekanavilla mikrofoni päällä. Tämä puheaika (minuutteina) tallennetaan myös puheaktiivisuutena ja näytetään tasokortilla. Uusi taso ilmoitetaan samalla kanavalla. Sijoitukset näyttää /leaderboard, lajiteltuna tason tai puheaktiivisuuden mukaan.\n\n**Palkinnot**\n/levels reward ottaa tavoitteen tyypin (taso tai puheaktiivisuuden minuutit), arvon, annettavan roolin ja poistettavan roolin. Anna toinen rooleista tai molemmat; jos et anna kumpaakaan, kyseisen tavoitteen palkinto poistetaan. Palkinto annetaan, kun jäsen saavuttaa tason tai minuuttimäärän, ja siitä ilmoitetaan samalla kanavalla. /levels rewards listaa kaikki palkinnot. Botti tarvitsee Hallitse rooleja -oikeuden, ja sen korkeimman roolin on oltava palkintoroolien yläpuolella. Palkintoja ei anneta takautuvasti.\n\n**Käsin tehtävät muutokset**\n/levels set level asettaa jäsenen tason (XP muuttuu kyseisen tason alkuun). /levels set xp muuttaa XP:tä jäsenen nykyisen tason sisällä muuttamatta itse tasoa. Käsin tehdyistä muutoksista ei anneta palkintoja. Kuten kaikki levels-ryhmän komennot, ne vaativat bot.ManageLevelSystem-oikeuden tai Discord-ylläpitäjän oikeudet.\n\n**Tason kaava**\n/levels formula set määrää, paljonko XP:tä tarvitaan tasolta N tasolle N + 1, missä `N` on jäsenen nykyinen taso (`N = 0` on ensimmäisen tason hinta).\nOperaattorit: `+`, `-`, `*`, `/`, `//` (kokonaislukujako), `%` (jakojäännös), `**` (potenssi) ja sulut.\nFunktiot: `sqrt(x)`, `log(x)`, `log(x, base)`, `log2(x)`, `log10(x)`, `floor(x)`, `ceil(x)`, `round(x)`, `round(x, digits)`, `abs(x)`, `min(a, b)`, `max(a, b)`.\nEsimerkkejä:\n`100 + 45 * N + 7 * N ** 2` - oletus, tasainen kasvu\n`200 + 50 * N` - jokainen taso maksaa 50 XP enemmän\n`150` - kaikki tasot maksavat saman\n`round(100 * 1.12 ** N)` - eksponentiaalinen kasvu\n`100 + 150 * sqrt(N)` - hidastuva kasvu\n`min(2000, 100 + 50 * N)` - hinta lakkaa kasvamasta 2000 XP:ssä\nSäännöt: enintään 100 merkkiä; tuloksen on oltava äärellinen luku, vähintään 1, kaikilla N:n arvoilla 0-1000 (1000 on enimmäistaso). Kaavan vaihtaminen ei poista XP:tä, tasot vain lasketaan uudelleen."
             }
         }
     },
@@ -1662,105 +1546,5 @@
         },
         "image_info": "{format}, {width}×{height} px, {size} kt",
         "not_attached": "Kuva on liian suuri liitettäväksi tähän."
-    },
-    "levels_cog": {
-        "disabled": ";no; Tasojärjestelmä on poissa käytöstä tällä palvelimella.",
-        "bot_target": ";no; Botit eivät kerää XP:tä.",
-        "level_up": ";party; {member} saavutti tason **{level}**!",
-        "card": {
-            "level": "TASO",
-            "rank": "SIJA",
-            "xp": "XP",
-            "total": "Yhteensä",
-            "max": "MAX",
-            "alt": "{name}: taso {level}, {xp} / {needed} XP, yhteensä {total} XP, puhe {voice}, sija {rank}",
-            "alt_max": "{name}: enimmäistaso {level}, yhteensä {total} XP, puhe {voice}, sija {rank}",
-            "voice": "Puhe"
-        },
-        "state": {
-            "on": "käytössä",
-            "off": "pois käytöstä"
-        },
-        "system_on": ";mark; Tasojärjestelmä on nyt käytössä.",
-        "system_off": ";mark; Tasojärjestelmä on nyt pois käytöstä.",
-        "text_on": ";mark; XP tekstiviesteistä on nyt käytössä.",
-        "text_off": ";mark; XP tekstiviesteistä on nyt pois käytöstä.",
-        "voice_on": ";mark; XP puhekanavista on nyt käytössä.",
-        "voice_off": ";mark; XP puhekanavista on nyt pois käytöstä.",
-        "settings": "**Tasojärjestelmän asetukset**\nJärjestelmä: {system}\nTekstikanavat: {text}\nPuhekanavat: {voice}\nXP viestiä kohden: {message_xp} (enintään kerran {cooldown} s välein jäsentä kohden)\nXP puheminuutilta: {voice_xp} (mikrofoni päällä, kanavalla vähintään {min_humans} henkilöä)\nSeuraavan tason kaava: `{formula}` (N on nykyinen taso)\nEstolista: {roles} roolia, {channels} kanavaa",
-        "blacklist": {
-            "role_added": ";mark; Rooli {target} lisättiin estolistalle: siitä ei saa XP:tä.",
-            "role_removed": ";mark; Rooli {target} poistettiin estolistalta.",
-            "channel_added": ";mark; {target} lisättiin estolistalle: täällä ei anneta XP:tä.",
-            "channel_removed": ";mark; {target} poistettiin estolistalta.",
-            "already": ";no; Tämä on jo estolistalla.",
-            "not_in": ";no; Tämä ei ole estolistalla.",
-            "limit": ";no; Raja saavutettu: enintään {limit} merkintää kutakin tyyppiä.",
-            "everyone": ";no; @everyone-roolia ei voi lisätä: kukaan ei saisi enää XP:tä.",
-            "none": "ei mitään",
-            "list": "**Tasojen estolista**\nRoolit: {roles}\nKanavat: {channels}"
-        },
-        "formula_set": ";mark; Kaava päivitetty: `{formula}`\nXP seuraavaan tasoon: tasolta 0 - {l0}, tasolta 10 - {l10}, tasolta 50 - {l50}.\nTasot lasketaan uudelleen jo kertyneestä XP:stä, joten edistystä ei menetetä.",
-        "formula_reset": ";mark; Oletuskaava palautettu: `{formula}`.",
-        "formula_errors": {
-            "syntax": ";no; Kaavaa ei voitu tulkita. Esimerkki: `100 + 45 * N + 7 * N ** 2`",
-            "too_long": ";no; Kaava on liian pitkä (enintään {detail} merkkiä).",
-            "too_complex": ";no; Kaava on liian monimutkainen.",
-            "forbidden": ";no; Elementtiä ei tueta: {detail}. Sallittuja ovat luvut, N, operaattorit + - * / // % **, sulut sekä funktiot sqrt, log, log2, log10, floor, ceil, round, abs, min, max.",
-            "unknown_name": ";no; Tuntematon nimi \"{detail}\". Käytä nykyiselle tasolle merkintää N.",
-            "math": ";no; Laskentavirhe ({detail}): nollalla jako, ylivuoto tai virheellinen argumentti.",
-            "range": ";no; Tuloksen on oltava äärellinen luku, vähintään 1, kaikilla N:n arvoilla 0-{max} (epäonnistuu kohdassa {detail}).",
-            "unknown_function": ";no; Tuntematon funktio \"{detail}\". Käytettävissä: sqrt, log, log2, log10, floor, ceil, round, abs, min, max.",
-            "bad_arguments": ";no; Väärä määrä argumentteja. Käyttö: {detail}"
-        },
-        "xp_message_set": ";mark; XP viestiä kohden: {amount} (enintään kerran {cooldown} s välein jäsentä kohden).",
-        "xp_voice_set": ";mark; XP puheminuutilta: {amount} (mikrofoni päällä, kanavalla vähintään {min_humans} henkilöä).",
-        "rewards": {
-            "set": ";mark; Palkinto tallennettu: {target}\nAnnetaan: {added}\nPoistetaan: {removed}",
-            "deleted": ";mark; Palkinto poistettu: {target}.",
-            "not_found": ";no; Palkintoa ei löytynyt: {target}.",
-            "same_role": ";no; Annettavan ja poistettavan roolin on oltava eri roolit.",
-            "role_not_allowed": ";no; Roolia {role} ei voi käyttää palkinnossa (@everyone ja integraatioroolit eivät ole tuettuja).",
-            "too_high": ";no; Botti ei voi hallita roolia {role}: se ei ole botin korkeimman roolin alapuolella.",
-            "limit": ";no; Raja saavutettu: enintään {limit} palkintoa.",
-            "missing_permission": ";warning; Botilla ei ole Hallitse rooleja -oikeutta, joten se ei voi vielä jakaa palkintoja.",
-            "none": "ei mitään",
-            "empty": "Palkintoja ei ole vielä asetettu. Lisää palkinto komennolla /levels reward.",
-            "list": "**Tasopalkinnot**\n{lines}",
-            "line": "{target}: annetaan {added}, poistetaan {removed}",
-            "given": ";mark; {member} sai roolin {added} {reason}.",
-            "swapped": ";mark; {member} sai roolin {added} ja menetti roolin {removed} {reason}.",
-            "taken": ";mark; {member} menetti roolin {removed} {reason}.",
-            "audit_reason": "Tasopalkinto",
-            "target": {
-                "level": "Taso **{value}**",
-                "voice": "Puheaktiivisuus **{value}**"
-            },
-            "reason": {
-                "level": "tason **{value}** saavuttamisesta",
-                "voice": "**{value}** puheaktiivisuudesta"
-            },
-            "level_range": ";no; Tason on oltava 1-{max}."
-        },
-        "leaderboard": {
-            "title": ";crown; Tasolista",
-            "entry": "Taso **{level}** • {xp} XP • Puhe {voice}",
-            "unknown_user": "Tuntematon käyttäjä ({id})",
-            "empty": "Kukaan ei ole vielä kerännyt XP:tä.",
-            "footer": "Sivu {page} / {pages} • listalla {members}",
-            "not_yours": ";no; Vain komennon suorittanut voi vaihtaa sivua.",
-            "title_voice": ";crown; Puheaktiivisuuden lista",
-            "empty_voice": "Kukaan ei ole vielä viettänyt aikaa puhekanavilla."
-        },
-        "units": {
-            "hour": "t",
-            "minute": "min"
-        },
-        "set": {
-            "level_done": ";mark; Jäsenen {member} taso on nyt **{level}** ({xp} XP).",
-            "xp_done": ";mark; Jäsenen {member} XP tasolla **{level}** on nyt **{xp}** / {needed} (yhteensä {total} XP).",
-            "xp_out_of_range": ";no; XP:n tason sisällä on oltava 0-{max}. Jäsenen {member} taso on **{level}**, johon tarvitaan {needed} XP.",
-            "max_level": ";no; Jäsen {member} on saavuttanut enimmäistason, joten tason sisäistä XP:tä ei voi muuttaa."
-        }
     }
 }
