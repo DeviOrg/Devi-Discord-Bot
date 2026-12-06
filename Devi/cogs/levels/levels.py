@@ -516,7 +516,8 @@ class LevelsCog(commands.Cog):
                 continue
 
             try:
-                await channel.send("\n".join(parts), allowed_mentions=disnake.AllowedMentions(users=[member]))
+                embed = disnake.Embed(color=disnake.Color.magenta(), description="\n".join(parts))
+                await channel.send(embed=embed, allowed_mentions=disnake.AllowedMentions(users=[member]))
             except (disnake.Forbidden, disnake.HTTPException):
                 pass
 
