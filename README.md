@@ -661,7 +661,15 @@ bot_project/
         │   ├── __init__.py
         │   ├── formula.py             # Safe level formula parser, XP thresholds
         │   ├── renderer.py            # Gradient /level card (Pillow)
-        │   └── levels.py              # /level, /leaderboard, /levels config, rewards, manual set, XP and voice time accrual
+        │   ├── cards.py
+        │   ├── levels.py              # /level, /leaderboard, /levels config, rewards, manual set, XP and voice time accrual
+        │   └── custom_cards/          # custom images for /level card
+        │       ├── guild_id.png
+        │       └── ...
+        ├── developer/                 # Developer instruments
+        │   ├── __init__.py
+        │   ├── developer.py           
+        │   └── moderation.py          # Restrictions of features for specififc users
         ├── welcome.py                 # welcome message      
         ├── admin.py                   # /set_log_channel, /set_language
         ├── mentions.py                # /mention commands
@@ -677,7 +685,6 @@ bot_project/
         ├── send.py                    # /send commands
         ├── help.py                    # /help, /command_id
         ├── birthdays.py               # /birthday commands + logic
-        ├── developer.py               # Developer-only commands
         ├── personalization.py         # /personalization avatar, banner, reset (per-guild bot profile) + dashboard core
         ├── music.py                   # /music commands + logic
         ├── topgg.py                   # /vote

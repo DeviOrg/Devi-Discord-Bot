@@ -2,7 +2,6 @@
 
 The whole bot uses ONE shared API key (AI_API_KEY in config/.env), so this module
 is also the place where the money is protected:
-  * hidden "thinking" is switched off (it is billed as output tokens),
   * output length is capped by the caller (max_tokens),
   * real token usage (including cache hits) is converted to the cost of every call,
   * a billing/auth error (401/402/403/quota 429) blocks the provider for a few minutes

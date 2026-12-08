@@ -1,15 +1,18 @@
+import io
+
 import disnake
 from disnake.ext import commands
 
 import i18n
+import cogs.developer.moderation as moderation
 
 from cogs.giveaways import load_giveaways
 from cogs.birthdays import load_birthdays
 from cogs.ai.prompts import load_instructions
-from logs import _load_log_channels
+from logs import LogColor, send_log, _load_log_channels
 from discord_i18n import localized, bool_to_yes_no_str
 from permissions import Permission, load_permissions, require_permissions
-from constants import TECHNICAL_SUPPORT_SERVER, TEST_SERVER
+from constants import TECHNICAL_SUPPORT_SERVER
 from emojis import load_custom_emojis
 
 NONE_PLACEHOLDER = "—"
@@ -41,6 +44,7 @@ class DeveloperCog(commands.Cog):
         load_birthdays()
         load_instructions()
         _load_log_channels()
+        moderation.load_blocks()
         await load_custom_emojis(self.bot)
 
         return await inter.response.send_message(
@@ -124,6 +128,77 @@ class DeveloperCog(commands.Cog):
         )
 
         return await inter.followup.send(embeds=embeds, ephemeral=True)
+
+    # ------------------------------------------------------------ moderation
+
+    @commands.slash_command(name="dev_block", description=localized("commands.dev_block.description"))
+    @require_permissions({Permission.Developer: True})
+    async def dev_block(self, inter: disnake.ApplicationCommandInteraction):
+        # Command group
+        pass
+
+    @dev_block.sub_command(name="add", description=localized("commands.dev_block_add.description"))
+    async def dev_block_add(
+        self,
+        inter: disnake.ApplicationCommandInteraction,
+        scope: str = commands.Param(choices=list(moderation.SCOPES), description=localized("commands.dev_block_add.param_scope")),
+        target_id: str = commands.Param(description=localized("commands.dev_block_add.param_target_id")),
+        feature: str = commands.Param(default="all", choices=[*moderation.FEATURES, "all"], description=localized("commands.dev_block_add.param_feature")),
+        reason: str = commands.Param(default="", max_length=moderation.MAX_REASON_LENGTH, description=localized("commands.dev_block_add.param_reason")),
+    ):
+        await self._change_block(inter, "added", scope, target_id, feature, reason)
+
+    @dev_block.sub_command(name="remove", description=localized("commands.dev_block_remove.description"))
+    async def dev_block_remove(
+        self,
+        inter: disnake.ApplicationCommandInteraction,
+        scope: str = commands.Param(choices=list(moderation.SCOPES), description=localized("commands.dev_block_add.param_scope")),
+        target_id: str = commands.Param(description=localized("commands.dev_block_add.param_target_id")),
+        feature: str = commands.Param(default="all", choices=[*moderation.FEATURES, "all"], description=localized("commands.dev_block_add.param_feature")),
+    ):
+        await self._change_block(inter, "removed", scope, target_id, feature, "")
+
+    @staticmethod
+    async def _change_block(inter, action: str, scope: str, raw_id: str, feature: str, reason: str) -> None:
+        gid = inter.guild_id or inter.locale
+        raw_id = raw_id.strip()
+        if not (raw_id.isascii() and raw_id.isdigit() and 15 <= len(raw_id) <= 20):
+            return await inter.response.send_message(i18n.t("developer_cog.invalid_id", locale=gid), ephemeral=True)
+
+        await inter.response.defer(ephemeral=True)
+        target_id = int(raw_id)
+        features = moderation.FEATURES if feature == "all" else (feature,)
+
+        if action == "added":
+            moderation.add_block(scope, target_id, features, reason, inter.author.id)
+        elif not moderation.remove_block(scope, target_id, features):
+            return await inter.edit_original_response(content=i18n.t("developer_cog.block_not_found", locale=gid))
+
+        summary = f"{scope} `{target_id}`: {', '.join(features)}"
+
+        if TECHNICAL_SUPPORT_SERVER:
+            await send_log(
+                TECHNICAL_SUPPORT_SERVER,
+                i18n.t(f"developer_cog.block_{action}", locale=TECHNICAL_SUPPORT_SERVER, summary=summary),
+                description=reason,
+                color=LogColor.Bot,
+                fields=[(i18n.t("logs_cog.fields.user", locale=TECHNICAL_SUPPORT_SERVER), f"{inter.author.mention} (`{inter.author.id}`)")],
+            )
+
+        return await inter.edit_original_response(content=i18n.t(f"developer_cog.block_{action}", locale=gid, summary=summary))
+
+    @dev_block.sub_command(name="list", description=localized("commands.dev_block_list.description"))
+    async def dev_block_list(self, inter: disnake.ApplicationCommandInteraction):
+        gid = inter.guild_id or inter.locale
+        blocks = moderation.list_blocks()
+        if not blocks:
+            return await inter.response.send_message(i18n.t("developer_cog.block_empty", locale=gid), ephemeral=True)
+
+        text = "\n".join(f"{scope} `{target}` - {feature}" + (f": {reason}" if reason else "") for scope, target, feature, reason in blocks)
+        if len(text) <= 1900:
+            return await inter.response.send_message(text, ephemeral=True, allowed_mentions=disnake.AllowedMentions.none())
+        file = disnake.File(io.BytesIO(text.encode("utf-8")), filename="blocks.txt")
+        return await inter.response.send_message(file=file, ephemeral=True)
 
     async def _create_temp_invite(self, guild: disnake.Guild, channels_list: list) -> tuple["disnake.Invite | None", "str | None", "bool | None"]:
         """Attempting of create new invite or use existing invite. Returns (invite, error_i18n_key)."""
@@ -297,7 +372,3 @@ class DeveloperCog(commands.Cog):
         )
 
         return [general, stats, extra]
-
-
-def setup(bot: commands.Bot):
-    bot.add_cog(DeveloperCog(bot))

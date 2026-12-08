@@ -1,10 +1,4 @@
-"""AI cog: @mention chat, /ai ask text|voice, /ai clear.
-
-One shared API key (AI_API_KEY in config/.env; ProxyAPI, DeepSeek or Qwen) serves every server and user.
-Because of that every paid request goes through AiCog._gate() first: cooldown, daily limits per user
-and per server, and a global daily budget. See client.py (provider), limits.py (quotas)
-and memory.py (history) for the details.
-"""
+#TODO: Developer moderation
 
 import asyncio
 import base64

@@ -84,11 +84,17 @@ MAX_PERMISSION_CHANGES = 25
 MAX_STICKY_ROLES = 250  # Discord allows at most 250 roles per server
 MEMBER_SEARCH_LIMIT = 10
 # Status codes of the level system errors; everything not listed is the sender's fault (400).
-LEVELS_STATUS = {"reward_not_found": 404, "max_level": 409}
+LEVELS_STATUS = {
+    "reward_not_found": 404, "max_level": 409,
+    "card_blocked_guild": 403, "card_blocked_user": 403,
+    "card_too_large": 413, "card_cooldown": 429, "card_save_failed": 500,
+}
 MAX_BODY_BYTES = 64 * 1024
 UPLOAD_CHUNK_BYTES = 64 * 1024
 # Status codes of the personalization errors; everything not listed is the sender's fault (400).
 PERSONALIZATION_STATUS = {
+    "blocked_guild": 403,
+    "blocked_user": 403,
     "too_large": 413,
     "rate_limited_user": 429,
     "rate_limited_guild": 429,
@@ -976,6 +982,33 @@ class DashboardApi:
         await self.audit(guild, member, "levels", "\n".join(lines))
         return web.json_response(data)
 
+    async def put_levels_card(self, request: web.Request) -> web.Response:
+        """Sets the level card background. multipart/form-data with the file in `image`."""
+        guild, member, _ = await self.context(request, "levels")
+        cog = self.levels_cog()
+
+        async def load() -> bytes:
+            return await _read_upload(request, max_bytes=PERSONALIZATION_MAX_FILE_SIZE)
+
+        try:
+            await cog.set_card(guild, member, load, source=SOURCE_DASHBOARD)
+        except LevelsError as error:
+            raise _levels_api_error(error) from None
+
+        await self.audit(guild, member, "levels", i18n.t("levels_cog.card_set", locale=guild.id))
+        return web.json_response(cog.serialize(guild))
+
+    async def reset_levels_card(self, request: web.Request) -> web.Response:
+        guild, member, _ = await self.context(request, "levels")
+        cog = self.levels_cog()
+        try:
+            removed = await cog.reset_card(guild, member, source=SOURCE_DASHBOARD)
+        except LevelsError as error:
+            raise _levels_api_error(error) from None
+        if removed:
+            await self.audit(guild, member, "levels", i18n.t("levels_cog.card_reset", locale=guild.id))
+        return web.json_response(cog.serialize(guild))
+
     async def post_levels_formula(self, request: web.Request) -> web.Response:
         """Checks a formula without saving it and shows what it does (for the live preview)."""
         await self.context(request, "levels")
@@ -1241,6 +1274,8 @@ def build_app(bot: commands.Bot, token: str | None = None) -> web.Application:
         web.put("/v1/guilds/{guild_id}/honeypot", api.put_honeypot),
         web.put("/v1/guilds/{guild_id}/sticky-roles", api.put_sticky_roles),
         web.put("/v1/guilds/{guild_id}/levels", api.put_levels),
+        web.put("/v1/guilds/{guild_id}/levels/card", api.put_levels_card),
+        web.post("/v1/guilds/{guild_id}/levels/card-reset", api.reset_levels_card),
         web.post("/v1/guilds/{guild_id}/levels/formula", api.post_levels_formula),
         web.put("/v1/guilds/{guild_id}/levels/rewards", api.put_level_reward),
         web.post("/v1/guilds/{guild_id}/levels/rewards/delete", api.delete_level_reward),

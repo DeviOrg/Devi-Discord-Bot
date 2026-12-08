@@ -4,7 +4,7 @@ import io
 from dataclasses import dataclass
 from functools import lru_cache
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from paths import FONTS_DIR
 
@@ -132,6 +132,16 @@ def _circle_avatar(avatar_bytes: bytes | None, size: int, initial: str) -> Image
     return result
 
 
+def _custom_background(data: bytes | None, size: tuple[int, int]) -> Image.Image | None:
+    if not data:
+        return None
+    try:
+        with Image.open(io.BytesIO(data), formats=("PNG",)) as image:
+            return ImageOps.fit(image.convert("RGBA"), size, Image.LANCZOS)
+    except Exception:
+        return None  # a damaged file
+
+
 def render_level_card(
     avatar_bytes: bytes | None,
     name: str,
@@ -144,24 +154,28 @@ def render_level_card(
     rank: int | None,
     maxed: bool,
     labels: CardLabels,
+    background_bytes: bytes | None = None,
 ) -> io.BytesIO:
     size = (_s(WIDTH), _s(HEIGHT))
     radius = _s(40)
 
-    # --- background gradient with soft glows, clipped to rounded corners ---
-    background = _gradient(size, PINK, VIOLET, diagonal=True).convert("RGBA")
-    glows = Image.new("RGBA", size, (0, 0, 0, 0))
-    glow_draw = ImageDraw.Draw(glows)
-    glow_draw.ellipse((_s(700), _s(-120), _s(1060), _s(200)), fill=(255, 255, 255, 70))
-    glow_draw.ellipse((_s(-80), _s(220), _s(240), _s(440)), fill=(255, 190, 240, 80))
-    glows = glows.filter(ImageFilter.GaussianBlur(_s(45)))
-    canvas = Image.alpha_composite(background, glows)
+    canvas = _custom_background(background_bytes, size)
+    panel_fill = (0, 0, 0, 130)  # darker panel keeps the text readable on any picture
+    if not canvas:
+        panel_fill = PANEL
+        background = _gradient(size, PINK, VIOLET, diagonal=True).convert("RGBA")
+        glows = Image.new("RGBA", size, (0, 0, 0, 0))
+        glow_draw = ImageDraw.Draw(glows)
+        glow_draw.ellipse((_s(700), _s(-120), _s(1060), _s(200)), fill=(255, 255, 255, 70))
+        glow_draw.ellipse((_s(-80), _s(220), _s(240), _s(440)), fill=(255, 190, 240, 80))
+        glows = glows.filter(ImageFilter.GaussianBlur(_s(45)))
+        canvas = Image.alpha_composite(background, glows)
 
     # --- dark glass panel ---
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
     panel_box = (_s(24), _s(24), _s(WIDTH - 24), _s(HEIGHT - 24))
-    draw.rounded_rectangle(panel_box, radius=_s(30), fill=PANEL, outline=PANEL_BORDER, width=_s(2))
+    draw.rounded_rectangle(panel_box, radius=_s(30), fill=panel_fill, outline=PANEL_BORDER, width=_s(2))
     canvas = Image.alpha_composite(canvas, layer)
 
     # --- avatar with a white ring ---

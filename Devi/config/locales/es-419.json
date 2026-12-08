@@ -705,6 +705,33 @@
             "param_xp": "XP dentro del nivel actual.",
             "param_user_name": "miembro",
             "param_user": "Miembro a modificar (por defecto: tú)."
+        },
+        "levels_card": {
+            "description": "Fondo de la tarjeta de nivel."
+        },
+        "levels_card_set": {
+            "description": "Define un fondo propio de la tarjeta de nivel para este servidor.",
+            "param_image_name": "imagen",
+            "param_image": "PNG, JPEG o WEBP sin animación, hasta 10 MB."
+        },
+        "levels_card_reset": {
+            "description": "Restaura el fondo predeterminado de la tarjeta de nivel."
+        },
+        "dev_block": {
+            "description": "Moderación de imágenes del desarrollador."
+        },
+        "dev_block_add": {
+            "description": "Prohíbe cambiar la tarjeta de nivel y/o el perfil del bot.",
+            "param_scope": "Servidor o cuenta (global).",
+            "param_target_id": "ID del servidor o usuario.",
+            "param_feature": "Qué restringir.",
+            "param_reason": "Motivo interno."
+        },
+        "dev_block_remove": {
+            "description": "Quita una restricción."
+        },
+        "dev_block_list": {
+            "description": "Muestra todas las restricciones."
         }
     },
     "help": {
@@ -800,7 +827,7 @@
             },
             "levels": {
                 "name": ";crown; Niveles",
-                "value": "• /level\n• /leaderboard\n• /levels system\n• /levels text\n• /levels voice\n• /levels settings\n• /levels blacklist role\n• /levels blacklist channel\n• /levels blacklist list\n• /levels formula set\n• /levels formula reset\n• /levels reward\n• /levels rewards\n• /levels set level\n• /levels set xp\n• /levels xp message\n• /levels xp voice",
+                "value": "• /level\n• /leaderboard\n• /levels system\n• /levels text\n• /levels voice\n• /levels settings\n• /levels blacklist role\n• /levels blacklist channel\n• /levels blacklist list\n• /levels formula set\n• /levels formula reset\n• /levels reward\n• /levels rewards\n• /levels set level\n• /levels set xp\n• /levels xp message\n• /levels xp voice\n• /levels card set\n• /levels card reset",
                 "additional": "**¿Cómo configurar los niveles?**\n1. Activa el sistema con /levels system\n2. Si quieres, ajusta la XP con /levels xp message y /levels xp voice\n3. Si quieres, excluye roles o canales con /levels blacklist role y /levels blacklist channel\n4. Si quieres, reparte roles con /levels reward\n\nLos miembros ganan XP por sus mensajes (como máximo una vez por minuto) y por el tiempo en canales de voz con el micrófono activado. Ese tiempo de voz (en minutos) también se guarda como actividad de voz y se muestra en la tarjeta de nivel. Los nuevos niveles se anuncian en el mismo canal. Las clasificaciones se muestran con /leaderboard, ordenadas por nivel o por actividad de voz.\n\n**Recompensas**\n/levels reward recibe un tipo de meta (nivel o minutos de actividad de voz), un valor, un rol a otorgar y un rol a quitar. Indica uno de los roles o ambos; si no indicas ninguno, se elimina la recompensa de esa meta. La recompensa se da cuando un miembro alcanza el nivel o la cantidad de minutos, y se anuncia en el mismo canal. /levels rewards muestra todas las recompensas. El bot necesita el permiso «Administrar roles» y su rol más alto debe estar por encima de los roles de recompensa. Las recompensas no se otorgan de forma retroactiva.\n\n**Cambios manuales**\n/levels set level define el nivel de un miembro (su XP pasa al inicio de ese nivel). /levels set xp cambia la XP dentro del nivel actual del miembro sin cambiar el nivel. Los cambios manuales no dan recompensas. Como todos los comandos del grupo levels, requieren el permiso bot.ManageLevelSystem o ser administrador de Discord.\n\n**Fórmula de nivel**\n/levels formula set define cuánta XP hace falta para pasar del nivel N al nivel N + 1, donde `N` es el nivel actual del miembro (`N = 0` es el costo del primer nivel).\nOperadores: `+`, `-`, `*`, `/`, `//` (división entera), `%` (resto), `**` (potencia) y paréntesis.\nFunciones: `sqrt(x)`, `log(x)`, `log(x, base)`, `log2(x)`, `log10(x)`, `floor(x)`, `ceil(x)`, `round(x)`, `round(x, digits)`, `abs(x)`, `min(a, b)`, `max(a, b)`.\nEjemplos:\n`100 + 45 * N + 7 * N ** 2` - predeterminada, crecimiento suave\n`200 + 50 * N` - cada nivel cuesta 50 XP más\n`150` - todos los niveles cuestan lo mismo\n`round(100 * 1.12 ** N)` - crecimiento exponencial\n`100 + 150 * sqrt(N)` - crecimiento que se frena\n`min(2000, 100 + 50 * N)` - el costo deja de crecer en 2000 XP\nReglas: hasta 100 caracteres; el resultado debe ser un número finito de al menos 1 para cada N de 0 a 1000 (1000 es el nivel máximo). Cambiar la fórmula nunca quita XP, solo se recalculan los niveles."
             }
         }
@@ -1332,7 +1359,11 @@
         "field_invite": "Invitación",
         "invite_expiry_note": "Válida 30 minutos, un solo uso",
         "invite_no_channel": ";no; No se pudo crear la invitación: no hay ningún canal disponible con permiso para crear invitaciones.",
-        "invite_no_member": ";no; No se pudo crear la invitación: no se pudo determinar el miembro bot en el servidor."
+        "invite_no_member": ";no; No se pudo crear la invitación: no se pudo determinar el miembro bot en el servidor.",
+        "block_added": ";mark; Restricción agregada: {summary}",
+        "block_removed": ";mark; Restricción quitada: {summary}",
+        "block_not_found": ";no; No existe esa restricción.",
+        "block_empty": "No hay restricciones."
     },
     "birthday_cog": {
         "months": {
@@ -1639,7 +1670,9 @@
             "rate_limited_user": ";no; Espera {seconds} s antes de volver a cambiar el perfil del bot.",
             "rate_limited_guild": ";no; Este servidor alcanzó el límite de {limit} cambios del perfil del bot por {window} min. Inténtalo de nuevo en {minutes} min.",
             "busy": ";no; En este servidor se está aplicando otro cambio de perfil. Inténtalo de nuevo en un momento.",
-            "discord_rate_limited": ";no; Discord está limitando los cambios de perfil en este momento. Inténtalo un poco más tarde."
+            "discord_rate_limited": ";no; Discord está limitando los cambios de perfil en este momento. Inténtalo un poco más tarde.",
+            "blocked_guild": ";no; El desarrollador del bot deshabilitó este cambio en este servidor.",
+            "blocked_user": ";no; El desarrollador del bot prohibió que tu cuenta haga este cambio."
         },
         "reset_targets": {
             "avatar": "Avatar",
@@ -1762,6 +1795,26 @@
             "xp_done": ";mark; La XP de {member} en el nivel **{level}** ahora es **{xp}** / {needed} ({total} XP en total).",
             "xp_out_of_range": ";no; La XP dentro de un nivel debe estar entre 0 y {max}. {member} está en el nivel **{level}**, que necesita {needed} XP.",
             "max_level": ";no; {member} alcanzó el nivel máximo, así que no hay XP de nivel que cambiar."
+        },
+        "card_set": ";mark; Se actualizó el fondo de la tarjeta de nivel.",
+        "card_reset": ";mark; Se restauró el fondo predeterminado de la tarjeta de nivel.",
+        "card_not_set": ";no; Este servidor no tiene un fondo propio.",
+        "card_errors": {
+            "too_large": ";no; El archivo es demasiado grande (máx. {max_mb} MB).",
+            "bad_format": ";no; Formato no compatible. Usa PNG, JPEG o WEBP.",
+            "bad_animation": ";no; No se permiten imágenes animadas.",
+            "not_image": ";no; Este archivo no es una imagen.",
+            "corrupted": ";no; El archivo está dañado o incompleto.",
+            "too_big_dimensions": ";no; La imagen es demasiado grande (máx. {max_side}×{max_side} px).",
+            "download_failed": ";no; No se pudo descargar el archivo adjunto.",
+            "cooldown": ";no; Espera {seconds} segundos entre cargas.",
+            "save_failed": ";no; No se pudo guardar la imagen.",
+            "blocked_guild": ";no; El desarrollador del bot deshabilitó este cambio en este servidor.",
+            "blocked_user": ";no; El desarrollador del bot prohibió que tu cuenta haga este cambio."
+        },
+        "card_logs": {
+            "set": "Fondo de la tarjeta de nivel definido",
+            "reset": "Fondo de la tarjeta de nivel restablecido"
         }
     }
 }

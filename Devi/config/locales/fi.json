@@ -705,6 +705,33 @@
             "param_xp": "XP nykyisen tason sisällä.",
             "param_user_name": "jäsen",
             "param_user": "Muutettava jäsen (oletus: sinä)."
+        },
+        "levels_card": {
+            "description": "Tasokortin tausta."
+        },
+        "levels_card_set": {
+            "description": "Aseta palvelimelle oma tasokortin tausta.",
+            "param_image_name": "kuva",
+            "param_image": "PNG, JPEG tai WEBP ilman animaatiota, enintään 10 Mt."
+        },
+        "levels_card_reset": {
+            "description": "Palauta tasokortin oletustausta."
+        },
+        "dev_block": {
+            "description": "Kehittäjän kuvamoderointi."
+        },
+        "dev_block_add": {
+            "description": "Estä tasokortin ja/tai botin profiilin muuttaminen.",
+            "param_scope": "Palvelin tai tili (kaikkialla).",
+            "param_target_id": "Palvelimen tai käyttäjän ID.",
+            "param_feature": "Mitä estetään.",
+            "param_reason": "Sisäinen syy."
+        },
+        "dev_block_remove": {
+            "description": "Poista esto."
+        },
+        "dev_block_list": {
+            "description": "Näytä kaikki estot."
         }
     },
     "help": {
@@ -800,7 +827,7 @@
             },
             "levels": {
                 "name": ";crown; Tasot",
-                "value": "• /level\n• /leaderboard\n• /levels system\n• /levels text\n• /levels voice\n• /levels settings\n• /levels blacklist role\n• /levels blacklist channel\n• /levels blacklist list\n• /levels formula set\n• /levels formula reset\n• /levels reward\n• /levels rewards\n• /levels set level\n• /levels set xp\n• /levels xp message\n• /levels xp voice",
+                "value": "• /level\n• /leaderboard\n• /levels system\n• /levels text\n• /levels voice\n• /levels settings\n• /levels blacklist role\n• /levels blacklist channel\n• /levels blacklist list\n• /levels formula set\n• /levels formula reset\n• /levels reward\n• /levels rewards\n• /levels set level\n• /levels set xp\n• /levels xp message\n• /levels xp voice\n• /levels card set\n• /levels card reset",
                 "additional": "**Miten tasot otetaan käyttöön?**\n1. Ota järjestelmä käyttöön komennolla /levels system\n2. Säädä halutessasi XP-määriä: /levels xp message ja /levels xp voice\n3. Sulje halutessasi roolit tai kanavat pois: /levels blacklist role ja /levels blacklist channel\n4. Jaa halutessasi rooleja: /levels reward\n\nJäsenet saavat XP:tä viesteistä (enintään kerran minuutissa) ja ajasta puhekanavilla mikrofoni päällä. Tämä puheaika (minuutteina) tallennetaan myös puheaktiivisuutena ja näytetään tasokortilla. Uusi taso ilmoitetaan samalla kanavalla. Sijoitukset näyttää /leaderboard, lajiteltuna tason tai puheaktiivisuuden mukaan.\n\n**Palkinnot**\n/levels reward ottaa tavoitteen tyypin (taso tai puheaktiivisuuden minuutit), arvon, annettavan roolin ja poistettavan roolin. Anna toinen rooleista tai molemmat; jos et anna kumpaakaan, kyseisen tavoitteen palkinto poistetaan. Palkinto annetaan, kun jäsen saavuttaa tason tai minuuttimäärän, ja siitä ilmoitetaan samalla kanavalla. /levels rewards listaa kaikki palkinnot. Botti tarvitsee Hallitse rooleja -oikeuden, ja sen korkeimman roolin on oltava palkintoroolien yläpuolella. Palkintoja ei anneta takautuvasti.\n\n**Käsin tehtävät muutokset**\n/levels set level asettaa jäsenen tason (XP muuttuu kyseisen tason alkuun). /levels set xp muuttaa XP:tä jäsenen nykyisen tason sisällä muuttamatta itse tasoa. Käsin tehdyistä muutoksista ei anneta palkintoja. Kuten kaikki levels-ryhmän komennot, ne vaativat bot.ManageLevelSystem-oikeuden tai Discord-ylläpitäjän oikeudet.\n\n**Tason kaava**\n/levels formula set määrää, paljonko XP:tä tarvitaan tasolta N tasolle N + 1, missä `N` on jäsenen nykyinen taso (`N = 0` on ensimmäisen tason hinta).\nOperaattorit: `+`, `-`, `*`, `/`, `//` (kokonaislukujako), `%` (jakojäännös), `**` (potenssi) ja sulut.\nFunktiot: `sqrt(x)`, `log(x)`, `log(x, base)`, `log2(x)`, `log10(x)`, `floor(x)`, `ceil(x)`, `round(x)`, `round(x, digits)`, `abs(x)`, `min(a, b)`, `max(a, b)`.\nEsimerkkejä:\n`100 + 45 * N + 7 * N ** 2` - oletus, tasainen kasvu\n`200 + 50 * N` - jokainen taso maksaa 50 XP enemmän\n`150` - kaikki tasot maksavat saman\n`round(100 * 1.12 ** N)` - eksponentiaalinen kasvu\n`100 + 150 * sqrt(N)` - hidastuva kasvu\n`min(2000, 100 + 50 * N)` - hinta lakkaa kasvamasta 2000 XP:ssä\nSäännöt: enintään 100 merkkiä; tuloksen on oltava äärellinen luku, vähintään 1, kaikilla N:n arvoilla 0-1000 (1000 on enimmäistaso). Kaavan vaihtaminen ei poista XP:tä, tasot vain lasketaan uudelleen."
             }
         }
@@ -1332,7 +1359,11 @@
         "field_invite": "Kutsu",
         "invite_expiry_note": "Voimassa 30 minuuttia, yksi käyttökerta",
         "invite_no_channel": ";no; Kutsua ei voitu luoda: yhtään kutsuoikeudellista kanavaa ei löytynyt.",
-        "invite_no_member": ";no; Kutsua ei voitu luoda: botin jäsentietoja ei saatu selvitettyä palvelimella."
+        "invite_no_member": ";no; Kutsua ei voitu luoda: botin jäsentietoja ei saatu selvitettyä palvelimella.",
+        "block_added": ";mark; Esto lisätty: {summary}",
+        "block_removed": ";mark; Esto poistettu: {summary}",
+        "block_not_found": ";no; Estoa ei ole.",
+        "block_empty": "Estoja ei ole."
     },
     "birthday_cog": {
         "months": {
@@ -1639,7 +1670,9 @@
             "rate_limited_user": ";no; Odota {seconds} s ennen kuin muutat botin profiilia uudelleen.",
             "rate_limited_guild": ";no; Tämä palvelin on käyttänyt kaikki sallitut {limit} botin profiilimuutosta {window} minuutin aikana. Yritä uudelleen {minutes} minuutin kuluttua.",
             "busy": ";no; Toista profiilimuutosta otetaan juuri käyttöön tällä palvelimella. Yritä hetken kuluttua uudelleen.",
-            "discord_rate_limited": ";no; Discord rajoittaa profiilimuutoksia juuri nyt. Yritä myöhemmin uudelleen."
+            "discord_rate_limited": ";no; Discord rajoittaa profiilimuutoksia juuri nyt. Yritä myöhemmin uudelleen.",
+            "blocked_guild": ";no; Botin kehittäjä on estänyt tämän muuttamisen tällä palvelimella.",
+            "blocked_user": ";no; Botin kehittäjä on estänyt tiliäsi muuttamasta tätä."
         },
         "reset_targets": {
             "avatar": "Avatar",
@@ -1762,6 +1795,26 @@
             "xp_done": ";mark; Jäsenen {member} XP tasolla **{level}** on nyt **{xp}** / {needed} (yhteensä {total} XP).",
             "xp_out_of_range": ";no; XP:n tason sisällä on oltava 0-{max}. Jäsenen {member} taso on **{level}**, johon tarvitaan {needed} XP.",
             "max_level": ";no; Jäsen {member} on saavuttanut enimmäistason, joten tason sisäistä XP:tä ei voi muuttaa."
+        },
+        "card_set": ";mark; Tasokortin tausta on päivitetty.",
+        "card_reset": ";mark; Tasokortin oletustausta on palautettu.",
+        "card_not_set": ";no; Tällä palvelimella ei ole omaa taustaa.",
+        "card_errors": {
+            "too_large": ";no; Tiedosto on liian suuri (enintään {max_mb} Mt).",
+            "bad_format": ";no; Muotoa ei tueta. Käytä PNG-, JPEG- tai WEBP-muotoa.",
+            "bad_animation": ";no; Animoidut kuvat eivät ole sallittuja.",
+            "not_image": ";no; Tämä tiedosto ei ole kuva.",
+            "corrupted": ";no; Tiedosto on vioittunut tai vajaa.",
+            "too_big_dimensions": ";no; Kuva on liian suuri (enintään {max_side}×{max_side} px).",
+            "download_failed": ";no; Liitettä ei voitu ladata.",
+            "cooldown": ";no; Odota {seconds} sekuntia latausten välillä.",
+            "save_failed": ";no; Kuvaa ei voitu tallentaa.",
+            "blocked_guild": ";no; Botin kehittäjä on estänyt tämän muuttamisen tällä palvelimella.",
+            "blocked_user": ";no; Botin kehittäjä on estänyt tiliäsi muuttamasta tätä."
+        },
+        "card_logs": {
+            "set": "Tasokortin tausta asetettu",
+            "reset": "Tasokortin tausta palautettu"
         }
     }
 }

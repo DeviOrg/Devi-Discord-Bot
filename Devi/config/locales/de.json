@@ -705,6 +705,33 @@
             "param_xp": "XP innerhalb des aktuellen Levels.",
             "param_user_name": "mitglied",
             "param_user": "Zu änderndes Mitglied (Standard: du)."
+        },
+        "levels_card": {
+            "description": "Hintergrund der Levelkarte."
+        },
+        "levels_card_set": {
+            "description": "Legt einen eigenen Levelkarten-Hintergrund für diesen Server fest.",
+            "param_image_name": "bild",
+            "param_image": "PNG, JPEG oder WEBP ohne Animation, bis 10 MB."
+        },
+        "levels_card_reset": {
+            "description": "Stellt den Standardhintergrund der Levelkarte wieder her."
+        },
+        "dev_block": {
+            "description": "Bildmoderation durch den Entwickler."
+        },
+        "dev_block_add": {
+            "description": "Verbietet Änderungen an Levelkarte und/oder Botprofil.",
+            "param_scope": "Server oder Konto (global).",
+            "param_target_id": "Server- oder Benutzer-ID.",
+            "param_feature": "Was gesperrt wird.",
+            "param_reason": "Interner Grund."
+        },
+        "dev_block_remove": {
+            "description": "Hebt eine Sperre auf."
+        },
+        "dev_block_list": {
+            "description": "Zeigt alle Sperren."
         }
     },
     "help": {
@@ -799,7 +826,7 @@
             },
             "levels": {
                 "name": ";crown; Level",
-                "value": "• /level\n• /leaderboard\n• /levels system\n• /levels text\n• /levels voice\n• /levels settings\n• /levels blacklist role\n• /levels blacklist channel\n• /levels blacklist list\n• /levels formula set\n• /levels formula reset\n• /levels reward\n• /levels rewards\n• /levels set level\n• /levels set xp\n• /levels xp message\n• /levels xp voice",
+                "value": "• /level\n• /leaderboard\n• /levels system\n• /levels text\n• /levels voice\n• /levels settings\n• /levels blacklist role\n• /levels blacklist channel\n• /levels blacklist list\n• /levels formula set\n• /levels formula reset\n• /levels reward\n• /levels rewards\n• /levels set level\n• /levels set xp\n• /levels xp message\n• /levels xp voice\n• /levels card set\n• /levels card reset",
                 "additional": "**Wie richte ich Level ein?**\n1. Schalte das System mit /levels system ein\n2. Passe die XP bei Bedarf an: /levels xp message und /levels xp voice\n3. Schließe bei Bedarf Rollen oder Kanäle aus: /levels blacklist role und /levels blacklist channel\n4. Vergib bei Bedarf Rollen: /levels reward\n\nMitglieder erhalten XP für Nachrichten (höchstens einmal pro Minute) und für die Zeit in Sprachkanälen mit eingeschaltetem Mikrofon. Diese Sprachzeit (in Minuten) wird auch als Sprachaktivität gespeichert und auf der Levelkarte angezeigt. Ein neues Level wird im selben Kanal verkündet. Die Ranglisten zeigt /leaderboard, sortiert nach Level oder nach Sprachaktivität.\n\n**Belohnungen**\n/levels reward nimmt einen Zieltyp (Level oder Minuten Sprachaktivität), einen Wert, eine Rolle zum Vergeben und eine Rolle zum Entziehen. Gib eine der Rollen oder beide an; ohne Rollen wird die Belohnung dieses Ziels gelöscht. Die Belohnung wird vergeben, sobald ein Mitglied das Level oder die Minutenzahl erreicht, und im selben Kanal verkündet. /levels rewards listet alle Belohnungen auf. Der Bot braucht die Berechtigung „Rollen verwalten“ und seine höchste Rolle muss über den Belohnungsrollen liegen. Belohnungen werden nicht rückwirkend vergeben.\n\n**Manuelle Änderungen**\n/levels set level legt das Level eines Mitglieds fest (die XP werden auf den Anfang dieses Levels gesetzt). /levels set xp ändert die XP innerhalb des aktuellen Levels des Mitglieds, ohne das Level zu ändern. Für manuelle Änderungen gibt es keine Belohnungen. Wie alle Befehle der Gruppe levels erfordern sie die Berechtigung bot.ManageLevelSystem oder Discord-Administrator.\n\n**Level-Formel**\n/levels formula set legt fest, wie viele XP für den Weg von Level N zu Level N + 1 nötig sind, wobei `N` das aktuelle Level des Mitglieds ist (`N = 0` sind die Kosten des ersten Levels).\nOperatoren: `+`, `-`, `*`, `/`, `//` (ganzzahlige Division), `%` (Rest), `**` (Potenz) und Klammern.\nFunktionen: `sqrt(x)`, `log(x)`, `log(x, base)`, `log2(x)`, `log10(x)`, `floor(x)`, `ceil(x)`, `round(x)`, `round(x, digits)`, `abs(x)`, `min(a, b)`, `max(a, b)`.\nBeispiele:\n`100 + 45 * N + 7 * N ** 2` - Standard, gleichmäßiges Wachstum\n`200 + 50 * N` - jedes Level kostet 50 XP mehr\n`150` - jedes Level kostet gleich viel\n`round(100 * 1.12 ** N)` - exponentielles Wachstum\n`100 + 150 * sqrt(N)` - Wachstum, das langsamer wird\n`min(2000, 100 + 50 * N)` - die Kosten steigen nicht über 2000 XP\nRegeln: bis zu 100 Zeichen; das Ergebnis muss für jedes N von 0 bis 1000 eine endliche Zahl von mindestens 1 sein (1000 ist das Maximallevel). Eine neue Formel entfernt nie XP, die Level werden nur neu berechnet."
             }
         }
@@ -1331,7 +1358,11 @@
         "field_invite": "Einladung",
         "invite_expiry_note": "Gültig für 30 Minuten, einmalige Verwendung",
         "invite_no_channel": ";no; Einladung konnte nicht erstellt werden: kein verfügbarer Kanal mit Einladungsrecht.",
-        "invite_no_member": ";no; Einladung konnte nicht erstellt werden: Bot-Mitgliedsobjekt auf diesem Server konnte nicht ermittelt werden."
+        "invite_no_member": ";no; Einladung konnte nicht erstellt werden: Bot-Mitgliedsobjekt auf diesem Server konnte nicht ermittelt werden.",
+        "block_added": ";mark; Sperre hinzugefügt: {summary}",
+        "block_removed": ";mark; Sperre aufgehoben: {summary}",
+        "block_not_found": ";no; Keine solche Sperre.",
+        "block_empty": "Es gibt keine Sperren."
     },
     "birthday_cog": {
         "months": {
@@ -1638,7 +1669,9 @@
             "rate_limited_user": ";no; Bitte warte {seconds} s, bevor du das Profil des Bots erneut änderst.",
             "rate_limited_guild": ";no; Dieser Server hat das Limit von {limit} Profiländerungen pro {window} Min. erreicht. Versuche es in {minutes} Min. erneut.",
             "busy": ";no; Auf diesem Server wird gerade eine andere Profiländerung angewendet. Versuche es gleich noch einmal.",
-            "discord_rate_limited": ";no; Discord begrenzt Profiländerungen gerade. Versuche es etwas später erneut."
+            "discord_rate_limited": ";no; Discord begrenzt Profiländerungen gerade. Versuche es etwas später erneut.",
+            "blocked_guild": ";no; Der Bot-Entwickler hat diese Änderung auf diesem Server gesperrt.",
+            "blocked_user": ";no; Der Bot-Entwickler hat diese Änderung für dein Konto gesperrt."
         },
         "reset_targets": {
             "avatar": "Avatar",
@@ -1761,6 +1794,26 @@
             "xp_done": ";mark; Die XP von {member} in Level **{level}** sind jetzt **{xp}** / {needed} (gesamt {total} XP).",
             "xp_out_of_range": ";no; Die XP innerhalb eines Levels müssen zwischen 0 und {max} liegen. {member} hat Level **{level}**, dafür sind {needed} XP nötig.",
             "max_level": ";no; {member} hat das Maximallevel erreicht, es gibt keine XP im Level zu ändern."
+        },
+        "card_set": ";mark; Der Hintergrund der Levelkarte wurde aktualisiert.",
+        "card_reset": ";mark; Der Standardhintergrund der Levelkarte wurde wiederhergestellt.",
+        "card_not_set": ";no; Dieser Server hat keinen eigenen Hintergrund.",
+        "card_errors": {
+            "too_large": ";no; Die Datei ist zu groß (max. {max_mb} MB).",
+            "bad_format": ";no; Nicht unterstütztes Format. Nutze PNG, JPEG oder WEBP.",
+            "bad_animation": ";no; Animierte Bilder sind nicht erlaubt.",
+            "not_image": ";no; Diese Datei ist kein Bild.",
+            "corrupted": ";no; Die Datei ist beschädigt oder unvollständig.",
+            "too_big_dimensions": ";no; Das Bild ist zu groß (max. {max_side}×{max_side} px).",
+            "download_failed": ";no; Der Anhang konnte nicht heruntergeladen werden.",
+            "cooldown": ";no; Warte {seconds} Sekunden zwischen Uploads.",
+            "save_failed": ";no; Das Bild konnte nicht gespeichert werden.",
+            "blocked_guild": ";no; Der Bot-Entwickler hat diese Änderung auf diesem Server gesperrt.",
+            "blocked_user": ";no; Der Bot-Entwickler hat diese Änderung für dein Konto gesperrt."
+        },
+        "card_logs": {
+            "set": "Levelkarten-Hintergrund gesetzt",
+            "reset": "Levelkarten-Hintergrund zurückgesetzt"
         }
     }
 }

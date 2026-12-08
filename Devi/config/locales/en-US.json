@@ -705,6 +705,33 @@
             "param_xp": "XP inside the current level.",
             "param_user_name": "user",
             "param_user": "Member to change (default: you)."
+        },
+        "levels_card": {
+            "description": "Level card background."
+        },
+        "levels_card_set": {
+            "description": "Set a custom level card background for this server.",
+            "param_image_name": "image",
+            "param_image": "PNG, JPEG or WEBP without animation, up to 10 MB."
+        },
+        "levels_card_reset": {
+            "description": "Restore the default level card background."
+        },
+        "dev_block": {
+            "description": "Developer moderation of images."
+        },
+        "dev_block_add": {
+            "description": "Forbid changing the level card and/or bot profile.",
+            "param_scope": "Server or account (global).",
+            "param_target_id": "Server or user ID.",
+            "param_feature": "What to restrict.",
+            "param_reason": "Internal reason."
+        },
+        "dev_block_remove": {
+            "description": "Lift a restriction."
+        },
+        "dev_block_list": {
+            "description": "Show all restrictions."
         }
     },
     "help": {
@@ -800,7 +827,7 @@
             },
             "levels": {
                 "name": ";crown; Levels",
-                "value": "• /level\n• /leaderboard\n• /levels system\n• /levels text\n• /levels voice\n• /levels settings\n• /levels blacklist role\n• /levels blacklist channel\n• /levels blacklist list\n• /levels formula set\n• /levels formula reset\n• /levels reward\n• /levels rewards\n• /levels set level\n• /levels set xp\n• /levels xp message\n• /levels xp voice",
+                "value": "• /level\n• /leaderboard\n• /levels system\n• /levels text\n• /levels voice\n• /levels settings\n• /levels blacklist role\n• /levels blacklist channel\n• /levels blacklist list\n• /levels formula set\n• /levels formula reset\n• /levels reward\n• /levels rewards\n• /levels set level\n• /levels set xp\n• /levels xp message\n• /levels xp voice\n• /levels card set\n• /levels card reset",
                 "additional": "**How to set up levels?**\n1. Turn the system on with /levels system\n2. Optionally tune the XP with /levels xp message and /levels xp voice\n3. Optionally exclude roles or channels with /levels blacklist role and /levels blacklist channel\n4. Optionally hand out roles with /levels reward\n\nMembers earn XP for messages (at most once per minute) and for time in voice channels with the microphone on. That voice time (in minutes) is also saved as voice activity and shown on the level card. A new level is announced in the same channel. The rankings are shown by /leaderboard, sorted by level or by voice activity.\n\n**Rewards**\n/levels reward takes a goal type (level or minutes of voice activity), a value, a role to add and a role to remove. Set one of the roles or both; leave both empty to delete the reward of that goal. The reward is given when a member reaches the level or the number of voice minutes, and is announced in the same channel. /levels rewards lists all rewards. The bot needs the Manage Roles permission and its top role must be above the reward roles. Rewards are not given retroactively.\n\n**Manual changes**\n/levels set level sets a member's level (their XP becomes the start of that level). /levels set xp changes the XP inside the member's current level without changing the level. Rewards are not given for manual changes. Like all commands of the levels group, they need the bot.ManageLevelSystem permission or Discord administrator.\n\n**Level formula**\n/levels formula set sets how much XP is needed to go from level N to level N + 1, where `N` is the member's current level (`N = 0` is the cost of the first level).\nOperators: `+`, `-`, `*`, `/`, `//` (whole division), `%` (remainder), `**` (power) and parentheses.\nFunctions: `sqrt(x)`, `log(x)`, `log(x, base)`, `log2(x)`, `log10(x)`, `floor(x)`, `ceil(x)`, `round(x)`, `round(x, digits)`, `abs(x)`, `min(a, b)`, `max(a, b)`.\nExamples:\n`100 + 45 * N + 7 * N ** 2` - default, smooth growth\n`200 + 50 * N` - every level costs 50 XP more\n`150` - every level costs the same\n`round(100 * 1.12 ** N)` - exponential growth\n`100 + 150 * sqrt(N)` - growth that slows down\n`min(2000, 100 + 50 * N)` - the cost stops growing at 2000 XP\nRules: up to 100 characters; the result must be a finite number of at least 1 for every N from 0 to 1000 (1000 is the maximum level). Changing the formula never removes XP, levels are just recalculated."
             }
         }
@@ -1332,7 +1359,11 @@
         "field_invite": "Invite",
         "invite_expiry_note": "Valid for 30 minutes, single use",
         "invite_no_channel": ";no; Could not create an invite: no available channel with invite permission.",
-        "invite_no_member": ";no; Could not create an invite: failed to resolve the bot's member object in this guild."
+        "invite_no_member": ";no; Could not create an invite: failed to resolve the bot's member object in this guild.",
+        "block_added": ";mark; Restriction added: {summary}",
+        "block_removed": ";mark; Restriction removed: {summary}",
+        "block_not_found": ";no; No such restriction.",
+        "block_empty": "There are no restrictions."
     },
     "birthday_cog": {
         "months": {
@@ -1639,7 +1670,9 @@
             "rate_limited_user": ";no; Please wait {seconds} s before changing the bot's profile again.",
             "rate_limited_guild": ";no; This server has used all {limit} bot profile changes allowed per {window} min. Try again in {minutes} min.",
             "busy": ";no; Another profile change is being applied on this server right now. Try again in a moment.",
-            "discord_rate_limited": ";no; Discord is limiting profile changes right now. Try again a bit later."
+            "discord_rate_limited": ";no; Discord is limiting profile changes right now. Try again a bit later.",
+            "blocked_guild": ";no; Changing this is disabled on this server by the bot developer.",
+            "blocked_user": ";no; Your account is not allowed to change this (restricted by the bot developer)."
         },
         "reset_targets": {
             "avatar": "Avatar",
@@ -1762,6 +1795,26 @@
             "xp_done": ";mark; XP of {member} in level **{level}** is now **{xp}** / {needed} ({total} XP in total).",
             "xp_out_of_range": ";no; XP inside a level must be from 0 to {max}. {member} is level **{level}**, which needs {needed} XP.",
             "max_level": ";no; {member} has reached the max level, so there is no XP inside the level to change."
+        },
+        "card_set": ";mark; The level card background has been updated.",
+        "card_reset": ";mark; The default level card background has been restored.",
+        "card_not_set": ";no; This server has no custom background.",
+        "card_errors": {
+            "too_large": ";no; The file is too large (max {max_mb} MB).",
+            "bad_format": ";no; Unsupported format. Use PNG, JPEG or WEBP.",
+            "bad_animation": ";no; Animated images are not allowed.",
+            "not_image": ";no; This file is not an image.",
+            "corrupted": ";no; The file is corrupted or incomplete.",
+            "too_big_dimensions": ";no; The image is too big (max {max_side}×{max_side} px).",
+            "download_failed": ";no; Could not download the attachment.",
+            "cooldown": ";no; Wait {seconds} seconds between uploads.",
+            "save_failed": ";no; Could not save the image.",
+            "blocked_guild": ";no; Changing this is disabled on this server by the bot developer.",
+            "blocked_user": ";no; Your account is not allowed to change this (restricted by the bot developer)."
+        },
+        "card_logs": {
+            "set": "Level card background set",
+            "reset": "Level card background reset"
         }
     }
 }

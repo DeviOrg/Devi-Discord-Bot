@@ -15,6 +15,7 @@ from disnake.http import Route
 from PIL import Image, UnidentifiedImageError
 
 import i18n
+from cogs.developer import moderation
 from constants import TECHNICAL_SUPPORT_SERVER
 from apis_integration.topgg import require_vote
 from discord_i18n import localized
@@ -210,12 +211,22 @@ class PersonalizationCog(commands.Cog):
             self._stamp_attempt(guild_id, user_id)
             yield
 
+    # ------------------------------------------------------------ moderation
+
+    @staticmethod
+    def check_blocked(guild_id: int, user_id: int) -> None:
+        scope = moderation.blocked_scope("personalization", guild_id, user_id)
+        if scope:
+            raise PersonalizationError(f"blocked_{scope}")
+
     # ----------------------------------------------------------- core
 
     async def set_image(self, guild: disnake.Guild, user: disnake.Member, field: str, load: Callable[[], Awaitable[bytes]], *, source: str) -> ImageInfo:
         """Sets the bot's avatar or banner on `guild`"""
         if field not in FIELDS:
             raise ValueError(f"Unknown field: {field}")
+
+        self.check_blocked(guild.id, user.id)
 
         async with self._slot(guild.id, user.id):
             data = await load()
@@ -237,6 +248,8 @@ class PersonalizationCog(commands.Cog):
             raise ValueError(f"Unknown reset target: {target}")
 
         fields = FIELDS if target == "all" else (target,)
+
+        self.check_blocked(guild.id, user.id)
 
         async with self._slot(guild.id, user.id):
             # `null` removes the per-guild value.

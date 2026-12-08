@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import io
 import logging
 import time
 from dataclasses import dataclass, field
@@ -9,11 +10,17 @@ import disnake
 from disnake.ext import commands, tasks
 
 import i18n
+from cogs.developer import moderation
 from db import db_cursor
 from discord_i18n import add_remove_choices, localized
 from paths import env_float, env_int
+from constants import TECHNICAL_SUPPORT_SERVER
+from logs import LogColor, send_log
 from permissions import Permission, require_permissions
 
+from cogs.personalization import MAX_FILE_SIZE, ImageCheckError, SOURCE_COMMAND
+
+from .cards import card_state, delete_card, load_card, save_card
 from .formula import (
     DEFAULT_FORMULA,
     MAX_FORMULA_LENGTH,
@@ -36,6 +43,7 @@ REWARD_KINDS = ("level", "voice")
 FORMULA_SAMPLE_LEVELS = (0, 1, 5, 10, 25, 50, 100)   # costs shown when a formula is previewed
 FORMULA_REACH_LEVELS = (5, 10, 25, 50, 100)          # total XP needed to reach these levels
 LEADERBOARD_PAGE_SIZE = 10
+CARD_COOLDOWN = 10  # seconds between two background uploads of one server
 LEADERBOARD_COLOR = disnake.Color(0xB45CFF)
 MEDALS = {1: "🥇", 2: "🥈", 3: "🥉"}
 
@@ -207,6 +215,8 @@ class LeaderboardView(disnake.ui.View):
 
 class LevelsCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
+        self._card_uploads: dict[int, float] = {}  # guild_id -> monotonic time of the last attempt
+        self._card_lock = asyncio.Lock()
         self.bot = bot
 
         self._settings: dict[int, GuildSettings] = {}
@@ -516,7 +526,7 @@ class LevelsCog(commands.Cog):
                 continue
 
             try:
-                embed = disnake.Embed(color=disnake.Color.magenta(), description="\n".join(parts))
+                embed = disnake.Embed(color=disnake.Color.purple(), description="\n".join(parts))
                 await channel.send(embed=embed, allowed_mentions=disnake.AllowedMentions(users=[member]))
             except (disnake.Forbidden, disnake.HTTPException):
                 pass
@@ -754,8 +764,70 @@ class LevelsCog(commands.Cog):
             },
             "message_cooldown": int(MESSAGE_COOLDOWN),
             "voice_min_humans": VOICE_MIN_HUMANS,
+            "card": card_state(guild.id),
             "bot_can_manage_roles": bool(me and me.guild_permissions.manage_roles),
         }
+
+    @staticmethod
+    def _check_card_block(guild_id: int, user_id: int) -> None:
+        scope = moderation.blocked_scope("card", guild_id, user_id)
+        if scope:
+            raise LevelsError(f"card_errors.blocked_{scope}", f"card_blocked_{scope}")
+
+    @staticmethod
+    async def _log_card(guild: disnake.Guild, user: disnake.abc.User, action: str, source: str, image: bytes | None = None) -> None:
+        support_id = TECHNICAL_SUPPORT_SERVER
+        if not support_id:
+            return
+        try:
+            await send_log(
+                support_id,
+                _t(f"card_logs.{action}", support_id),
+                color=LogColor.Bot,
+                fields=[
+                    (i18n.t("logs_cog.fields.server", locale=support_id), f"{guild.name} (`{guild.id}`)"),
+                    (i18n.t("logs_cog.fields.user", locale=support_id), f"{user.mention} (`{user.id}`)"),
+                    (
+                        i18n.t("personalization_cog.fields.source", locale=support_id),
+                        i18n.t(f"personalization_cog.sources.{source}", locale=support_id),
+                    ),
+                ],
+                thumbnail_url=guild.icon.url if guild.icon else None,
+                file=disnake.File(io.BytesIO(image), filename="level_card.png") if image else None,
+            )
+        except Exception:
+            log.exception("Could not write the level card log to the support server (guild %s)", guild.id)
+
+    async def set_card(self, guild: disnake.Guild, user: disnake.abc.User, load, *, source: str) -> None:
+        guild_id = guild.id
+        self._check_card_block(guild_id, user.id)
+
+        now = time.monotonic()
+        if now - self._card_uploads.get(guild_id, -CARD_COOLDOWN) < CARD_COOLDOWN:
+            raise LevelsError("card_errors.cooldown", "card_cooldown", seconds=CARD_COOLDOWN)
+        self._card_uploads[guild_id] = now
+
+        data = await load()
+        try:
+            async with self._card_lock:  # one image is decoded at a time
+                await asyncio.to_thread(save_card, guild_id, data)
+                # Read under the lock, so the log shows exactly this upload.
+                saved = await asyncio.to_thread(load_card, guild_id)
+        except ImageCheckError as e:
+            raise LevelsError(f"card_errors.{e.key}", f"card_{e.key}", **e.fmt) from None
+        except OSError:
+            log.exception("Could not save the level card of guild %s", guild_id)
+            raise LevelsError("card_errors.save_failed", "card_save_failed") from None
+
+        await self._log_card(guild, user, "set", source, saved)
+
+    async def reset_card(self, guild: disnake.Guild, user: disnake.abc.User, *, source: str) -> bool:
+        self._check_card_block(guild.id, user.id)
+        async with self._card_lock:
+            removed = await asyncio.to_thread(delete_card, guild.id)
+        if removed:
+            await self._log_card(guild, user, "reset", source)
+        return removed
 
     # --- rewards
 
@@ -942,6 +1014,7 @@ class LevelsCog(commands.Cog):
                 rank,
                 progress.maxed,
                 labels,
+                await asyncio.to_thread(load_card, gid),
             )
         except Exception:
             log.exception("Failed to render the level card")
@@ -1157,6 +1230,47 @@ class LevelsCog(commands.Cog):
         )
 
     # --- /levels formula --------------------------------------------------------
+
+    @levels_command.sub_command_group(name="card", description=localized("commands.levels_card.description"))
+    async def levels_card(self, inter: disnake.ApplicationCommandInteraction):
+        pass
+
+    @levels_card.sub_command(name="set", description=localized("commands.levels_card_set.description"))
+    async def levels_card_set(
+        self,
+        inter: disnake.ApplicationCommandInteraction,
+        image: disnake.Attachment = commands.Param(
+            name=localized("commands.levels_card_set.param_image_name"),
+            description=localized("commands.levels_card_set.param_image"),
+        ),
+    ):
+        gid = inter.guild_id
+        await inter.response.defer(ephemeral=True)
+
+        async def load() -> bytes:
+            max_mb = MAX_FILE_SIZE // (1024 * 1024)
+            if image.size > MAX_FILE_SIZE:
+                raise LevelsError("card_errors.too_large", "card_too_large", max_mb=max_mb)
+            try:
+                return await image.read()
+            except disnake.HTTPException:
+                raise LevelsError("card_errors.download_failed", "card_download_failed") from None
+
+        try:
+            await self.set_card(inter.guild, inter.author, load, source=SOURCE_COMMAND)
+        except LevelsError as e:
+            return await inter.edit_original_response(content=self.error_text(e, gid))
+        return await inter.edit_original_response(content=_t("card_set", gid))
+
+    @levels_card.sub_command(name="reset", description=localized("commands.levels_card_reset.description"))
+    async def levels_card_reset(self, inter: disnake.ApplicationCommandInteraction):
+        gid = inter.guild_id
+        await inter.response.defer(ephemeral=True)
+        try:
+            removed = await self.reset_card(inter.guild, inter.author, source=SOURCE_COMMAND)
+        except LevelsError as e:
+            return await inter.edit_original_response(content=self.error_text(e, gid))
+        await inter.edit_original_response(content=_t("card_reset" if removed else "card_not_set", gid))
 
     @levels_command.sub_command_group(name="formula", description=localized("commands.levels_formula.description"))
     async def levels_formula(self, inter: disnake.ApplicationCommandInteraction):
