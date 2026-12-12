@@ -662,6 +662,7 @@ bot_project/
         │   ├── formula.py             # Safe level formula parser, XP thresholds
         │   ├── renderer.py            # Gradient /level card (Pillow)
         │   ├── cards.py
+        │   ├── config_view.py
         │   ├── levels.py              # /level, /leaderboard, /levels config, rewards, manual set, XP and voice time accrual
         │   └── custom_cards/          # custom images for /level card
         │       ├── guild_id.png

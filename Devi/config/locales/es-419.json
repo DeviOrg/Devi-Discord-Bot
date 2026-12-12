@@ -597,125 +597,7 @@
             "param_target": "Qué restablecer (predeterminado: avatar y banner)."
         },
         "level": {
-            "description": "Muestra la tarjeta de nivel de un miembro (nivel, XP, puesto en el servidor).",
-            "param_user_name": "miembro",
-            "param_user": "Miembro a mostrar (por defecto: tú)."
-        },
-        "levels": {
-            "description": "Configura el sistema de niveles."
-        },
-        "levels_system": {
-            "description": "Activa o desactiva todo el sistema de niveles.",
-            "param_enabled_name": "activado",
-            "param_enabled": "True: activar, False: desactivar."
-        },
-        "levels_text": {
-            "description": "Activa o desactiva la XP por mensajes de texto.",
-            "param_enabled_name": "activado",
-            "param_enabled": "True: contar mensajes, False: no contarlos."
-        },
-        "levels_voice": {
-            "description": "Activa o desactiva la XP por canales de voz.",
-            "param_enabled_name": "activado",
-            "param_enabled": "True: contar el tiempo en voz, False: no contarlo."
-        },
-        "levels_settings": {
-            "description": "Muestra la configuración actual del sistema de niveles."
-        },
-        "levels_blacklist": {
-            "description": "Roles y canales que no dan XP."
-        },
-        "levels_blacklist_role": {
-            "description": "Agrega un rol a la lista negra de niveles o quítalo.",
-            "param_action_name": "acción",
-            "param_action": "Agregar a la lista negra o quitar de ella.",
-            "param_role_name": "rol",
-            "param_role": "El rol."
-        },
-        "levels_blacklist_channel": {
-            "description": "Agrega un canal o categoría a la lista negra de niveles o quítalo.",
-            "param_action_name": "acción",
-            "param_action": "Agregar a la lista negra o quitar de ella.",
-            "param_channel_name": "canal",
-            "param_channel": "El canal o la categoría."
-        },
-        "levels_blacklist_list": {
-            "description": "Muestra la lista negra de niveles."
-        },
-        "levels_formula": {
-            "description": "XP necesaria para el siguiente nivel."
-        },
-        "levels_formula_set": {
-            "description": "Define la fórmula del siguiente nivel (N es el nivel actual).",
-            "param_expression_name": "fórmula",
-            "param_expression": "Fórmula con N, p. ej. 100 + 45 * N + 7 * N ** 2."
-        },
-        "levels_formula_reset": {
-            "description": "Restaura la fórmula predeterminada del siguiente nivel."
-        },
-        "levels_xp": {
-            "description": "Cantidad de XP que se otorga."
-        },
-        "levels_xp_message": {
-            "description": "Define la XP por mensaje.",
-            "param_amount_name": "cantidad",
-            "param_amount": "XP por mensaje (0: ninguna)."
-        },
-        "levels_xp_voice": {
-            "description": "Define la XP por minuto en un canal de voz.",
-            "param_amount_name": "cantidad",
-            "param_amount": "XP por minuto (0: ninguna)."
-        },
-        "leaderboard": {
-            "description": "Muestra la clasificación de niveles del servidor.",
-            "param_sort_name": "orden",
-            "param_sort": "Cómo ordenar la clasificación (por defecto: por nivel).",
-            "choice_level": "Por nivel",
-            "choice_voice": "Por actividad de voz"
-        },
-        "levels_reward": {
-            "description": "Define o elimina una recompensa por nivel o actividad de voz (sin roles se elimina).",
-            "param_role_to_add_name": "rol_a_agregar",
-            "param_role_to_add": "Rol que se otorga en este nivel (opcional).",
-            "param_role_to_remove_name": "rol_a_quitar",
-            "param_role_to_remove": "Rol que se quita en este nivel (opcional).",
-            "param_type_name": "tipo",
-            "param_type": "Para qué es la recompensa: un nivel o minutos de actividad de voz.",
-            "choice_level": "Nivel",
-            "choice_voice": "Actividad de voz (minutos)",
-            "param_value_name": "valor",
-            "param_value": "Número de nivel o minutos de actividad de voz, según el tipo."
-        },
-        "levels_rewards": {
-            "description": "Muestra todas las recompensas de nivel."
-        },
-        "levels_set": {
-            "description": "Cambia manualmente el nivel o la XP de un miembro."
-        },
-        "levels_set_level": {
-            "description": "Define el nivel de un miembro (su XP pasa al inicio de ese nivel).",
-            "param_level_name": "nivel",
-            "param_level": "El nuevo nivel.",
-            "param_user_name": "miembro",
-            "param_user": "Miembro a modificar (por defecto: tú)."
-        },
-        "levels_set_xp": {
-            "description": "Define la XP de un miembro dentro de su nivel actual (el nivel no cambia).",
-            "param_xp_name": "xp",
-            "param_xp": "XP dentro del nivel actual.",
-            "param_user_name": "miembro",
-            "param_user": "Miembro a modificar (por defecto: tú)."
-        },
-        "levels_card": {
-            "description": "Fondo de la tarjeta de nivel."
-        },
-        "levels_card_set": {
-            "description": "Define un fondo propio de la tarjeta de nivel para este servidor.",
-            "param_image_name": "imagen",
-            "param_image": "PNG, JPEG o WEBP sin animación, hasta 10 MB."
-        },
-        "levels_card_reset": {
-            "description": "Restaura el fondo predeterminado de la tarjeta de nivel."
+            "description": "Sistema de niveles."
         },
         "dev_block": {
             "description": "Moderación de imágenes del desarrollador."
@@ -732,6 +614,21 @@
         },
         "dev_block_list": {
             "description": "Muestra todas las restricciones."
+        },
+        "level_user": {
+            "description": "Muestra la tarjeta de nivel de un miembro (nivel, XP, puesto en el servidor).",
+            "param_user_name": "miembro",
+            "param_user": "Miembro a mostrar (por defecto: tú)."
+        },
+        "level_leaderboard": {
+            "description": "Muestra la clasificación de niveles del servidor.",
+            "param_sort_name": "orden",
+            "param_sort": "Cómo ordenar la clasificación (por defecto: por nivel).",
+            "choice_level": "Por nivel",
+            "choice_voice": "Por actividad de voz"
+        },
+        "level_config": {
+            "description": "Abre la configuración del sistema de niveles."
         }
     },
     "help": {
@@ -827,8 +724,8 @@
             },
             "levels": {
                 "name": ";crown; Niveles",
-                "value": "• /level\n• /leaderboard\n• /levels system\n• /levels text\n• /levels voice\n• /levels settings\n• /levels blacklist role\n• /levels blacklist channel\n• /levels blacklist list\n• /levels formula set\n• /levels formula reset\n• /levels reward\n• /levels rewards\n• /levels set level\n• /levels set xp\n• /levels xp message\n• /levels xp voice\n• /levels card set\n• /levels card reset",
-                "additional": "**¿Cómo configurar los niveles?**\n1. Activa el sistema con /levels system\n2. Si quieres, ajusta la XP con /levels xp message y /levels xp voice\n3. Si quieres, excluye roles o canales con /levels blacklist role y /levels blacklist channel\n4. Si quieres, reparte roles con /levels reward\n\nLos miembros ganan XP por sus mensajes (como máximo una vez por minuto) y por el tiempo en canales de voz con el micrófono activado. Ese tiempo de voz (en minutos) también se guarda como actividad de voz y se muestra en la tarjeta de nivel. Los nuevos niveles se anuncian en el mismo canal. Las clasificaciones se muestran con /leaderboard, ordenadas por nivel o por actividad de voz.\n\n**Recompensas**\n/levels reward recibe un tipo de meta (nivel o minutos de actividad de voz), un valor, un rol a otorgar y un rol a quitar. Indica uno de los roles o ambos; si no indicas ninguno, se elimina la recompensa de esa meta. La recompensa se da cuando un miembro alcanza el nivel o la cantidad de minutos, y se anuncia en el mismo canal. /levels rewards muestra todas las recompensas. El bot necesita el permiso «Administrar roles» y su rol más alto debe estar por encima de los roles de recompensa. Las recompensas no se otorgan de forma retroactiva.\n\n**Cambios manuales**\n/levels set level define el nivel de un miembro (su XP pasa al inicio de ese nivel). /levels set xp cambia la XP dentro del nivel actual del miembro sin cambiar el nivel. Los cambios manuales no dan recompensas. Como todos los comandos del grupo levels, requieren el permiso bot.ManageLevelSystem o ser administrador de Discord.\n\n**Fórmula de nivel**\n/levels formula set define cuánta XP hace falta para pasar del nivel N al nivel N + 1, donde `N` es el nivel actual del miembro (`N = 0` es el costo del primer nivel).\nOperadores: `+`, `-`, `*`, `/`, `//` (división entera), `%` (resto), `**` (potencia) y paréntesis.\nFunciones: `sqrt(x)`, `log(x)`, `log(x, base)`, `log2(x)`, `log10(x)`, `floor(x)`, `ceil(x)`, `round(x)`, `round(x, digits)`, `abs(x)`, `min(a, b)`, `max(a, b)`.\nEjemplos:\n`100 + 45 * N + 7 * N ** 2` - predeterminada, crecimiento suave\n`200 + 50 * N` - cada nivel cuesta 50 XP más\n`150` - todos los niveles cuestan lo mismo\n`round(100 * 1.12 ** N)` - crecimiento exponencial\n`100 + 150 * sqrt(N)` - crecimiento que se frena\n`min(2000, 100 + 50 * N)` - el costo deja de crecer en 2000 XP\nReglas: hasta 100 caracteres; el resultado debe ser un número finito de al menos 1 para cada N de 0 a 1000 (1000 es el nivel máximo). Cambiar la fórmula nunca quita XP, solo se recalculan los niveles."
+                "value": "• /level user\n• /level leaderboard\n• /level config",
+                "additional": "**Configuración**\nTodo se configura en /level config: activación, cantidades de XP, fórmula, fondo de la tarjeta, lista negra, roles de recompensa y niveles de miembros.\n\nLos miembros ganan XP por mensajes y tiempo en voz. /level user muestra la tarjeta y /level leaderboard la clasificación.\n\n**Recompensas**\nElige los roles y presiona el botón del tipo de meta. El bot necesita Gestionar roles y su rol más alto debe estar sobre los de recompensa. No hay recompensas retroactivas ni por cambios manuales.\n\n**Fórmula de nivel**\n/level config define cuánta XP hace falta para pasar del nivel N al nivel N + 1, donde `N` es el nivel actual del miembro (`N = 0` es el costo del primer nivel).\nOperadores: `+`, `-`, `*`, `/`, `//` (división entera), `%` (resto), `**` (potencia) y paréntesis.\nFunciones: `sqrt(x)`, `log(x)`, `log(x, base)`, `log2(x)`, `log10(x)`, `floor(x)`, `ceil(x)`, `round(x)`, `round(x, digits)`, `abs(x)`, `min(a, b)`, `max(a, b)`.\nEjemplos:\n`100 + 45 * N + 7 * N ** 2` - predeterminada, crecimiento suave\n`200 + 50 * N` - cada nivel cuesta 50 XP más\n`150` - todos los niveles cuestan lo mismo\n`round(100 * 1.12 ** N)` - crecimiento exponencial\n`100 + 150 * sqrt(N)` - crecimiento que se frena\n`min(2000, 100 + 50 * N)` - el costo deja de crecer en 2000 XP\nReglas: hasta 100 caracteres; el resultado debe ser un número finito de al menos 1 para cada N de 0 a 1000 (1000 es el nivel máximo). Cambiar la fórmula nunca quita XP, solo se recalculan los niveles."
             }
         }
     },
@@ -1712,27 +1609,19 @@
             "voice": "Voz"
         },
         "state": {
-            "on": "activado",
-            "off": "desactivado"
+            "on": ";mark; activado",
+            "off": ";no; desactivado"
         },
-        "system_on": ";mark; El sistema de niveles está activado.",
-        "system_off": ";mark; El sistema de niveles está desactivado.",
-        "text_on": ";mark; La XP por mensajes de texto está activada.",
-        "text_off": ";mark; La XP por mensajes de texto está desactivada.",
-        "voice_on": ";mark; La XP por canales de voz está activada.",
-        "voice_off": ";mark; La XP por canales de voz está desactivada.",
-        "settings": "**Configuración del sistema de niveles**\nSistema: {system}\nCanales de texto: {text}\nCanales de voz: {voice}\nXP por mensaje: {message_xp} (como máximo una vez cada {cooldown} s por miembro)\nXP por minuto de voz: {voice_xp} (micrófono activado, al menos {min_humans} personas en el canal)\nFórmula del siguiente nivel: `{formula}` (N es el nivel actual)\nLista negra: {roles} rol(es), {channels} canal(es)",
+        "settings": ";crown; Sistema: {system}\n;chat; Canales de texto: {text}\n;microphone; Canales de voz: {voice}\n### ;lightning; Cantidades de XP\n> XP por mensaje: {message_xp} (como máximo una vez cada {cooldown} s por miembro)\n> XP por minuto de voz: {voice_xp} (al menos {min_humans} personas en el canal)\n### ;scroll; Fórmula\nFórmula del siguiente nivel: `{formula}` (N es el nivel actual)\n### ;no_entry; Lista negra\nLista negra: {roles} rol(es), {channels} canal(es)",
         "blacklist": {
             "role_added": ";mark; El rol {target} se agregó a la lista negra: no da XP.",
             "role_removed": ";mark; El rol {target} se quitó de la lista negra.",
             "channel_added": ";mark; {target} se agregó a la lista negra: aquí no se otorga XP.",
             "channel_removed": ";mark; {target} se quitó de la lista negra.",
-            "already": ";no; Esto ya está en la lista negra.",
-            "not_in": ";no; Esto no está en la lista negra.",
             "limit": ";no; Se alcanzó el límite: máximo {limit} elementos de cada tipo.",
             "everyone": ";no; No se puede agregar @everyone: nadie ganaría XP.",
             "none": "ninguno",
-            "list": "**Lista negra de niveles**\nRoles: {roles}\nCanales: {channels}"
+            "list": "### ;lock; Roles\n{roles}\n### ;chat; Canales\n{channels}"
         },
         "formula_set": ";mark; Fórmula actualizada: `{formula}`\nXP para el siguiente nivel: desde el nivel 0 - {l0}, desde el 10 - {l10}, desde el 50 - {l50}.\nLos niveles se recalculan con la XP ya acumulada, así que no se pierde progreso.",
         "formula_reset": ";mark; Se restauró la fórmula predeterminada: `{formula}`.",
@@ -1747,8 +1636,6 @@
             "unknown_function": ";no; Función desconocida \"{detail}\". Disponibles: sqrt, log, log2, log10, floor, ceil, round, abs, min, max.",
             "bad_arguments": ";no; Cantidad de argumentos incorrecta. Uso: {detail}"
         },
-        "xp_message_set": ";mark; XP por mensaje: {amount} (como máximo una vez cada {cooldown} s por miembro).",
-        "xp_voice_set": ";mark; XP por minuto de voz: {amount} (micrófono activado, al menos {min_humans} personas en el canal).",
         "rewards": {
             "set": ";mark; Recompensa guardada: {target}\nOtorgar: {added}\nQuitar: {removed}",
             "deleted": ";mark; Recompensa eliminada: {target}.",
@@ -1759,9 +1646,9 @@
             "limit": ";no; Se alcanzó el límite: máximo {limit} recompensas.",
             "missing_permission": ";warning; El bot no tiene el permiso «Administrar roles», así que todavía no puede dar recompensas.",
             "none": "ninguno",
-            "empty": "Todavía no hay recompensas. Agrega una con /levels reward.",
-            "list": "**Recompensas de nivel**\n{lines}",
-            "line": "{target}: otorgar {added}, quitar {removed}",
+            "empty": "Todavía no hay recompensas. Agrega una con /level config.",
+            "list": "{lines}",
+            "line": ";crown; {target}: otorgar {added}, quitar {removed}",
             "given": ";mark; {member} recibió el rol {added} {reason}.",
             "swapped": ";mark; {member} recibió el rol {added} y perdió el rol {removed} {reason}.",
             "taken": ";mark; {member} perdió el rol {removed} {reason}.",
@@ -1815,6 +1702,45 @@
         "card_logs": {
             "set": "Fondo de la tarjeta de nivel definido",
             "reset": "Fondo de la tarjeta de nivel restablecido"
+        },
+        "config": {
+            "title": "Configuración del sistema de niveles",
+            "system": "Sistema",
+            "text": "XP por texto",
+            "voice": "XP por voz",
+            "xp": "Cantidades de XP",
+            "formula": "Fórmula",
+            "card": "Fondo de tarjeta",
+            "blacklist": "Lista negra",
+            "rewards": "Recompensas",
+            "members": "Miembros",
+            "back": "Atrás",
+            "upload": "Subir imagen",
+            "reset": "Restablecer",
+            "add_level": "Premio por nivel",
+            "add_voice": "Premio por voz",
+            "delete_level": "Borrar de nivel",
+            "delete_voice": "Borrar de voz",
+            "set_level": "Definir nivel",
+            "set_xp": "Definir XP",
+            "ph_role_toggle": "Agregar/quitar rol bloqueado",
+            "ph_channel_toggle": "Agregar/quitar canal bloqueado",
+            "ph_add": "Rol a otorgar",
+            "ph_remove": "Rol a quitar",
+            "ph_member": "Elige un miembro",
+            "f_message_xp": "XP por mensaje",
+            "f_voice_xp": "XP por minuto de voz",
+            "f_formula": "Fórmula (vacío = predeterminada)",
+            "f_image": "PNG, JPEG o WEBP sin animación",
+            "f_level": "Nivel",
+            "f_minutes": "Minutos de voz",
+            "f_xp": "XP dentro del nivel",
+            "card_custom": ";mark; Hay un fondo personalizado.",
+            "card_default": ";purple_circle; Se usa el fondo predeterminado.",
+            "pick_role": "Primero elige un rol.",
+            "bad_number": "Ingresa un número de {min} a {max}.",
+            "no_access": "No puedes usar este panel.",
+            "member_info": "### ;user; {member}\n{bar}\nNivel {level}, {xp}/{needed} XP, {total} XP en total"
         }
     }
 }

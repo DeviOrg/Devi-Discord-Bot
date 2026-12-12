@@ -12,7 +12,7 @@ from disnake.ext import commands, tasks
 import i18n
 from cogs.developer import moderation
 from db import db_cursor
-from discord_i18n import add_remove_choices, localized
+from discord_i18n import localized
 from paths import env_float, env_int
 from constants import TECHNICAL_SUPPORT_SERVER
 from logs import LogColor, send_log
@@ -21,6 +21,7 @@ from permissions import Permission, require_permissions
 from cogs.personalization import MAX_FILE_SIZE, ImageCheckError, SOURCE_COMMAND
 
 from .cards import card_state, delete_card, load_card, save_card
+from .config_view import LevelsConfigView
 from .formula import (
     DEFAULT_FORMULA,
     MAX_FORMULA_LENGTH,
@@ -33,18 +34,17 @@ from .renderer import CardLabels, render_level_card
 
 log = logging.getLogger(__name__)
 
-DEFAULT_MESSAGE_XP = 15
-DEFAULT_VOICE_XP = 10
-MAX_XP_PER_EVENT = 1000
-MAX_BLACKLIST_ENTRIES = 30
-MAX_REWARDS = 25
+DEFAULT_MESSAGE_XP = max(0, env_int("DEFAULT_MESSAGE_XP", 15))
+DEFAULT_VOICE_XP = max(0, env_int("DEFAULT_VOICE_XP", 10))
+MAX_XP_PER_EVENT = max(0, env_int("MAX_XP_PER_EVENT", 1000))
+MAX_BLACKLIST_ENTRIES = max(0, env_int("MAX_BLACKLIST_ENTRIES", 50))
+MAX_REWARDS = max(0, env_int("MAX_REWARDS", 50))
 MAX_VOICE_REWARD_MINUTES = 1_000_000
 REWARD_KINDS = ("level", "voice")
 FORMULA_SAMPLE_LEVELS = (0, 1, 5, 10, 25, 50, 100)   # costs shown when a formula is previewed
 FORMULA_REACH_LEVELS = (5, 10, 25, 50, 100)          # total XP needed to reach these levels
 LEADERBOARD_PAGE_SIZE = 10
 CARD_COOLDOWN = 10  # seconds between two background uploads of one server
-LEADERBOARD_COLOR = disnake.Color(0xB45CFF)
 MEDALS = {1: "🥇", 2: "🥈", 3: "🥉"}
 
 MESSAGE_COOLDOWN = max(0.0, env_float("LEVELS_MESSAGE_COOLDOWN", 60.0))
@@ -165,7 +165,7 @@ class LeaderboardView(disnake.ui.View):
         self._sync_buttons()
 
         suffix = "_voice" if self.sort == "voice" else ""
-        embed = disnake.Embed(title=_t(f"leaderboard.title{suffix}", gid), color=LEADERBOARD_COLOR)
+        embed = disnake.Embed(title=_t(f"leaderboard.title{suffix}", gid), color=disnake.Color.purple())
         if guild.icon:
             embed.set_thumbnail(url=guild.icon.url)
         if not rows:
@@ -948,13 +948,18 @@ class LevelsCog(commands.Cog):
         description=localized("commands.level.description"),
         contexts=disnake.InteractionContextTypes(guild=True),
     )
-    async def level_command(
+    async def level_command(self, inter: disnake.ApplicationCommandInteraction):
+        # Command group
+        pass
+
+    @level_command.sub_command(name="user", description=localized("commands.level_user.description"))
+    async def level_user(
         self,
         inter: disnake.ApplicationCommandInteraction,
         user: disnake.Member = commands.Param(
             default=None,
-            name=localized("commands.level.param_user_name"),
-            description=localized("commands.level.param_user"),
+            name=localized("commands.level_user.param_user_name"),
+            description=localized("commands.level_user.param_user"),
         ),
     ):
         gid = inter.guild_id
@@ -1024,21 +1029,17 @@ class LevelsCog(commands.Cog):
 
     # ------------------------------------------------------------------ /leaderboard
 
-    @commands.slash_command(
-        name="leaderboard",
-        description=localized("commands.leaderboard.description"),
-        contexts=disnake.InteractionContextTypes(guild=True),
-    )
-    async def leaderboard_command(
+    @level_command.sub_command(name="leaderboard", description=localized("commands.level_leaderboard.description"))
+    async def level_leaderboard(
         self,
         inter: disnake.ApplicationCommandInteraction,
         sort: str = commands.Param(
             default="level",
-            name=localized("commands.leaderboard.param_sort_name"),
-            description=localized("commands.leaderboard.param_sort"),
+            name=localized("commands.level_leaderboard.param_sort_name"),
+            description=localized("commands.level_leaderboard.param_sort"),
             choices=[
-                disnake.OptionChoice(name=localized("commands.leaderboard.choice_level"), value="level"),
-                disnake.OptionChoice(name=localized("commands.leaderboard.choice_voice"), value="voice"),
+                disnake.OptionChoice(name=localized("commands.level_leaderboard.choice_level"), value="level"),
+                disnake.OptionChoice(name=localized("commands.level_leaderboard.choice_voice"), value="voice"),
             ],
         ),
     ):
@@ -1060,462 +1061,97 @@ class LevelsCog(commands.Cog):
 
     # ------------------------------------------------------------------ /levels
 
-    @commands.slash_command(
-        name="levels",
-        description=localized("commands.levels.description"),
-        contexts=disnake.InteractionContextTypes(guild=True),
+    @level_command.sub_command(
+        name="config",
+        description=localized("commands.level_config.description")
     )
     @require_permissions([{Permission.ManageLevelSystem: True}, {disnake.Permissions(administrator=True): True}])
-    async def levels_command(self, inter: disnake.ApplicationCommandInteraction):
-        # Command group
-        pass
-
-    async def _set_flag(self, inter: disnake.ApplicationCommandInteraction, column: str, value: bool, key: str):
-        gid = inter.guild_id
-        await asyncio.to_thread(self._save_setting, gid, column, value)
-        setattr(self._guild_settings(gid), column, value)
-        await inter.response.send_message(_t(f"{key}_{'on' if value else 'off'}", gid), ephemeral=True)
-
-    @levels_command.sub_command(name="system", description=localized("commands.levels_system.description"))
-    async def levels_system(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        enabled: bool = commands.Param(
-            name=localized("commands.levels_system.param_enabled_name"),
-            description=localized("commands.levels_system.param_enabled"),
-        ),
-    ):
-        await self._set_flag(inter, "enabled", enabled, "system")
-
-    @levels_command.sub_command(name="text", description=localized("commands.levels_text.description"))
-    async def levels_text(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        enabled: bool = commands.Param(
-            name=localized("commands.levels_text.param_enabled_name"),
-            description=localized("commands.levels_text.param_enabled"),
-        ),
-    ):
-        await self._set_flag(inter, "text_enabled", enabled, "text")
-
-    @levels_command.sub_command(name="voice", description=localized("commands.levels_voice.description"))
-    async def levels_voice(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        enabled: bool = commands.Param(
-            name=localized("commands.levels_voice.param_enabled_name"),
-            description=localized("commands.levels_voice.param_enabled"),
-        ),
-    ):
-        await self._set_flag(inter, "voice_enabled", enabled, "voice")
-
-    @levels_command.sub_command(name="settings", description=localized("commands.levels_settings.description"))
-    async def levels_settings(self, inter: disnake.ApplicationCommandInteraction):
-        gid = inter.guild_id
-        s = self._settings.get(gid) or GuildSettings()
-
-        def state(value: bool) -> str:
-            return _t("state.on" if value else "state.off", gid)
-
-        await inter.response.send_message(
-            _t(
-                "settings",
-                gid,
-                system=state(s.enabled),
-                text=state(s.text_enabled),
-                voice=state(s.voice_enabled),
-                message_xp=s.message_xp,
-                voice_xp=s.voice_xp,
-                cooldown=int(MESSAGE_COOLDOWN),
-                min_humans=VOICE_MIN_HUMANS,
-                formula=s.formula.expression,
-                roles=len(s.blacklist_roles),
-                channels=len(s.blacklist_channels),
-            ),
-            ephemeral=True,
-        )
-
-    # --- /levels blacklist ----------------------------------------------------
-
-    @levels_command.sub_command_group(
-        name="blacklist", description=localized("commands.levels_blacklist.description")
-    )
-    async def levels_blacklist(self, inter: disnake.ApplicationCommandInteraction):
-        pass
-
-    async def _blacklist_change(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        kind: str,  # "role" | "channel"
-        action: str,  # "add" | "remove"
-        target: disnake.Role | disnake.abc.GuildChannel,
-    ):
-        gid = inter.guild_id
-        s = self._guild_settings(gid)
-        ids = s.blacklist_roles if kind == "role" else s.blacklist_channels
-
-        if action == "add":
-            if kind == "role" and target.is_default():  # @everyone would block everybody
-                error = "blacklist.everyone"
-            elif target.id in ids:
-                error = "blacklist.already"
-            elif len(ids) >= MAX_BLACKLIST_ENTRIES:
-                error = "blacklist.limit"
-            else:
-                error = None
-
-            if error:
-                return await inter.response.send_message(_t(error, gid, limit=MAX_BLACKLIST_ENTRIES), ephemeral=True)
-
-            await asyncio.to_thread(self._blacklist_add, gid, kind, target.id)
-            ids.add(target.id)
-            key = f"blacklist.{kind}_added"
-        else:
-            if target.id not in ids:
-                return await inter.response.send_message(_t("blacklist.not_in", gid), ephemeral=True)
-
-            await asyncio.to_thread(self._blacklist_remove, gid, kind, target.id)
-            ids.discard(target.id)
-            key = f"blacklist.{kind}_removed"
-
-        return await inter.response.send_message(_t(key, gid, target=target.mention), ephemeral=True)
-
-    @levels_blacklist.sub_command(name="role", description=localized("commands.levels_blacklist_role.description"))
-    async def levels_blacklist_role(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        action: str = commands.Param(
-            name=localized("commands.levels_blacklist_role.param_action_name"),
-            description=localized("commands.levels_blacklist_role.param_action"),
-            choices=add_remove_choices(),
-        ),
-        role: disnake.Role = commands.Param(
-            name=localized("commands.levels_blacklist_role.param_role_name"),
-            description=localized("commands.levels_blacklist_role.param_role"),
-        ),
-    ):
-        await self._blacklist_change(inter, "role", action, role)
-
-    @levels_blacklist.sub_command(name="channel", description=localized("commands.levels_blacklist_channel.description"))
-    async def levels_blacklist_channel(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        action: str = commands.Param(
-            name=localized("commands.levels_blacklist_channel.param_action_name"),
-            description=localized("commands.levels_blacklist_channel.param_action"),
-            choices=add_remove_choices(),
-        ),
-        channel: disnake.abc.GuildChannel = commands.Param(
-            name=localized("commands.levels_blacklist_channel.param_channel_name"),
-            description=localized("commands.levels_blacklist_channel.param_channel"),
-        ),
-    ):
-        await self._blacklist_change(inter, "channel", action, channel)
-
-    @levels_blacklist.sub_command(name="list", description=localized("commands.levels_blacklist_list.description"))
-    async def levels_blacklist_list(self, inter: disnake.ApplicationCommandInteraction):
-        gid = inter.guild_id
-        s = self._settings.get(gid) or GuildSettings()
-        none = _t("blacklist.none", gid)
-
-        await inter.response.send_message(
-            _t(
-                "blacklist.list",
-                gid,
-                roles=" ".join(f"<@&{i}>" for i in sorted(s.blacklist_roles)) or none,
-                channels=" ".join(f"<#{i}>" for i in sorted(s.blacklist_channels)) or none,
-            ),
-            ephemeral=True,
-            allowed_mentions=_NO_MENTIONS,
-        )
-
-    # --- /levels formula --------------------------------------------------------
-
-    @levels_command.sub_command_group(name="card", description=localized("commands.levels_card.description"))
-    async def levels_card(self, inter: disnake.ApplicationCommandInteraction):
-        pass
-
-    @levels_card.sub_command(name="set", description=localized("commands.levels_card_set.description"))
-    async def levels_card_set(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        image: disnake.Attachment = commands.Param(
-            name=localized("commands.levels_card_set.param_image_name"),
-            description=localized("commands.levels_card_set.param_image"),
-        ),
-    ):
-        gid = inter.guild_id
+    async def level_config(self, inter: disnake.ApplicationCommandInteraction):
         await inter.response.defer(ephemeral=True)
+        view = LevelsConfigView(self, inter)
+        await inter.edit_original_response(embed=await view.embed(), view=view)
 
+    max_xp = MAX_XP_PER_EVENT
+    max_voice_minutes = MAX_VOICE_REWARD_MINUTES
+
+    @staticmethod
+    def timing() -> dict:
+        return {"cooldown": int(MESSAGE_COOLDOWN), "min_humans": VOICE_MIN_HUMANS}
+
+    @staticmethod
+    def has_card(guild_id: int) -> bool:
+        return load_card(guild_id) is not None
+
+    async def upload_card(self, guild: disnake.Guild, user: disnake.Member, attachment: disnake.Attachment) -> str:
         async def load() -> bytes:
-            max_mb = MAX_FILE_SIZE // (1024 * 1024)
-            if image.size > MAX_FILE_SIZE:
-                raise LevelsError("card_errors.too_large", "card_too_large", max_mb=max_mb)
+            if attachment.size > MAX_FILE_SIZE:
+                raise LevelsError("card_errors.too_large", "card_too_large", max_mb=MAX_FILE_SIZE // (1024 * 1024))
             try:
-                return await image.read()
+                return await attachment.read()
             except disnake.HTTPException:
                 raise LevelsError("card_errors.download_failed", "card_download_failed") from None
 
         try:
-            await self.set_card(inter.guild, inter.author, load, source=SOURCE_COMMAND)
+            await self.set_card(guild, user, load, source=SOURCE_COMMAND)
         except LevelsError as e:
-            return await inter.edit_original_response(content=self.error_text(e, gid))
-        return await inter.edit_original_response(content=_t("card_set", gid))
+            return self.error_text(e, guild.id)
+        return _t("card_set", guild.id)
 
-    @levels_card.sub_command(name="reset", description=localized("commands.levels_card_reset.description"))
-    async def levels_card_reset(self, inter: disnake.ApplicationCommandInteraction):
-        gid = inter.guild_id
-        await inter.response.defer(ephemeral=True)
+    async def remove_card(self, guild: disnake.Guild, user: disnake.Member) -> str:
         try:
-            removed = await self.reset_card(inter.guild, inter.author, source=SOURCE_COMMAND)
+            removed = await self.reset_card(guild, user, source=SOURCE_COMMAND)
         except LevelsError as e:
-            return await inter.edit_original_response(content=self.error_text(e, gid))
-        await inter.edit_original_response(content=_t("card_reset" if removed else "card_not_set", gid))
+            return self.error_text(e, guild.id)
+        return _t("card_reset" if removed else "card_not_set", guild.id)
 
-    @levels_command.sub_command_group(name="formula", description=localized("commands.levels_formula.description"))
-    async def levels_formula(self, inter: disnake.ApplicationCommandInteraction):
-        pass
+    async def toggle_blacklist(self, gid: int, kind: str, target) -> str:
+        s = self._guild_settings(gid)
+        ids = s.blacklist_roles if kind == "role" else s.blacklist_channels
 
-    @levels_formula.sub_command(name="set", description=localized("commands.levels_formula_set.description"))
-    async def levels_formula_set(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        expression: str = commands.Param(
-            max_length=MAX_FORMULA_LENGTH,
-            name=localized("commands.levels_formula_set.param_expression_name"),
-            description=localized("commands.levels_formula_set.param_expression"),
-        ),
-    ):
-        gid = inter.guild_id
+        if target.id in ids:
+            await asyncio.to_thread(self._blacklist_remove, gid, kind, target.id)
+            ids.discard(target.id)
+            return _t(f"blacklist.{kind}_removed", gid, target=target.mention)
 
+        if kind == "role" and target.is_default():
+            return _t("blacklist.everyone", gid)
+        if len(ids) >= MAX_BLACKLIST_ENTRIES:
+            return _t("blacklist.limit", gid, limit=MAX_BLACKLIST_ENTRIES)
+
+        await asyncio.to_thread(self._blacklist_add, gid, kind, target.id)
+        ids.add(target.id)
+        return _t(f"blacklist.{kind}_added", gid, target=target.mention)
+
+    async def change_reward(self, guild: disnake.Guild, kind: str, value: int, delete: bool, add_role, remove_role) -> str:
+        gid = guild.id
+        target = _reward_target(kind, value, gid)
         try:
-            formula = await asyncio.to_thread(compile_formula, expression)
-        except FormulaError as error:
-            return await inter.response.send_message(
-                _t(f"formula_errors.{error.code}", gid, detail=error.detail, max=MAX_LEVEL),
-                ephemeral=True,
-            )
-
-        await asyncio.to_thread(self._save_setting, gid, "formula", formula.expression)
-        self._guild_settings(gid).formula = formula
-
-        return await inter.response.send_message(
-            _t(
-                "formula_set",
-                gid,
-                formula=formula.expression,
-                l0=_number(formula.step(0)),
-                l10=_number(formula.step(10)),
-                l50=_number(formula.step(50)),
-            ),
-            ephemeral=True,
-        )
-
-    @levels_formula.sub_command(name="reset", description=localized("commands.levels_formula_reset.description"))
-    async def levels_formula_reset(self, inter: disnake.ApplicationCommandInteraction):
-        gid = inter.guild_id
-        await asyncio.to_thread(self._save_setting, gid, "formula", None)
-        self._guild_settings(gid).formula = DEFAULT_FORMULA_OBJ
-        await inter.response.send_message(_t("formula_reset", gid, formula=DEFAULT_FORMULA), ephemeral=True)
-
-    # --- /levels reward | rewards ---------------------------------------------------
-
-    @levels_command.sub_command(name="reward", description=localized("commands.levels_reward.description"))
-    async def levels_reward(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        reward_type: str = commands.Param(
-            name=localized("commands.levels_reward.param_type_name"),
-            description=localized("commands.levels_reward.param_type"),
-            choices=[
-                disnake.OptionChoice(name=localized("commands.levels_reward.choice_level"), value="level"),
-                disnake.OptionChoice(name=localized("commands.levels_reward.choice_voice"), value="voice"),
-            ],
-        ),
-        value: int = commands.Param(
-            min_value=1,
-            max_value=MAX_VOICE_REWARD_MINUTES,
-            name=localized("commands.levels_reward.param_value_name"),
-            description=localized("commands.levels_reward.param_value"),
-        ),
-        role_to_add: disnake.Role = commands.Param(
-            default=None,
-            name=localized("commands.levels_reward.param_role_to_add_name"),
-            description=localized("commands.levels_reward.param_role_to_add"),
-        ),
-        role_to_remove: disnake.Role = commands.Param(
-            default=None,
-            name=localized("commands.levels_reward.param_role_to_remove_name"),
-            description=localized("commands.levels_reward.param_role_to_remove"),
-        ),
-    ):
-        gid = inter.guild_id
-        target = _reward_target(reward_type, value, gid)
-
-        try:
-            # Both roles empty: delete the reward of this goal
-            if not role_to_add and not role_to_remove:
-                await self.remove_reward(gid, reward_type, value)
-                return await inter.response.send_message(_t("rewards.deleted", gid, target=target), ephemeral=True)
-
-            await self.put_reward(inter.guild, reward_type, value, role_to_add, role_to_remove)
+            if delete:
+                await self.remove_reward(gid, kind, value)
+                return _t("rewards.deleted", gid, target=target)
+            await self.put_reward(guild, kind, value, add_role, remove_role)
         except LevelsError as error:
-            return await inter.response.send_message(
-                self.error_text(error, gid), ephemeral=True, allowed_mentions=_NO_MENTIONS
-            )
+            return self.error_text(error, gid)
 
         none = _t("rewards.none", gid)
         message = _t(
-            "rewards.set",
-            gid,
-            target=target,
-            added=role_to_add.mention if role_to_add else none,
-            removed=role_to_remove.mention if role_to_remove else none,
+            "rewards.set", gid, target=target,
+            added=add_role.mention if add_role else none,
+            removed=remove_role.mention if remove_role else none,
         )
-        if not inter.guild.me.guild_permissions.manage_roles:
+        if not guild.me.guild_permissions.manage_roles:
             message += "\n" + _t("rewards.missing_permission", gid)
+        return message
 
-        return await inter.response.send_message(message, ephemeral=True, allowed_mentions=_NO_MENTIONS)
-
-    @levels_command.sub_command(name="rewards", description=localized("commands.levels_rewards.description"))
-    async def levels_rewards(self, inter: disnake.ApplicationCommandInteraction):
-        gid = inter.guild_id
-        s = self._settings.get(gid) or GuildSettings()
-
-        if not s.rewards:
-            return await inter.response.send_message(_t("rewards.empty", gid), ephemeral=True)
-
-        none = _t("rewards.none", gid)
-        lines = [
-            _t(
-                "rewards.line",
-                gid,
-                target=_reward_target(kind, threshold, gid),
-                added=f"<@&{add_id}>" if add_id else none,
-                removed=f"<@&{remove_id}>" if remove_id else none,
-            )
-            for (kind, threshold), (add_id, remove_id) in sorted(
-                s.rewards.items(), key=lambda item: (item[0][0] != "level", item[0][1])
-            )
-        ]
-        return await inter.response.send_message(
-            _t("rewards.list", gid, lines="\n".join(lines)), ephemeral=True, allowed_mentions=_NO_MENTIONS
-        )
-
-    # --- /levels set level | xp -------------------------------------------------------
-
-    @levels_command.sub_command_group(name="set", description=localized("commands.levels_set.description"))
-    async def levels_set(self, inter: disnake.ApplicationCommandInteraction):
-        pass
-
-    @levels_set.sub_command(name="level", description=localized("commands.levels_set_level.description"))
-    async def levels_set_level(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        level: int = commands.Param(
-            min_value=0,
-            max_value=MAX_LEVEL,
-            name=localized("commands.levels_set_level.param_level_name"),
-            description=localized("commands.levels_set_level.param_level"),
-        ),
-        user: disnake.Member = commands.Param(
-            default=None,
-            name=localized("commands.levels_set_level.param_user_name"),
-            description=localized("commands.levels_set_level.param_user"),
-        ),
-    ):
-        gid = inter.guild_id
-        target = user or inter.author
-
+    async def change_member(self, gid: int, member: disnake.Member, what: str, value: int) -> str:
         try:
-            stats = await self.set_member_level(gid, target, level)
+            if what == "level":
+                stats = await self.set_member_level(gid, member, value)
+                return _t("set.level_done", gid, member=member.mention, level=value, xp=_number(stats["total_xp"]))
+            stats = await self.set_member_xp(gid, member, value)
         except LevelsError as error:
-            return await inter.response.send_message(
-                self.error_text(error, gid), ephemeral=True, allowed_mentions=_NO_MENTIONS
-            )
-
-        return await inter.response.send_message(
-            _t("set.level_done", gid, member=target.mention, level=level, xp=_number(stats["total_xp"])),
-            ephemeral=True,
-            allowed_mentions=_NO_MENTIONS,
+            return self.error_text(error, gid)
+        return _t(
+            "set.xp_done", gid, member=member.mention, level=stats["level"], xp=_number(stats["xp_in_level"]),
+            needed=_number(stats["xp_needed"]), total=_number(stats["total_xp"]),
         )
-
-    @levels_set.sub_command(name="xp", description=localized("commands.levels_set_xp.description"))
-    async def levels_set_xp(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        xp: int = commands.Param(
-            min_value=0,
-            name=localized("commands.levels_set_xp.param_xp_name"),
-            description=localized("commands.levels_set_xp.param_xp"),
-        ),
-        user: disnake.Member = commands.Param(
-            default=None,
-            name=localized("commands.levels_set_xp.param_user_name"),
-            description=localized("commands.levels_set_xp.param_user"),
-        ),
-    ):
-        gid = inter.guild_id
-        target = user or inter.author
-
-        try:
-            stats = await self.set_member_xp(gid, target, xp)
-        except LevelsError as error:
-            return await inter.response.send_message(
-                self.error_text(error, gid), ephemeral=True, allowed_mentions=_NO_MENTIONS
-            )
-
-        return await inter.response.send_message(
-            _t(
-                "set.xp_done",
-                gid,
-                member=target.mention,
-                level=stats["level"],
-                xp=_number(stats["xp_in_level"]),
-                needed=_number(stats["xp_needed"]),
-                total=_number(stats["total_xp"]),
-            ),
-            ephemeral=True,
-            allowed_mentions=_NO_MENTIONS,
-        )
-
-    # --- /levels xp ---------------------------------------------------------------
-
-    @levels_command.sub_command_group(name="xp", description=localized("commands.levels_xp.description"))
-    async def levels_xp(self, inter: disnake.ApplicationCommandInteraction):
-        pass
-
-    async def _set_xp(self, inter: disnake.ApplicationCommandInteraction, column: str, amount: int, key: str):
-        gid = inter.guild_id
-        await asyncio.to_thread(self._save_setting, gid, column, amount)
-        setattr(self._guild_settings(gid), column, amount)
-        await inter.response.send_message(
-            _t(key, gid, amount=amount, cooldown=int(MESSAGE_COOLDOWN), min_humans=VOICE_MIN_HUMANS),
-            ephemeral=True,
-        )
-
-    @levels_xp.sub_command(name="message", description=localized("commands.levels_xp_message.description"))
-    async def levels_xp_message(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        amount: int = commands.Param(
-            min_value=0,
-            max_value=MAX_XP_PER_EVENT,
-            name=localized("commands.levels_xp_message.param_amount_name"),
-            description=localized("commands.levels_xp_message.param_amount"),
-        ),
-    ):
-        await self._set_xp(inter, "message_xp", amount, "xp_message_set")
-
-    @levels_xp.sub_command(name="voice", description=localized("commands.levels_xp_voice.description"))
-    async def levels_xp_voice(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        amount: int = commands.Param(
-            min_value=0,
-            max_value=MAX_XP_PER_EVENT,
-            name=localized("commands.levels_xp_voice.param_amount_name"),
-            description=localized("commands.levels_xp_voice.param_amount"),
-        ),
-    ):
-        await self._set_xp(inter, "voice_xp", amount, "xp_voice_set")

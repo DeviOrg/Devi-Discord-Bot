@@ -1092,7 +1092,7 @@ class DashboardApi:
         return web.json_response({"member": _serialize_member(target), "stats": stats})
 
     async def post_level_member(self, request: web.Request) -> web.Response:
-        """Sets a member's level, or their XP inside the current level (/levels set level | xp)."""
+        """Sets a member's level, or their XP inside the current level (/levels config -> members)."""
         guild, member, _ = await self.context(request, "levels")
         body = await _read_json(request)
         cog = self.levels_cog()
