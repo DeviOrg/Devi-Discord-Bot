@@ -7,6 +7,7 @@ from i18n import LocaleObject
 from permissions import grant_permissions, revoke_permissions, get_permissions, Permission, PermissionCheckType, all_permissions, require_permissions
 from discord_i18n import localized
 from emojis import get_component_emoji
+from cogs.guild_logs.logs import LogCategory, LogColor, send_log
 
 ALL_PERMISSIONS = list(filter(
     lambda flag: flag not in (
@@ -320,6 +321,18 @@ class ManagePanelView(_AuthorGuardedView):
             revoke_permissions(guild_id, self.object_type, self.target_id, flag)
         else:
             grant_permissions(guild_id, self.object_type, self.target_id, flag)
+
+        await send_log(
+            inter.guild,
+            i18n.t("logs_cog.titles.permissions_revoked" if is_set else "logs_cog.titles.permissions_granted", locale=guild_id),
+            color=LogColor.Bot,
+            category=LogCategory.permissions,
+            fields=[
+                (i18n.t("logs_cog.fields.target", locale=guild_id), format_target_name(inter, self.object_type, self.target_id)),
+                (i18n.t("logs_cog.fields.permission", locale=guild_id), f"`{flag.name}`"),
+                (i18n.t("logs_cog.fields.moderator", locale=guild_id), f"{inter.author.mention} ({inter.author.id})"),
+            ],
+        )
 
         embed, view = build_manage_panel(
             inter,

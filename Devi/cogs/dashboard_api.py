@@ -63,7 +63,10 @@ from cogs.temp_voices import DEFAULT_NAME_TEMPLATE, get_guild_config, set_guild_
 from cogs.triggers import save_triggers
 from db import db_cursor
 from localization import get_localization, set_localization
-from logs import LogColor, get_log_channel_id, remove_log_channel, send_log, set_log_channel_id
+from cogs.guild_logs.logs import (
+    CATEGORY_ORDER, LogCategory, category_emoji, LogColor, get_enabled_categories, get_log_channel_id, remove_log_channel,
+    send_log, set_enabled_categories, set_log_channel_id,
+)
 from paths import env_var, env_int
 from permissions import Permission, PermissionCheckType, has_permissions
 
@@ -461,6 +464,14 @@ def _serialize_sticky_roles(guild, cog) -> dict:
     }
 
 
+def _serialize_logs(guild_id: int) -> dict:
+    enabled = set(get_enabled_categories(guild_id))
+    return {
+        "channel_id": _sid(get_log_channel_id(guild_id)),
+        "categories": [{"id": category.value, "enabled": category in enabled} for category in CATEGORY_ORDER],
+    }
+
+
 def _serialize_language(guild) -> dict:
     return {
         "locale": i18n.resolve_locale_code(get_localization(guild.id)),
@@ -551,6 +562,7 @@ class DashboardApi:
                 guild,
                 text["title"],
                 color=LogColor.Bot,
+                category=None if section == "logs" else LogCategory.settings,
                 fields=[
                     (i18n.t("logs_cog.fields.moderator", locale=guild.id), f"{member.mention} ({member.id})"),
                     (text["section"], text["sections"][section]),
@@ -606,7 +618,7 @@ class DashboardApi:
 
         settings: dict = {}
         if "logs" in sections:
-            settings["logs"] = {"channel_id": _sid(get_log_channel_id(guild.id))}
+            settings["logs"] = _serialize_logs(guild.id)
         if "birthdays" in sections:
             settings["birthdays"] = {
                 "channel_id": _sid(get_birthday_channel(guild.id)),
@@ -664,7 +676,34 @@ class DashboardApi:
             set_log_channel_id(guild.id, channel.id)
 
         await self.audit(guild, member, "logs", channel.mention if channel else "—")
-        return web.json_response({"channel_id": _sid(channel.id if channel else None)})
+        return web.json_response(_serialize_logs(guild.id))
+
+    async def put_log_categories(self, request: web.Request) -> web.Response:
+        """Body: {"enabled": ["messages", ...]} - the complete list of categories that stay on."""
+        guild, member, _ = await self.context(request, "logs")
+        raw = (await _read_json(request)).get("enabled")
+
+        if not isinstance(raw, list) or len(raw) > len(CATEGORY_ORDER) or not all(isinstance(item, str) for item in raw):
+            raise ApiError(400, "invalid_body")
+        try:
+            enabled = {LogCategory(item) for item in raw}
+        except ValueError:
+            raise ApiError(400, "invalid_category") from None
+
+        before = set(get_enabled_categories(guild.id))
+        set_enabled_categories(guild.id, enabled)
+
+        def names(items) -> str:
+            return ", ".join(
+                f"{category_emoji(c)} {i18n.t(f'logs_cog.categories.{c.value}.name', locale=guild.id)}"
+                for c in CATEGORY_ORDER if c in items
+            ) or "—"
+
+        await self.audit(
+            guild, member, "logs",
+            f"✅ {names(enabled - before)}\n⛔ {names(before - enabled)}",
+        )
+        return web.json_response(_serialize_logs(guild.id))
 
     async def put_birthday_channel(self, request: web.Request) -> web.Response:
         guild, member, _ = await self.context(request, "birthdays")
@@ -1269,6 +1308,7 @@ def build_app(bot: commands.Bot, token: str | None = None) -> web.Application:
         web.post("/v1/access", api.access),
         web.get("/v1/guilds/{guild_id}", api.snapshot),
         web.put("/v1/guilds/{guild_id}/log-channel", api.put_log_channel),
+        web.put("/v1/guilds/{guild_id}/log-categories", api.put_log_categories),
         web.put("/v1/guilds/{guild_id}/birthday-channel", api.put_birthday_channel),
         web.put("/v1/guilds/{guild_id}/temp-voice", api.put_temp_voice),
         web.put("/v1/guilds/{guild_id}/honeypot", api.put_honeypot),

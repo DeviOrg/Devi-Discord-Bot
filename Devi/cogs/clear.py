@@ -5,7 +5,7 @@ from disnake.ext import commands
 
 import i18n
 from duration_utils import parse_timedelta
-from logs import send_log, LogColor
+from cogs.guild_logs.logs import send_log, LogColor, LogCategory
 from discord_i18n import localized
 from permissions import require_permissions
 from apis_integration.topgg import vote_value
@@ -92,6 +92,7 @@ class ClearCog(commands.Cog):
             inter.guild,
             i18n.t("clear_cmd.log_title", locale=gid),
             color=LogColor.Message,
+            category=LogCategory.moderation,
             fields=[
                 (i18n.t("clear_cmd.log_channel", locale=gid), inter.channel.mention),
                 (i18n.t("clear_cmd.log_moderator", locale=gid), f"{inter.author.mention} ({inter.author.id})"),

@@ -11,6 +11,7 @@ from permissions import Permission, require_permissions
 from cogs.send import SendCog, get_sticky_message, remove_sticky_message, set_sticky_message
 from duration_utils import parse_duration_seconds
 from paths import env_int
+from cogs.guild_logs.logs import LogCategory, LogColor, send_log
 
 DEFAULT_TIMEOUT = env_int("HONEYPOTS_DEFAULT_TIMEOUT", 300)
 MAX_TIMEOUT = 28 * 24 * 60 * 60
@@ -187,6 +188,20 @@ class HoneypotCog(commands.Cog):
                             await message.author.add_roles(role, reason=reason)
                     else:
                         await message.author.add_roles(role, reason=reason)
+
+            gid = message.guild.id
+            await send_log(
+                message.guild,
+                i18n.t("logs_cog.titles.honeypot_triggered", locale=gid),
+                color=LogColor.Moderation,
+                category=LogCategory.moderation,
+                fields=[
+                    (i18n.t("logs_cog.fields.member", locale=gid), f"{message.author.mention} ({message.author.id})"),
+                    (i18n.t("logs_cog.fields.channel", locale=gid), message.channel.mention),
+                    (i18n.t("logs_cog.fields.punishment", locale=gid),
+                     i18n.t(f"honeypot_cog.punishment_types.{int(punishment):02d}", locale=gid)),
+                ],
+            )
 
             await message.channel.send(f":hammer: {message.author.mention}")
             await message.delete()

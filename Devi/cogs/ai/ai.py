@@ -12,7 +12,7 @@ import disnake
 from disnake.ext import commands
 
 import i18n
-from logs import send_log, LogColor
+from cogs.guild_logs.logs import send_log, LogColor
 from permissions import Permission, has_permissions, DEVELOPER_LIST, require_permissions
 from discord_i18n import localized, yes_no_choices, add_remove_check_choices
 from cogs.voice import MAX_TTS_LENGTH, MAX_TTS_LENGTH_VOTED

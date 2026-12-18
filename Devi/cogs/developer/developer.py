@@ -9,7 +9,7 @@ import cogs.developer.moderation as moderation
 from cogs.giveaways import load_giveaways
 from cogs.birthdays import load_birthdays
 from cogs.ai.prompts import load_instructions
-from logs import LogColor, send_log, _load_log_channels
+from cogs.guild_logs.logs import LogColor, send_log, _load_log_channels, reload_disabled_categories
 from discord_i18n import localized, bool_to_yes_no_str
 from permissions import Permission, load_permissions, require_permissions
 from constants import TECHNICAL_SUPPORT_SERVER
@@ -44,6 +44,7 @@ class DeveloperCog(commands.Cog):
         load_birthdays()
         load_instructions()
         _load_log_channels()
+        reload_disabled_categories()
         moderation.load_blocks()
         await load_custom_emojis(self.bot)
 

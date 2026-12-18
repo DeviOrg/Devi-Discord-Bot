@@ -101,11 +101,6 @@
             "param_allow_name": "разрешить",
             "param_allow": "Разрешить администраторам отправлять вам ЛС через бота?"
         },
-        "set_log_channel": {
-            "description": "Устанавливает канал для системы логов",
-            "param_channel": "Канал, в который будут отправляться логи",
-            "param_channel_name": "канал"
-        },
         "warn_role": {
             "description": "Добавляет/удаляет роль, которая может выдавать и снимать предупреждения"
         },
@@ -629,6 +624,9 @@
         },
         "level_config": {
             "description": "Открыть настройки системы уровней."
+        },
+        "logs": {
+            "description": "Настроить логи: канал логов и категории событий"
         }
     },
     "help": {
@@ -675,7 +673,7 @@
             },
             "admin": {
                 "name": ";gear; Админские",
-                "value": "• /clear\n• /set_log_channel\n• /language\n• /command_id\n• /temp_role\n• /slowmode\n• /temp_ban"
+                "value": "• /clear\n• /logs\n• /language\n• /command_id\n• /temp_role\n• /slowmode\n• /temp_ban"
             },
             "permissions": {
                 "name": ";folder; Права",
@@ -954,7 +952,31 @@
             "member_unmuted": ";volume; Участник был размьючен",
             "command_used": ";robot; Использование команды бота",
             "bot_added": ";robot; Бот был добавлен на сервер",
-            "bot_removed": ";robot; Бот покинул сервер"
+            "bot_removed": ";robot; Бот покинул сервер",
+            "messages_bulk_deleted": ";trash; Сообщения удалены массово",
+            "channel_created": ";folder; Канал создан",
+            "channel_deleted": ";trash; Канал удалён",
+            "channel_updated": ";folder; Канал изменён",
+            "role_created": ";theater_masks; Роль создана",
+            "role_deleted": ";trash; Роль удалена",
+            "role_updated": ";theater_masks; Роль изменена",
+            "server_updated": ";globe; Сервер изменён",
+            "emojis_updated": ";star; Эмодзи сервера изменились",
+            "stickers_updated": ";star; Стикеры сервера изменились",
+            "invite_created": ";inbox; Приглашение создано",
+            "invite_deleted": ";outbox; Приглашение удалено",
+            "thread_created": ";scroll; Ветка создана",
+            "thread_deleted": ";trash; Ветка удалена",
+            "thread_updated": ";scroll; Ветка изменена",
+            "event_created": ";tv; Событие запланировано",
+            "event_deleted": ";trash; Событие удалено",
+            "event_updated": ";tv; Событие изменено",
+            "giveaway_started": ";party; Розыгрыш начался",
+            "giveaway_ended": ";party; Розыгрыш завершён",
+            "giveaway_rerolled": ";party; Розыгрыш перероллен",
+            "permissions_granted": ";shield; Право бота выдано",
+            "permissions_revoked": ";shield; Право бота отозвано",
+            "honeypot_triggered": ";hammer; Ханипот поймал участника"
         },
         "fields": {
             "member": "Участник",
@@ -994,7 +1016,29 @@
             "params": "Параметры",
             "server": "Сервер",
             "members_count": "Участников",
-            "reason": "Причина"
+            "reason": "Причина",
+            "count": "Количество",
+            "type": "Тип",
+            "category": "Категория",
+            "name": "Название",
+            "created_by": "Создал",
+            "changes": "Изменения",
+            "renamed": "Переименовано",
+            "thread": "Ветка",
+            "code": "Код",
+            "inviter": "Пригласил",
+            "max_uses": "Макс. использований",
+            "expires": "Истекает",
+            "temporary": "Временное членство",
+            "prize": "Приз",
+            "winners_count": "Число победителей",
+            "winners": "Победители",
+            "participants": "Участники",
+            "ends": "Завершится",
+            "host": "Организатор",
+            "target": "Кому",
+            "permission": "Право",
+            "punishment": "Наказание"
         },
         "common": {
             "unknown": "Неизвестно",
@@ -1004,7 +1048,147 @@
             "message_author": "Автор сообщения",
             "unknown_or_self": "Неизвестно/сам участник",
             "unknown_or_expired": "Неизвестно/срок истёк",
-            "jump_to_message": "[Перейти к сообщению]({jump_url})"
+            "jump_to_message": "[Перейти к сообщению]({jump_url})",
+            "yes": ";mark; да",
+            "no": ";no; нет",
+            "never": "Никогда",
+            "unlimited": "Без ограничений"
+        },
+        "categories": {
+            "messages": {
+                "name": "Сообщения",
+                "description": "Изменённые, удалённые и массово удалённые сообщения: старый текст, автор и кто удалил"
+            },
+            "voice": {
+                "name": "Голосовые и сцены",
+                "description": "Вход, выход и переход между голосовыми каналами и сценами, начало, конец и тема сцены"
+            },
+            "members": {
+                "name": "Участники",
+                "description": "Участник зашёл на сервер или вышел, смена никнейма"
+            },
+            "roles": {
+                "name": "Роли",
+                "description": "Роли участников, временные и липкие роли, а также создание, изменение и удаление ролей сервера"
+            },
+            "moderation": {
+                "name": "Модерация",
+                "description": "Кики, баны, разбаны, тайм-ауты, временные баны, срабатывания ханипота и /clear"
+            },
+            "warns": {
+                "name": "Предупреждения",
+                "description": "Выданные, снятые, устаревшие и истёкшие предупреждения"
+            },
+            "commands": {
+                "name": "Команды",
+                "description": "Каждая использованная слеш-команда с её параметрами"
+            },
+            "music": {
+                "name": "Музыка",
+                "description": "Действия музыкального плеера: добавление треков, пауза, пропуск, стоп, повтор"
+            },
+            "temp_voices": {
+                "name": "Временные голосовые",
+                "description": "Временные голосовые каналы: переименование, лимит, замок, баны, смена владельца"
+            },
+            "channels": {
+                "name": "Каналы",
+                "description": "Создание, удаление и изменение каналов: имя, тема, медленный режим, категория и права доступа"
+            },
+            "server": {
+                "name": "Сервер",
+                "description": "Название, иконка, баннер, владелец и настройки безопасности сервера; эмодзи и стикеры"
+            },
+            "invites": {
+                "name": "Приглашения",
+                "description": "Создание и удаление приглашений: код, канал, автор, число использований и срок"
+            },
+            "threads": {
+                "name": "Ветки",
+                "description": "Создание, удаление, переименование, архивация и блокировка веток и постов форума"
+            },
+            "events": {
+                "name": "События",
+                "description": "Создание, изменение и удаление событий сервера: название, время, место и статус"
+            },
+            "giveaways": {
+                "name": "Розыгрыши",
+                "description": "Начало, завершение и реролл розыгрышей, участники и победители"
+            },
+            "permissions": {
+                "name": "Права бота",
+                "description": "Изменения прав Devi: кто получил или потерял доступ к функциям бота"
+            },
+            "settings": {
+                "name": "Настройки бота",
+                "description": "Изменения настроек бота: канал дней рождения, аватар и баннер, правки на сайте-дашборде"
+            }
+        },
+        "config": {
+            "title": ";memo; Настройка логов",
+            "subtitle": "Выбери, о каких событиях Devi будет писать в канал логов",
+            "channel_set": "> ;map; **Канал логов:** {channel}",
+            "channel_missing": "> ;warning; **Канал логов не задан**, поэтому ничего не записывается. Нажми кнопку канала ниже",
+            "enabled_title": ";mark; Включено — {count}/{total}",
+            "disabled_title": ";no; Выключено — {count}/{total}",
+            "none": "здесь пусто",
+            "always_note": ";star; Изменения самих настроек логов записываются всегда и не отключаются.",
+            "btn_edit": "Изменить категории",
+            "btn_enable_all": "Включить все",
+            "btn_disable_all": "Выключить все",
+            "modal_title": "Категории логов",
+            "modal_label": "События для записи",
+            "modal_hint": "Отмеченные категории попадают в канал логов",
+            "no_access": "Ты не можешь использовать эту панель.",
+            "log_title": ";gear; Категории логов изменены",
+            "log_enabled": "Включено",
+            "log_disabled": "Выключено",
+            "channel_log_title": ";mark; Канал логов задан — логи будут появляться здесь",
+            "btn_channel": "Канал логов",
+            "modal_placeholder": "Выбери категории для записи",
+            "channel_modal_title": "Канал логов",
+            "channel_modal_label": "Канал для логов",
+            "channel_modal_hint": "Оставь пустым, чтобы выключить логи",
+            "channel_no_access": "Я не могу отправлять эмбеды в {channel}. Выдай мне там **Просмотр канала**, **Отправку сообщений** и **Встраивание ссылок** или выбери другой канал."
+        },
+        "props": {
+            "name": "Название",
+            "topic": "Тема",
+            "slowmode": "Медленный режим (с)",
+            "nsfw": "Возрастные ограничения",
+            "category": "Категория",
+            "bitrate": "Битрейт",
+            "user_limit": "Лимит участников",
+            "overwrites": "Изменены права доступа для",
+            "color": "Цвет",
+            "hoisted": "Отображается отдельно",
+            "mentionable": "Можно упоминать",
+            "permissions_added": "Права добавлены",
+            "permissions_removed": "Права убраны",
+            "owner": "Владелец",
+            "verification": "Уровень проверки",
+            "content_filter": "Фильтр контента",
+            "notifications": "Уведомления по умолчанию",
+            "afk_channel": "AFK-канал",
+            "afk_timeout": "AFK-тайм-аут (с)",
+            "system_channel": "Канал системных сообщений",
+            "icon": "Иконка",
+            "banner": "Баннер",
+            "description": "Описание",
+            "archived": "В архиве",
+            "locked": "Заблокирована",
+            "start": "Начало",
+            "location": "Место",
+            "status": "Статус"
+        },
+        "channel_types": {
+            "text": "Текстовый канал",
+            "voice": "Голосовой канал",
+            "category": "Категория",
+            "news": "Канал объявлений",
+            "stage_voice": "Трибуна",
+            "forum": "Форум",
+            "media": "Медиаканал"
         }
     },
     "mentions_cog": {

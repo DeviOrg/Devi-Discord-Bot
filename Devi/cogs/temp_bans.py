@@ -6,7 +6,7 @@ from disnake.ext import commands, tasks
 import i18n
 from discord_i18n import localized
 
-from logs import send_log, LogColor
+from cogs.guild_logs.logs import send_log, LogColor, LogCategory
 from db import db_cursor
 from duration_utils import parse_duration_seconds
 from permissions import require_permissions
@@ -99,6 +99,7 @@ class TempBansCog(commands.Cog):
                     gid,
                     i18n.t("temp_ban_cog.log_expired_title", locale=gid),
                     color=LogColor.Member,
+                    category=LogCategory.moderation,
                     fields=[
                         (i18n.t("logs_cog.fields.member", locale=gid), f"<@{record['user_id']}>"),
                     ]
@@ -183,6 +184,7 @@ class TempBansCog(commands.Cog):
             inter.guild,
             i18n.t("temp_ban_cmd.log_banned_title", locale=gid),
             color=LogColor.Moderation,
+            category=LogCategory.moderation,
             fields=[
                 (i18n.t("logs_cog.fields.member", locale=gid), f"{member.mention} ({member.id})"),
                 (i18n.t("logs_cog.fields.moderator", locale=gid), f"{inter.author.mention} ({inter.author.id})"),

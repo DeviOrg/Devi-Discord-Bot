@@ -15,7 +15,7 @@ from db import db_cursor
 from discord_i18n import localized
 from paths import env_float, env_int
 from constants import TECHNICAL_SUPPORT_SERVER
-from logs import LogColor, send_log
+from cogs.guild_logs.logs import LogColor, send_log
 from permissions import Permission, require_permissions
 
 from cogs.personalization import MAX_FILE_SIZE, ImageCheckError, SOURCE_COMMAND

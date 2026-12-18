@@ -10,6 +10,7 @@ from duration_utils import parse_duration_seconds
 from permissions import Permission, require_permissions
 from db import db_cursor
 from emojis import get_component_emoji
+from cogs.guild_logs.logs import LogCategory, LogColor, send_log
 
 CHECK_INTERVAL = 15
 JOIN_PREFIX = "giveaway_join:"
@@ -159,6 +160,22 @@ class GiveawayCog(commands.Cog):
 
         data["ended"] = True
         self._save()
+
+        if guild is not None:
+            gid = guild.id
+            await send_log(
+                guild,
+                i18n.t("logs_cog.titles.giveaway_rerolled" if rerolled else "logs_cog.titles.giveaway_ended", locale=gid),
+                color=LogColor.Giveaway,
+                category=LogCategory.giveaways,
+                fields=[
+                    (i18n.t("logs_cog.fields.name", locale=gid), f"{data['name']} ({message_id_str})"),
+                    (i18n.t("logs_cog.fields.prize", locale=gid), data["prize"]),
+                    (i18n.t("logs_cog.fields.participants", locale=gid), str(len(data["participants"]))),
+                    (i18n.t("logs_cog.fields.winners", locale=gid),
+                     ", ".join(f"<@{w}>" for w in winners) or i18n.t("logs_cog.common.dash", locale=gid)),
+                ],
+            )
 
         if channel is None:
             return
@@ -359,6 +376,23 @@ class GiveawayCog(commands.Cog):
 
         self.giveaways[str(message.id)] = data
         self._save()
+
+        gid = inter.guild.id
+        await send_log(
+            inter.guild,
+            i18n.t("logs_cog.titles.giveaway_started", locale=gid),
+            color=LogColor.Giveaway,
+            category=LogCategory.giveaways,
+            fields=[
+                (i18n.t("logs_cog.fields.name", locale=gid), f"{name} ({message.id})"),
+                (i18n.t("logs_cog.fields.prize", locale=gid), prize),
+                (i18n.t("logs_cog.fields.winners_count", locale=gid), str(winners)),
+                (i18n.t("logs_cog.fields.channel", locale=gid), target_channel.mention),
+                (i18n.t("logs_cog.fields.ends", locale=gid), f"<t:{int(end_time.timestamp())}:f>"),
+                (i18n.t("logs_cog.fields.host", locale=gid), f"{inter.author.mention} ({inter.author.id})"),
+                (i18n.t("logs_cog.fields.link", locale=gid), message.jump_url),
+            ],
+        )
 
         return None
 

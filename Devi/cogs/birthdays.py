@@ -6,7 +6,7 @@ from disnake.ext import commands, tasks
 import i18n
 from i18n import LocaleObject
 from db import db_cursor
-from logs import send_log, LogColor
+from cogs.guild_logs.logs import send_log, LogColor, LogCategory
 from discord_i18n import localized, bool_to_yes_no_str
 from permissions import validate_permissions, Permission, require_permissions
 from paths import env_int
@@ -337,6 +337,7 @@ class BirthdayCog(commands.Cog):
                 inter.guild,
                 i18n.t("birthday_cog.log_channel_removed_title", locale=gid),
                 color=LogColor.Bot,
+                category=LogCategory.settings,
                 fields=[
                     (i18n.t("logs_cog.fields.moderator", locale=gid), f"{inter.author.mention} ({inter.author.id})"),
                 ],
@@ -350,6 +351,7 @@ class BirthdayCog(commands.Cog):
             inter.guild,
             i18n.t("birthday_cog.log_channel_set_title", locale=gid),
             color=LogColor.Bot,
+            category=LogCategory.settings,
             fields=[
                 (i18n.t("logs_cog.fields.channel", locale=gid), channel.mention),
                 (i18n.t("logs_cog.fields.moderator", locale=gid), f"{inter.author.mention} ({inter.author.id})"),

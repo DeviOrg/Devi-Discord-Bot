@@ -101,11 +101,6 @@
             "param_allow_name": "allow",
             "param_allow": "Allow administrators to send you DMs through the bot?"
         },
-        "set_log_channel": {
-            "description": "Sets the channel used for the logging system",
-            "param_channel_name": "channel",
-            "param_channel": "The channel logs will be sent to"
-        },
         "warn_role": {
             "description": "Adds/removes a role allowed to issue and remove warnings"
         },
@@ -629,6 +624,9 @@
         },
         "level_config": {
             "description": "Open the level system settings."
+        },
+        "logs": {
+            "description": "Configure the logs: the log channel and the event categories"
         }
     },
     "help": {
@@ -675,7 +673,7 @@
             },
             "admin": {
                 "name": ";gear; Administration",
-                "value": "• /clear\n• /set_log_channel\n• /language\n• /command_id\n• /slowmode\n• /temp_role\n• /temp_ban"
+                "value": "• /clear\n• /logs\n• /language\n• /command_id\n• /slowmode\n• /temp_role\n• /temp_ban"
             },
             "warns": {
                 "name": ";warning; Warnings",
@@ -954,7 +952,31 @@
             "member_unmuted": ";volume; A member was unmuted",
             "command_used": ";robot; Bot command used",
             "bot_added": ";robot; The bot was added to a server",
-            "bot_removed": ";robot; The bot left a server"
+            "bot_removed": ";robot; The bot left a server",
+            "messages_bulk_deleted": ";trash; Messages were deleted in bulk",
+            "channel_created": ";folder; A channel was created",
+            "channel_deleted": ";trash; A channel was deleted",
+            "channel_updated": ";folder; A channel was updated",
+            "role_created": ";theater_masks; A role was created",
+            "role_deleted": ";trash; A role was deleted",
+            "role_updated": ";theater_masks; A role was updated",
+            "server_updated": ";globe; The server was updated",
+            "emojis_updated": ";star; Server emojis changed",
+            "stickers_updated": ";star; Server stickers changed",
+            "invite_created": ";inbox; An invite was created",
+            "invite_deleted": ";outbox; An invite was deleted",
+            "thread_created": ";scroll; A thread was created",
+            "thread_deleted": ";trash; A thread was deleted",
+            "thread_updated": ";scroll; A thread was updated",
+            "event_created": ";tv; An event was scheduled",
+            "event_deleted": ";trash; An event was deleted",
+            "event_updated": ";tv; An event was updated",
+            "giveaway_started": ";party; A giveaway started",
+            "giveaway_ended": ";party; A giveaway ended",
+            "giveaway_rerolled": ";party; A giveaway was rerolled",
+            "permissions_granted": ";shield; A bot permission was granted",
+            "permissions_revoked": ";shield; A bot permission was revoked",
+            "honeypot_triggered": ";hammer; The honeypot caught a member"
         },
         "fields": {
             "member": "Member",
@@ -994,7 +1016,29 @@
             "params": "Parameters",
             "server": "Server",
             "members_count": "Members",
-            "reason": "Reason"
+            "reason": "Reason",
+            "count": "Count",
+            "type": "Type",
+            "category": "Category",
+            "name": "Name",
+            "created_by": "Created by",
+            "changes": "Changes",
+            "renamed": "Renamed",
+            "thread": "Thread",
+            "code": "Code",
+            "inviter": "Inviter",
+            "max_uses": "Max uses",
+            "expires": "Expires",
+            "temporary": "Temporary membership",
+            "prize": "Prize",
+            "winners_count": "Number of winners",
+            "winners": "Winners",
+            "participants": "Participants",
+            "ends": "Ends",
+            "host": "Host",
+            "target": "Target",
+            "permission": "Permission",
+            "punishment": "Punishment"
         },
         "common": {
             "unknown": "Unknown",
@@ -1004,7 +1048,147 @@
             "message_author": "Message author",
             "unknown_or_self": "Unknown/the member themselves",
             "unknown_or_expired": "Unknown/timeout expired",
-            "jump_to_message": "[Jump to message]({jump_url})"
+            "jump_to_message": "[Jump to message]({jump_url})",
+            "yes": ";mark; yes",
+            "no": ";no; no",
+            "never": "Never",
+            "unlimited": "Unlimited"
+        },
+        "categories": {
+            "messages": {
+                "name": "Messages",
+                "description": "Edited, deleted and bulk-deleted messages: old text, author and who deleted it"
+            },
+            "voice": {
+                "name": "Voice & stages",
+                "description": "Joining, leaving and switching voice and stage channels, stage start, end and topic"
+            },
+            "members": {
+                "name": "Members",
+                "description": "A member joins or leaves the server, nickname changes"
+            },
+            "roles": {
+                "name": "Roles",
+                "description": "Member role changes, temporary and sticky roles, and server roles created, edited or deleted"
+            },
+            "moderation": {
+                "name": "Moderation",
+                "description": "Kicks, bans, unbans, timeouts, temporary bans, honeypot catches and /clear"
+            },
+            "warns": {
+                "name": "Warnings",
+                "description": "Warnings issued, removed, marked as old or expired"
+            },
+            "commands": {
+                "name": "Commands",
+                "description": "Every slash command used, with its parameters"
+            },
+            "music": {
+                "name": "Music",
+                "description": "Music player actions: tracks added, pause, skip, stop, loop"
+            },
+            "temp_voices": {
+                "name": "Temporary voices",
+                "description": "Temporary voice channels: rename, limit, lock, bans, ownership changes"
+            },
+            "channels": {
+                "name": "Channels",
+                "description": "Channels created, deleted or edited: name, topic, slowmode, category and permission overwrites"
+            },
+            "server": {
+                "name": "Server",
+                "description": "Server name, icon, banner, owner and security settings; custom emojis and stickers"
+            },
+            "invites": {
+                "name": "Invites",
+                "description": "Invite links created or deleted: code, channel, inviter, uses and expiry"
+            },
+            "threads": {
+                "name": "Threads",
+                "description": "Threads and forum posts created, deleted, renamed, archived or locked"
+            },
+            "events": {
+                "name": "Events",
+                "description": "Scheduled events created, edited or deleted: name, time, location and status"
+            },
+            "giveaways": {
+                "name": "Giveaways",
+                "description": "Giveaways started, ended and rerolled, with the participants and winners"
+            },
+            "permissions": {
+                "name": "Bot permissions",
+                "description": "Changes to Devi's permissions: who got or lost which access to the bot's features"
+            },
+            "settings": {
+                "name": "Bot settings",
+                "description": "Bot setting changes: birthday channel, bot avatar and banner, website dashboard edits"
+            }
+        },
+        "config": {
+            "title": ";memo; Log settings",
+            "subtitle": "Choose which events Devi writes to the log channel",
+            "channel_set": "> ;map; **Log channel:** {channel}",
+            "channel_missing": "> ;warning; **No log channel is set**, so nothing is logged. Press the channel button below",
+            "enabled_title": ";mark; Enabled — {count}/{total}",
+            "disabled_title": ";no; Disabled — {count}/{total}",
+            "none": "nothing here",
+            "always_note": ";star; Changes to the log settings themselves are always logged and can't be switched off.",
+            "btn_edit": "Edit categories",
+            "btn_enable_all": "Enable all",
+            "btn_disable_all": "Disable all",
+            "modal_title": "Log categories",
+            "modal_label": "Events to log",
+            "modal_hint": "Ticked categories are written to the log channel",
+            "no_access": "You cannot use this panel.",
+            "log_title": ";gear; Log categories changed",
+            "log_enabled": "Switched on",
+            "log_disabled": "Switched off",
+            "channel_log_title": ";mark; Log channel set — logs will appear here",
+            "btn_channel": "Log channel",
+            "modal_placeholder": "Pick the categories to log",
+            "channel_modal_title": "Log channel",
+            "channel_modal_label": "Channel for logs",
+            "channel_modal_hint": "Leave empty to turn logs off",
+            "channel_no_access": "I can't send embeds to {channel}. Give me **View Channel**, **Send Messages** and **Embed Links** there, or pick another channel."
+        },
+        "props": {
+            "name": "Name",
+            "topic": "Topic",
+            "slowmode": "Slowmode (s)",
+            "nsfw": "Age-restricted",
+            "category": "Category",
+            "bitrate": "Bitrate",
+            "user_limit": "User limit",
+            "overwrites": "Permission overwrites changed for",
+            "color": "Color",
+            "hoisted": "Shown separately",
+            "mentionable": "Mentionable",
+            "permissions_added": "Permissions added",
+            "permissions_removed": "Permissions removed",
+            "owner": "Owner",
+            "verification": "Verification level",
+            "content_filter": "Content filter",
+            "notifications": "Default notifications",
+            "afk_channel": "AFK channel",
+            "afk_timeout": "AFK timeout (s)",
+            "system_channel": "System messages channel",
+            "icon": "Icon",
+            "banner": "Banner",
+            "description": "Description",
+            "archived": "Archived",
+            "locked": "Locked",
+            "start": "Starts",
+            "location": "Location",
+            "status": "Status"
+        },
+        "channel_types": {
+            "text": "Text channel",
+            "voice": "Voice channel",
+            "category": "Category",
+            "news": "Announcement channel",
+            "stage_voice": "Stage channel",
+            "forum": "Forum channel",
+            "media": "Media channel"
         }
     },
     "mentions_cog": {

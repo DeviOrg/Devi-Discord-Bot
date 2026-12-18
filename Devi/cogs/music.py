@@ -11,7 +11,7 @@ import yt_dlp
 
 from discord_i18n import localized
 from emojis import get_component_emoji
-from logs import send_log, LogColor
+from cogs.guild_logs.logs import send_log, LogColor, LogCategory
 
 # ---------- yt-dlp settings ----------
 
@@ -241,6 +241,7 @@ async def log_music(
     await send_log(inter.guild,
         i18n.t(f"music_cog.logs.{name}", locale=gid),
         color=LogColor.Music,
+        category=LogCategory.music,
         fields=[
             (
                 i18n.t("music_cog.logs.field_user", locale=gid),

@@ -19,7 +19,7 @@ from cogs.developer import moderation
 from constants import TECHNICAL_SUPPORT_SERVER
 from apis_integration.topgg import require_vote
 from discord_i18n import localized
-from logs import LogColor, send_log
+from cogs.guild_logs.logs import LogCategory, LogColor, send_log
 from permissions import Permission, require_permissions
 
 logger = logging.getLogger(__name__)
@@ -353,6 +353,7 @@ class PersonalizationCog(commands.Cog):
                 guild,
                 i18n.t(f"personalization_cog.logs.{key}", locale=gid),
                 color=LogColor.Bot,
+                category=LogCategory.settings,
                 fields=[
                     (i18n.t("logs_cog.fields.user", locale=gid), f"{user.mention} ({user.id})"),
                     (

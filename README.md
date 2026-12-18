@@ -24,7 +24,7 @@ A multifunctional Discord bot built on [disnake](https://github.com/DisnakeDev/d
 | 🎭 | Temporary roles and bans                                                                                                            |
 | 🔊 | Voice commands, music and TTS                                                                                                       |
 | 🔐 | Flexible custom permission system                                                                                                   |
-| 📝 | Action logging                                                                                                                      |
+| 📝 | Action logging with 17 switchable categories (`/logs`, also in the dashboard)                                                       |
 | 🎲 | Fun commands                                                                                                                        |
 | 🎉 | Giveaway system                                                                                                                     |
 | 🎂 | Birthday tracking                                                                                                                   |
@@ -511,6 +511,14 @@ Changes go through the same in-memory caches and checks as the slash commands (t
 
 Every change is also written to the server's log channel.
 
+#### Log categories
+
+Logs are split into 17 categories (`LogCategory` in `cogs/guild_logs/logs.py`): `messages`, `voice`, `members`, `roles`, `moderation`, `warns`, `commands`, `music`, `temp_voices`, `channels`, `server`, `invites`, `threads`, `events`, `giveaways`, `permissions` and `settings`. All of them are on by default; a server uses a single command, `/logs`, which opens a panel with the enabled/disabled lists and buttons for the categories (a multi-select modal), the log channel (a channel-select modal) and "enable/disable all". The same settings are in the dashboard's Logs section. Only the switched-off categories are stored (table `log_disabled_categories`), so a new category is on for everybody after an update.
+
+`send_log(..., category=LogCategory.X)` silently skips the event when the server switched `X` off. Events passed with `category=None` are always sent: support server logs, the bot being added or removed, and changes to the log settings themselves (so nobody can silence the log without a trace). Channel changes made by the bot itself (temporary voice channels) are not logged.
+
+To add a category, extend `LogCategory`, `CATEGORY_EMOJI` (a name from `assets/emojis`) and the `logs_cog.categories.<id>` locale keys (and the site's `logs.categories.<id>`).
+
 Enable it by setting `DASHBOARD_API_TOKEN` (24+ characters) in `config/.env`; use the same value as `BOT_API_TOKEN` on the site. The API has no TLS and no rate limiting — keep it on `127.0.0.1` or a private network.
 
 | Method and path                                                 | Description                                                                             |
@@ -518,6 +526,7 @@ Enable it by setting `DASHBOARD_API_TOKEN` (24+ characters) in `config/.env`; us
 | `POST /v1/access`                                               | Which of the given guilds have the bot and which sections the user may open             |
 | `GET /v1/guilds/{id}`                                           | Settings, channels, roles and limits of one guild                                       |
 | `PUT /v1/guilds/{id}/log-channel`                               | Set or clear the log channel                                                            |
+| `PUT /v1/guilds/{id}/log-categories`                            | Replace the list of enabled log categories (`{"enabled": ["messages", ...]}`)           |
 | `PUT /v1/guilds/{id}/birthday-channel`                          | Set or clear the birthday channel                                                       |
 | `PUT /v1/guilds/{id}/temp-voice`                                | Set or clear the lobby channel, category and name template                              |
 | `PUT /v1/guilds/{id}/honeypot`                                  | Set or clear the honeypot channel and its punishment and duration                       |
@@ -617,7 +626,7 @@ bot_project/
     ├── paths.py                   # Single source of truth for paths
     ├── constants.py                 # Global constants
     ├── json_storage.py            # load_json_safe(), save_json_atomic()
-    ├── logs.py                    # Log channel, send_log(), get_audit_executor()
+    ├── logs.py                    # (moved to cogs/guild_logs/logs.py)
     ├── duration_utils.py          # Parsing "30s"/"10м"/"2ч"/"7d"/"4w"
     ├── permissions.py             # Permission system
     ├── requirements.txt           # Dependencies
@@ -671,8 +680,13 @@ bot_project/
         │   ├── __init__.py
         │   ├── developer.py           
         │   └── moderation.py          # Restrictions of features for specififc users
+        ├── guild_logs/                # Server logs
+        │   ├── __init__.py
+        │   ├── logs.py                # Log channel, categories, send_log(), get_audit_executor()
+        │   ├── logging_events.py      # Gateway events: messages, voice, members, channels, roles, server, invites, threads, events
+        │   └── logs_config.py         # /logs (panel: categories, channel)
         ├── welcome.py                 # welcome message      
-        ├── admin.py                   # /set_log_channel, /set_language
+        ├── admin.py                   # /set_language
         ├── mentions.py                # /mention commands
         ├── triggers.py                # /trigger, /triggers + trigger logic
         ├── utils.py                     # /random, /coin, /ball, /qr, /preview, /avatar
@@ -680,7 +694,6 @@ bot_project/
         ├── temp_roles.py              # /temp_role + logic
         ├── sticky_roles.py            # /sticky_roles + restore on rejoin
         ├── clear.py                   # /clear
-        ├── logging_events.py          # Logging logic
         ├── permissions_commands.py    # /permissions commands
         ├── giveaways.py               # /giveaway commands + logic
         ├── send.py                    # /send commands

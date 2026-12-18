@@ -215,6 +215,12 @@ CREATE TABLE IF NOT EXISTS log_channels (
     channel_id BIGINT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS log_disabled_categories (
+    guild_id BIGINT NOT NULL,
+    category TEXT NOT NULL,
+    PRIMARY KEY (guild_id, category)
+);
+
 CREATE TABLE IF NOT EXISTS permission_grants (
     guild_id BIGINT NOT NULL,
     target_type TEXT NOT NULL CHECK (target_type IN ('guild', 'user', 'role', 'channel')),

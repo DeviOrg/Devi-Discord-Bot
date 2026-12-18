@@ -14,7 +14,7 @@ import i18n
 from i18n import DEFAULT_LOCALE, LocaleObject
 from permissions import Permission, require_permissions
 from discord_i18n import localized, locale_choices
-from logs import send_log, LogColor
+from cogs.guild_logs.logs import send_log, LogColor, LogCategory
 from paths import env_var, env_int, PIPER_VOICES_DIR
 
 from apis_integration.topgg import vote_value
@@ -183,6 +183,7 @@ class VoiceCog(commands.Cog):
             guild_id,
             i18n.t("voice_cog.log_auto_left_title", guild_id=guild_id),
             color=LogColor.Voice,
+            category=LogCategory.voice,
             fields=[
                 (i18n.t("logs_cog.fields.channel", guild_id=guild_id), channel_mention),
             ]

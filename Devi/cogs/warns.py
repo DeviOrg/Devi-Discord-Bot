@@ -5,7 +5,7 @@ from disnake.ext import commands, tasks
 
 import i18n
 from duration_utils import parse_duration
-from logs import send_log, LogColor
+from cogs.guild_logs.logs import send_log, LogColor, LogCategory
 from discord_i18n import localized
 from db import db_cursor
 from permissions import Permission, require_permissions
@@ -100,6 +100,7 @@ class WarnsCog(commands.Cog):
                         gid,
                         i18n.t("warns_cog.log_expired_title", locale=gid),
                         color=LogColor.Warn,
+                        category=LogCategory.warns,
                         fields=[
                             (i18n.t("logs_cog.fields.user", locale=gid), f"<@{w['user_id']}>"),
                             (i18n.t("warns_cog.field_case_id", locale=gid), str(w["id"])),
@@ -176,6 +177,7 @@ class WarnsCog(commands.Cog):
             inter.guild,
             i18n.t("warns_cog.log_warn_title", locale=gid),
             color=LogColor.Warn,
+            category=LogCategory.warns,
             fields=[
                 (i18n.t("logs_cog.fields.user", locale=gid), f"{member.mention} ({member.id})"),
                 (i18n.t("logs_cog.fields.moderator", locale=gid), f"{inter.author.mention} ({inter.author.id})"),
@@ -284,6 +286,7 @@ class WarnsCog(commands.Cog):
             inter.guild,
             i18n.t("warns_cog.log_removed_title", locale=gid),
             color=LogColor.Warn,
+            category=LogCategory.warns,
             fields=[
                 (i18n.t("logs_cog.fields.user", locale=gid), f"<@{target['user_id']}>"),
                 (i18n.t("warns_cog.field_case_id", locale=gid), str(case_id)),
@@ -334,6 +337,7 @@ class WarnsCog(commands.Cog):
             inter.guild,
             i18n.t("warns_cog.log_marked_manual_title", locale=gid),
             color=LogColor.Warn,
+            category=LogCategory.warns,
             fields=[
                 (i18n.t("logs_cog.fields.user", locale=gid), f"<@{target['user_id']}>"),
                 (i18n.t("warns_cog.field_case_id", locale=gid), str(case_id)),

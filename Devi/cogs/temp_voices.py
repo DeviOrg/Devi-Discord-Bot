@@ -9,7 +9,7 @@ from i18n import LocaleObject
 from db import db_cursor
 from emojis import get_component_emoji
 from discord_i18n import localized
-from logs import send_log, LogColor
+from cogs.guild_logs.logs import send_log, LogColor, LogCategory
 from permissions import require_permissions, has_permissions, Permission, PermissionCheckType
 from apis_integration.topgg import require_vote
 from paths import env_bool, env_var
@@ -36,6 +36,7 @@ async def log_voice(inter: disnake.Interaction, name: str, channel: disnake.abc.
         inter.guild,
         i18n.t(f"temp_voices_cog.logs.{name}", locale=inter.guild_id),
         color=LogColor.TempVoice,
+        category=LogCategory.temp_voices,
         fields=[
             log_field(inter, "user", f"{inter.author.mention} ({inter.author.id})"),
             log_field(inter, "channel", f"{channel.mention} ({channel.id})"),

@@ -12,7 +12,7 @@ from disnake.ext import commands, tasks
 
 import db
 import permissions
-import logs
+from cogs.guild_logs import logs
 import constants
 
 from emojis import load_custom_emojis
@@ -41,7 +41,6 @@ EXTENSIONS = [
     "warns",
     "temp_roles",
     "clear",
-    "logging_events",
     "voice",
     "ai",
     "giveaways",
@@ -64,6 +63,7 @@ EXTENSIONS = [
     "sticky_roles",
     "welcome",
     "levels",
+    "guild_logs",
 ]
 
 for extension in EXTENSIONS:

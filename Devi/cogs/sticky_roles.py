@@ -1,10 +1,12 @@
+#TODO: refactor (4 commands -> 1 command with View)
+
 import disnake
 from disnake.ext import commands, tasks
 
 import i18n
 from db import db_cursor
 from discord_i18n import localized
-from logs import LogColor, send_log
+from cogs.guild_logs.logs import LogCategory, LogColor, send_log
 from paths import env_int
 from permissions import Permission, require_permissions
 
@@ -207,6 +209,7 @@ class StickyRolesCog(commands.Cog):
                 gid,
                 i18n.t("sticky_roles_cog.logs.failed_title", locale=gid),
                 color=LogColor.Member,
+                category=LogCategory.roles,
                 fields=[
                     (i18n.t("logs_cog.fields.member", locale=gid), f"{member.mention} ({member.id})"),
                     (i18n.t("logs_cog.fields.reason", locale=gid), i18n.t("sticky_roles_cog.logs.no_manage_roles", locale=gid)),
@@ -242,6 +245,7 @@ class StickyRolesCog(commands.Cog):
                 gid,
                 i18n.t("sticky_roles_cog.logs.failed_title", locale=gid),
                 color=LogColor.Member,
+                category=LogCategory.roles,
                 fields=[
                     (i18n.t("logs_cog.fields.member", locale=gid), f"{member.mention} ({member.id})"),
                     (i18n.t("logs_cog.fields.reason", locale=gid), str(error)[:1000]),
@@ -252,6 +256,7 @@ class StickyRolesCog(commands.Cog):
             gid,
             i18n.t("sticky_roles_cog.logs.restored_title", locale=gid),
             color=LogColor.Member,
+            category=LogCategory.roles,
             fields=[
                 (i18n.t("logs_cog.fields.member", locale=gid), f"{member.mention} ({member.id})"),
                 (i18n.t("logs_cog.fields.role", locale=gid), " ".join(role.mention for role in to_give)),

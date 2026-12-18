@@ -101,11 +101,6 @@
             "param_allow_name": "permitir",
             "param_allow": "¿Permitir que los administradores te envíen MD a través del bot?"
         },
-        "set_log_channel": {
-            "description": "Establece el canal del sistema de registros",
-            "param_channel": "Canal al que se enviarán los registros",
-            "param_channel_name": "canal"
-        },
         "warn_role": {
             "description": "Agrega o quita un rol que puede poner y quitar advertencias"
         },
@@ -629,6 +624,9 @@
         },
         "level_config": {
             "description": "Abre la configuración del sistema de niveles."
+        },
+        "logs": {
+            "description": "Configura los registros: canal y categorías de eventos"
         }
     },
     "help": {
@@ -675,7 +673,7 @@
             },
             "admin": {
                 "name": ";gear; Administración",
-                "value": "• /clear\n• /set_log_channel\n• /language\n• /command_id\n• /temp_role\n• /slowmode\n• /temp_ban"
+                "value": "• /clear\n• /logs\n• /language\n• /command_id\n• /temp_role\n• /slowmode\n• /temp_ban"
             },
             "permissions": {
                 "name": ";folder; Permisos",
@@ -954,7 +952,31 @@
             "member_unmuted": ";volume; Un miembro ha dejado de estar silenciado",
             "command_used": ";robot; Uso de un comando del bot",
             "bot_added": ";robot; El bot ha sido agregado a un servidor",
-            "bot_removed": ";robot; El bot ha abandonado un servidor"
+            "bot_removed": ";robot; El bot ha abandonado un servidor",
+            "messages_bulk_deleted": ";trash; Se eliminaron mensajes en masa",
+            "channel_created": ";folder; Se creó un canal",
+            "channel_deleted": ";trash; Se eliminó un canal",
+            "channel_updated": ";folder; Se editó un canal",
+            "role_created": ";theater_masks; Se creó un rol",
+            "role_deleted": ";trash; Se eliminó un rol",
+            "role_updated": ";theater_masks; Se editó un rol",
+            "server_updated": ";globe; Se editó el servidor",
+            "emojis_updated": ";star; Cambiaron los emojis del servidor",
+            "stickers_updated": ";star; Cambiaron los stickers del servidor",
+            "invite_created": ";inbox; Se creó una invitación",
+            "invite_deleted": ";outbox; Se eliminó una invitación",
+            "thread_created": ";scroll; Se creó un hilo",
+            "thread_deleted": ";trash; Se eliminó un hilo",
+            "thread_updated": ";scroll; Se editó un hilo",
+            "event_created": ";tv; Se programó un evento",
+            "event_deleted": ";trash; Se eliminó un evento",
+            "event_updated": ";tv; Se editó un evento",
+            "giveaway_started": ";party; Comenzó un sorteo",
+            "giveaway_ended": ";party; Terminó un sorteo",
+            "giveaway_rerolled": ";party; Se repitió un sorteo",
+            "permissions_granted": ";shield; Se otorgó un permiso del bot",
+            "permissions_revoked": ";shield; Se revocó un permiso del bot",
+            "honeypot_triggered": ";hammer; El honeypot atrapó a un miembro"
         },
         "fields": {
             "member": "Miembro",
@@ -994,7 +1016,29 @@
             "user": "Usuario",
             "params": "Parámetros",
             "server": "Servidor",
-            "members_count": "Miembros"
+            "members_count": "Miembros",
+            "count": "Cantidad",
+            "type": "Tipo",
+            "category": "Categoría",
+            "name": "Nombre",
+            "created_by": "Creado por",
+            "changes": "Cambios",
+            "renamed": "Renombrado",
+            "thread": "Hilo",
+            "code": "Código",
+            "inviter": "Invitó",
+            "max_uses": "Usos máximos",
+            "expires": "Caduca",
+            "temporary": "Membresía temporal",
+            "prize": "Premio",
+            "winners_count": "Número de ganadores",
+            "winners": "Ganadores",
+            "participants": "Participantes",
+            "ends": "Termina",
+            "host": "Organizador",
+            "target": "Destino",
+            "permission": "Permiso",
+            "punishment": "Castigo"
         },
         "common": {
             "unknown": "Desconocido",
@@ -1004,7 +1048,147 @@
             "message_author": "Autor del mensaje",
             "unknown_or_self": "Desconocido / el propio miembro",
             "unknown_or_expired": "Desconocido / caducado",
-            "jump_to_message": "[Ir al mensaje]({jump_url})"
+            "jump_to_message": "[Ir al mensaje]({jump_url})",
+            "yes": ";mark; sí",
+            "no": ";no; no",
+            "never": "Nunca",
+            "unlimited": "Ilimitado"
+        },
+        "categories": {
+            "messages": {
+                "name": "Mensajes",
+                "description": "Mensajes editados, eliminados y borrados en masa: texto anterior, autor y quién los borró"
+            },
+            "voice": {
+                "name": "Voz y escenarios",
+                "description": "Entrar, salir y cambiar de canales de voz y escenarios, inicio, fin y tema del escenario"
+            },
+            "members": {
+                "name": "Miembros",
+                "description": "Un miembro entra o sale del servidor, cambios de apodo"
+            },
+            "roles": {
+                "name": "Roles",
+                "description": "Roles de miembros, roles temporales y fijos, y roles del servidor creados, editados o eliminados"
+            },
+            "moderation": {
+                "name": "Moderación",
+                "description": "Expulsiones, baneos, desbaneos, aislamientos, baneos temporales, capturas del honeypot y /clear"
+            },
+            "warns": {
+                "name": "Advertencias",
+                "description": "Advertencias emitidas, eliminadas, marcadas como antiguas o vencidas"
+            },
+            "commands": {
+                "name": "Comandos",
+                "description": "Cada comando de barra usado, con sus parámetros"
+            },
+            "music": {
+                "name": "Música",
+                "description": "Acciones del reproductor: pistas añadidas, pausa, saltar, detener, repetir"
+            },
+            "temp_voices": {
+                "name": "Voces temporales",
+                "description": "Canales de voz temporales: renombrar, límite, bloqueo, baneos, cambio de propietario"
+            },
+            "channels": {
+                "name": "Canales",
+                "description": "Canales creados, eliminados o editados: nombre, tema, modo lento, categoría y permisos"
+            },
+            "server": {
+                "name": "Servidor",
+                "description": "Nombre, icono, banner, propietario y ajustes de seguridad del servidor; emojis y stickers"
+            },
+            "invites": {
+                "name": "Invitaciones",
+                "description": "Invitaciones creadas o eliminadas: código, canal, creador, usos y caducidad"
+            },
+            "threads": {
+                "name": "Hilos",
+                "description": "Hilos y publicaciones de foro creados, eliminados, renombrados, archivados o bloqueados"
+            },
+            "events": {
+                "name": "Eventos",
+                "description": "Eventos programados creados, editados o eliminados: nombre, hora, lugar y estado"
+            },
+            "giveaways": {
+                "name": "Sorteos",
+                "description": "Sorteos iniciados, finalizados y repetidos, con participantes y ganadores"
+            },
+            "permissions": {
+                "name": "Permisos del bot",
+                "description": "Cambios en los permisos de Devi: quién obtuvo o perdió acceso a las funciones del bot"
+            },
+            "settings": {
+                "name": "Ajustes del bot",
+                "description": "Cambios en los ajustes del bot: canal de cumpleaños, avatar y banner, ediciones en el panel web"
+            }
+        },
+        "config": {
+            "title": ";memo; Ajustes de registros",
+            "subtitle": "Elige de qué eventos escribirá Devi en el canal de registros",
+            "channel_set": "> ;map; **Canal de registros:** {channel}",
+            "channel_missing": "> ;warning; **No hay canal de registros**, así que no se registra nada. Pulsa el botón de canal de abajo",
+            "enabled_title": ";mark; Activadas — {count}/{total}",
+            "disabled_title": ";no; Desactivadas — {count}/{total}",
+            "none": "aquí no hay nada",
+            "always_note": ";star; Los cambios en los propios ajustes de registros siempre se registran y no se pueden desactivar.",
+            "btn_edit": "Editar categorías",
+            "btn_enable_all": "Activar todas",
+            "btn_disable_all": "Desactivar todas",
+            "modal_title": "Categorías de registros",
+            "modal_label": "Eventos a registrar",
+            "modal_hint": "Las categorías marcadas se escriben en el canal de registros",
+            "no_access": "No puedes usar este panel.",
+            "log_title": ";gear; Categorías de registros cambiadas",
+            "log_enabled": "Activadas",
+            "log_disabled": "Desactivadas",
+            "channel_log_title": ";mark; Canal de registros establecido — los registros aparecerán aquí",
+            "btn_channel": "Canal de registros",
+            "modal_placeholder": "Elige las categorías a registrar",
+            "channel_modal_title": "Canal de registros",
+            "channel_modal_label": "Canal para registros",
+            "channel_modal_hint": "Déjalo vacío para desactivar los registros",
+            "channel_no_access": "No puedo enviar embeds en {channel}. Dame allí **Ver canal**, **Enviar mensajes** e **Insertar enlaces** o elige otro canal."
+        },
+        "props": {
+            "name": "Nombre",
+            "topic": "Tema",
+            "slowmode": "Modo lento (s)",
+            "nsfw": "Restringido por edad",
+            "category": "Categoría",
+            "bitrate": "Tasa de bits",
+            "user_limit": "Límite de usuarios",
+            "overwrites": "Permisos modificados para",
+            "color": "Color",
+            "hoisted": "Se muestra por separado",
+            "mentionable": "Mencionable",
+            "permissions_added": "Permisos añadidos",
+            "permissions_removed": "Permisos quitados",
+            "owner": "Propietario",
+            "verification": "Nivel de verificación",
+            "content_filter": "Filtro de contenido",
+            "notifications": "Notificaciones predeterminadas",
+            "afk_channel": "Canal AFK",
+            "afk_timeout": "Tiempo AFK (s)",
+            "system_channel": "Canal de mensajes del sistema",
+            "icon": "Icono",
+            "banner": "Banner",
+            "description": "Descripción",
+            "archived": "Archivado",
+            "locked": "Bloqueado",
+            "start": "Comienza",
+            "location": "Lugar",
+            "status": "Estado"
+        },
+        "channel_types": {
+            "text": "Canal de texto",
+            "voice": "Canal de voz",
+            "category": "Categoría",
+            "news": "Canal de anuncios",
+            "stage_voice": "Canal de escenario",
+            "forum": "Canal de foro",
+            "media": "Canal multimedia"
         }
     },
     "mentions_cog": {

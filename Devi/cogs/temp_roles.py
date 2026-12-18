@@ -5,7 +5,7 @@ from disnake.ext import commands, tasks
 
 import i18n
 from duration_utils import parse_duration_seconds
-from logs import send_log, LogColor
+from cogs.guild_logs.logs import send_log, LogColor, LogCategory
 from discord_i18n import localized
 from db import db_cursor
 from permissions import require_permissions
@@ -99,6 +99,7 @@ class TempRolesCog(commands.Cog):
                     gid,
                     i18n.t("temp_role_cmd.log_expired_title", locale=gid),
                     color=LogColor.Member,
+                    category=LogCategory.roles,
                     fields=[
                         (i18n.t("logs_cog.fields.member", locale=gid), f"<@{record['user_id']}>"),
                         (i18n.t("logs_cog.fields.role", locale=gid), role.mention if role else str(record["role_id"])),
@@ -191,6 +192,7 @@ class TempRolesCog(commands.Cog):
             inter.guild,
             i18n.t("temp_role_cmd.log_granted_title", locale=gid),
             color=LogColor.Member,
+            category=LogCategory.roles,
             fields=[
                 (i18n.t("logs_cog.fields.member", locale=gid), f"{member.mention} ({member.id})"),
                 (i18n.t("logs_cog.fields.role", locale=gid), role.mention),

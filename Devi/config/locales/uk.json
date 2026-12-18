@@ -101,11 +101,6 @@
             "param_allow_name": "дозволити",
             "param_allow": "Дозволити адміністраторам надсилати вам приватні повідомлення через бота?"
         },
-        "set_log_channel": {
-            "description": "Встановлює канал для системи логів",
-            "param_channel": "Канал, в який будуть надсилатися логи",
-            "param_channel_name": "канал"
-        },
         "warn_role": {
             "description": "Додає/видаляє роль, яка може видавати та знімати попередження"
         },
@@ -629,6 +624,9 @@
         },
         "level_config": {
             "description": "Відкрити налаштування системи рівнів."
+        },
+        "logs": {
+            "description": "Налаштувати логи: канал логів і категорії подій"
         }
     },
     "help": {
@@ -675,7 +673,7 @@
             },
             "admin": {
                 "name": ";gear; Адміністративні",
-                "value": "• /clear\n• /set_log_channel\n• /language\n• /command_id\n• /temp_role\n• /slowmode\n• /temp_ban"
+                "value": "• /clear\n• /logs\n• /language\n• /command_id\n• /temp_role\n• /slowmode\n• /temp_ban"
             },
             "permissions": {
                 "name": ";folder; Права",
@@ -954,7 +952,31 @@
             "member_unmuted": ";volume; Учасника було розмучено",
             "command_used": ";robot; Використання команди бота",
             "bot_added": ";robot; Бота було додано на сервер",
-            "bot_removed": ";robot; Бот покинув сервер"
+            "bot_removed": ";robot; Бот покинув сервер",
+            "messages_bulk_deleted": ";trash; Повідомлення видалено масово",
+            "channel_created": ";folder; Канал створено",
+            "channel_deleted": ";trash; Канал видалено",
+            "channel_updated": ";folder; Канал змінено",
+            "role_created": ";theater_masks; Роль створено",
+            "role_deleted": ";trash; Роль видалено",
+            "role_updated": ";theater_masks; Роль змінено",
+            "server_updated": ";globe; Сервер змінено",
+            "emojis_updated": ";star; Емодзі сервера змінилися",
+            "stickers_updated": ";star; Стікери сервера змінилися",
+            "invite_created": ";inbox; Запрошення створено",
+            "invite_deleted": ";outbox; Запрошення видалено",
+            "thread_created": ";scroll; Гілку створено",
+            "thread_deleted": ";trash; Гілку видалено",
+            "thread_updated": ";scroll; Гілку змінено",
+            "event_created": ";tv; Подію заплановано",
+            "event_deleted": ";trash; Подію видалено",
+            "event_updated": ";tv; Подію змінено",
+            "giveaway_started": ";party; Розіграш розпочато",
+            "giveaway_ended": ";party; Розіграш завершено",
+            "giveaway_rerolled": ";party; Розіграш перероллено",
+            "permissions_granted": ";shield; Право бота видано",
+            "permissions_revoked": ";shield; Право бота відкликано",
+            "honeypot_triggered": ";hammer; Ханіпот упіймав учасника"
         },
         "fields": {
             "member": "Учасник",
@@ -994,7 +1016,29 @@
             "params": "Параметри",
             "server": "Сервер",
             "members_count": "Учасників",
-            "reason": "Причина"
+            "reason": "Причина",
+            "count": "Кількість",
+            "type": "Тип",
+            "category": "Категорія",
+            "name": "Назва",
+            "created_by": "Створив",
+            "changes": "Зміни",
+            "renamed": "Перейменовано",
+            "thread": "Гілка",
+            "code": "Код",
+            "inviter": "Запросив",
+            "max_uses": "Макс. використань",
+            "expires": "Спливає",
+            "temporary": "Тимчасове членство",
+            "prize": "Приз",
+            "winners_count": "Кількість переможців",
+            "winners": "Переможці",
+            "participants": "Учасники",
+            "ends": "Завершиться",
+            "host": "Організатор",
+            "target": "Кому",
+            "permission": "Право",
+            "punishment": "Покарання"
         },
         "common": {
             "unknown": "Невідомо",
@@ -1004,7 +1048,147 @@
             "message_author": "Автор повідомлення",
             "unknown_or_self": "Невідомо/сам учасник",
             "unknown_or_expired": "Невідомо/термін минув",
-            "jump_to_message": "[Перейти до повідомлення]({jump_url})"
+            "jump_to_message": "[Перейти до повідомлення]({jump_url})",
+            "yes": ";mark; так",
+            "no": ";no; ні",
+            "never": "Ніколи",
+            "unlimited": "Без обмежень"
+        },
+        "categories": {
+            "messages": {
+                "name": "Повідомлення",
+                "description": "Змінені, видалені та масово видалені повідомлення: старий текст, автор і хто видалив"
+            },
+            "voice": {
+                "name": "Голосові та сцени",
+                "description": "Вхід, вихід і перехід між голосовими каналами та сценами, початок, кінець і тема сцени"
+            },
+            "members": {
+                "name": "Учасники",
+                "description": "Учасник зайшов на сервер або вийшов, зміна нікнейма"
+            },
+            "roles": {
+                "name": "Ролі",
+                "description": "Ролі учасників, тимчасові й липкі ролі, а також створення, зміна й видалення ролей сервера"
+            },
+            "moderation": {
+                "name": "Модерація",
+                "description": "Кіки, бани, розбани, тайм-аути, тимчасові бани, спрацювання ханіпоту та /clear"
+            },
+            "warns": {
+                "name": "Попередження",
+                "description": "Видані, зняті, застарілі та завершені попередження"
+            },
+            "commands": {
+                "name": "Команди",
+                "description": "Кожна використана слеш-команда з її параметрами"
+            },
+            "music": {
+                "name": "Музика",
+                "description": "Дії музичного плеєра: додавання треків, пауза, пропуск, стоп, повтор"
+            },
+            "temp_voices": {
+                "name": "Тимчасові голосові",
+                "description": "Тимчасові голосові канали: перейменування, ліміт, замок, бани, зміна власника"
+            },
+            "channels": {
+                "name": "Канали",
+                "description": "Створення, видалення та зміна каналів: назва, тема, повільний режим, категорія й права доступу"
+            },
+            "server": {
+                "name": "Сервер",
+                "description": "Назва, іконка, банер, власник і налаштування безпеки сервера; емодзі та стікери"
+            },
+            "invites": {
+                "name": "Запрошення",
+                "description": "Створення й видалення запрошень: код, канал, автор, кількість використань і термін"
+            },
+            "threads": {
+                "name": "Гілки",
+                "description": "Створення, видалення, перейменування, архівація та блокування гілок і дописів форуму"
+            },
+            "events": {
+                "name": "Події",
+                "description": "Створення, зміна та видалення подій сервера: назва, час, місце й статус"
+            },
+            "giveaways": {
+                "name": "Розіграші",
+                "description": "Початок, завершення та реролл розіграшів, учасники й переможці"
+            },
+            "permissions": {
+                "name": "Права бота",
+                "description": "Зміни прав Devi: хто отримав або втратив доступ до функцій бота"
+            },
+            "settings": {
+                "name": "Налаштування бота",
+                "description": "Зміни налаштувань бота: канал днів народження, аватар і банер, правки на сайті-дашборді"
+            }
+        },
+        "config": {
+            "title": ";memo; Налаштування логів",
+            "subtitle": "Обери, про які події Devi писатиме в канал логів",
+            "channel_set": "> ;map; **Канал логів:** {channel}",
+            "channel_missing": "> ;warning; **Канал логів не задано**, тому нічого не записується. Натисни кнопку каналу нижче",
+            "enabled_title": ";mark; Увімкнено — {count}/{total}",
+            "disabled_title": ";no; Вимкнено — {count}/{total}",
+            "none": "тут порожньо",
+            "always_note": ";star; Зміни самих налаштувань логів записуються завжди й не вимикаються.",
+            "btn_edit": "Змінити категорії",
+            "btn_enable_all": "Увімкнути всі",
+            "btn_disable_all": "Вимкнути всі",
+            "modal_title": "Категорії логів",
+            "modal_label": "Події для запису",
+            "modal_hint": "Позначені категорії потрапляють до каналу логів",
+            "no_access": "Ти не можеш використовувати цю панель.",
+            "log_title": ";gear; Категорії логів змінено",
+            "log_enabled": "Увімкнено",
+            "log_disabled": "Вимкнено",
+            "channel_log_title": ";mark; Канал логів задано — логи з'являтимуться тут",
+            "btn_channel": "Канал логів",
+            "modal_placeholder": "Обери категорії для запису",
+            "channel_modal_title": "Канал логів",
+            "channel_modal_label": "Канал для логів",
+            "channel_modal_hint": "Залиш порожнім, щоб вимкнути логи",
+            "channel_no_access": "Я не можу надсилати ембеди в {channel}. Видай мені там **Перегляд каналу**, **Надсилання повідомлень** і **Вбудовування посилань** або обери інший канал."
+        },
+        "props": {
+            "name": "Назва",
+            "topic": "Тема",
+            "slowmode": "Повільний режим (с)",
+            "nsfw": "Вікові обмеження",
+            "category": "Категорія",
+            "bitrate": "Бітрейт",
+            "user_limit": "Ліміт учасників",
+            "overwrites": "Змінено права доступу для",
+            "color": "Колір",
+            "hoisted": "Відображається окремо",
+            "mentionable": "Можна згадувати",
+            "permissions_added": "Права додано",
+            "permissions_removed": "Права прибрано",
+            "owner": "Власник",
+            "verification": "Рівень перевірки",
+            "content_filter": "Фільтр контенту",
+            "notifications": "Сповіщення за замовчуванням",
+            "afk_channel": "AFK-канал",
+            "afk_timeout": "AFK-тайм-аут (с)",
+            "system_channel": "Канал системних повідомлень",
+            "icon": "Іконка",
+            "banner": "Банер",
+            "description": "Опис",
+            "archived": "В архіві",
+            "locked": "Заблокована",
+            "start": "Початок",
+            "location": "Місце",
+            "status": "Статус"
+        },
+        "channel_types": {
+            "text": "Текстовий канал",
+            "voice": "Голосовий канал",
+            "category": "Категорія",
+            "news": "Канал оголошень",
+            "stage_voice": "Трибуна",
+            "forum": "Форум",
+            "media": "Медіаканал"
         }
     },
     "mentions_cog": {

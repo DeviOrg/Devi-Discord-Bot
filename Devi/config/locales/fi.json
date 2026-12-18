@@ -101,11 +101,6 @@
             "param_allow_name": "salli",
             "param_allow": "Sallitko ylläpitäjien lähettää sinulle yksityisviestejä botin kautta?"
         },
-        "set_log_channel": {
-            "description": "Asettaa lokijärjestelmän kanavan",
-            "param_channel": "Kanava, johon lokit lähetetään",
-            "param_channel_name": "kanava"
-        },
         "warn_role": {
             "description": "Lisää/poistaa roolin, joka voi antaa ja poistaa varoituksia"
         },
@@ -629,6 +624,9 @@
         },
         "level_config": {
             "description": "Avaa tasojärjestelmän asetukset."
+        },
+        "logs": {
+            "description": "Määritä lokit: lokikanava ja tapahtumaluokat"
         }
     },
     "help": {
@@ -675,7 +673,7 @@
             },
             "admin": {
                 "name": ";gear; Ylläpito",
-                "value": "• /clear\n• /set_log_channel\n• /language\n• /command_id\n• /temp_role\n• /slowmode\n• /temp_ban"
+                "value": "• /clear\n• /logs\n• /language\n• /command_id\n• /temp_role\n• /slowmode\n• /temp_ban"
             },
             "permissions": {
                 "name": ";folder; Oikeudet",
@@ -954,7 +952,31 @@
             "member_unmuted": ";volume; Jäsenen mykistys poistettiin",
             "command_used": ";robot; Botin komennon käyttö",
             "bot_added": ";robot; Botti lisättiin palvelimelle",
-            "bot_removed": ";robot; Botti poistui palvelimelta"
+            "bot_removed": ";robot; Botti poistui palvelimelta",
+            "messages_bulk_deleted": ";trash; Viestejä poistettiin kerralla",
+            "channel_created": ";folder; Kanava luotiin",
+            "channel_deleted": ";trash; Kanava poistettiin",
+            "channel_updated": ";folder; Kanavaa muokattiin",
+            "role_created": ";theater_masks; Rooli luotiin",
+            "role_deleted": ";trash; Rooli poistettiin",
+            "role_updated": ";theater_masks; Roolia muokattiin",
+            "server_updated": ";globe; Palvelinta muokattiin",
+            "emojis_updated": ";star; Palvelimen emojit muuttuivat",
+            "stickers_updated": ";star; Palvelimen tarrat muuttuivat",
+            "invite_created": ";inbox; Kutsu luotiin",
+            "invite_deleted": ";outbox; Kutsu poistettiin",
+            "thread_created": ";scroll; Säie luotiin",
+            "thread_deleted": ";trash; Säie poistettiin",
+            "thread_updated": ";scroll; Säiettä muokattiin",
+            "event_created": ";tv; Tapahtuma ajastettiin",
+            "event_deleted": ";trash; Tapahtuma poistettiin",
+            "event_updated": ";tv; Tapahtumaa muokattiin",
+            "giveaway_started": ";party; Arvonta alkoi",
+            "giveaway_ended": ";party; Arvonta päättyi",
+            "giveaway_rerolled": ";party; Arvonta arvottiin uudelleen",
+            "permissions_granted": ";shield; Botin oikeus myönnettiin",
+            "permissions_revoked": ";shield; Botin oikeus poistettiin",
+            "honeypot_triggered": ";hammer; Hunajapurkki nappasi jäsenen"
         },
         "fields": {
             "member": "Jäsen",
@@ -994,7 +1016,29 @@
             "params": "Parametrit",
             "server": "Palvelin",
             "members_count": "Jäseniä",
-            "reason": "Syy"
+            "reason": "Syy",
+            "count": "Määrä",
+            "type": "Tyyppi",
+            "category": "Kategoria",
+            "name": "Nimi",
+            "created_by": "Luonut",
+            "changes": "Muutokset",
+            "renamed": "Nimetty uudelleen",
+            "thread": "Säie",
+            "code": "Koodi",
+            "inviter": "Kutsuja",
+            "max_uses": "Maks. käyttökerrat",
+            "expires": "Vanhenee",
+            "temporary": "Väliaikainen jäsenyys",
+            "prize": "Palkinto",
+            "winners_count": "Voittajien määrä",
+            "winners": "Voittajat",
+            "participants": "Osallistujat",
+            "ends": "Päättyy",
+            "host": "Järjestäjä",
+            "target": "Kohde",
+            "permission": "Oikeus",
+            "punishment": "Rangaistus"
         },
         "common": {
             "unknown": "Tuntematon",
@@ -1004,7 +1048,147 @@
             "message_author": "Viestin kirjoittaja",
             "unknown_or_self": "Tuntematon/jäsen itse",
             "unknown_or_expired": "Tuntematon/vanhentunut",
-            "jump_to_message": "[Siirry viestiin]({jump_url})"
+            "jump_to_message": "[Siirry viestiin]({jump_url})",
+            "yes": ";mark; kyllä",
+            "no": ";no; ei",
+            "never": "Ei koskaan",
+            "unlimited": "Rajaton"
+        },
+        "categories": {
+            "messages": {
+                "name": "Viestit",
+                "description": "Muokatut, poistetut ja massapoistetut viestit: vanha teksti, kirjoittaja ja poistaja"
+            },
+            "voice": {
+                "name": "Puhe- ja lavakanavat",
+                "description": "Puhe- ja lavakanaviin liittyminen, poistuminen ja vaihto sekä lavan alku, loppu ja aihe"
+            },
+            "members": {
+                "name": "Jäsenet",
+                "description": "Jäsen liittyy palvelimelle tai poistuu, lempinimen muutokset"
+            },
+            "roles": {
+                "name": "Roolit",
+                "description": "Jäsenten roolit, väliaikaiset ja tahmeat roolit sekä palvelimen roolien luonti, muokkaus ja poisto"
+            },
+            "moderation": {
+                "name": "Moderointi",
+                "description": "Potkut, porttikiellot, aikakatkaisut, väliaikaiset porttikiellot, hunajapurkin saaliit ja /clear"
+            },
+            "warns": {
+                "name": "Varoitukset",
+                "description": "Annetut, poistetut, vanhentuneet ja päättyneet varoitukset"
+            },
+            "commands": {
+                "name": "Komennot",
+                "description": "Jokainen käytetty slash-komento parametreineen"
+            },
+            "music": {
+                "name": "Musiikki",
+                "description": "Musiikkisoittimen toiminnot: kappaleet, tauko, ohitus, pysäytys, toisto"
+            },
+            "temp_voices": {
+                "name": "Väliaikaiset puhekanavat",
+                "description": "Väliaikaiset puhekanavat: nimeäminen, raja, lukitus, porttikiellot, omistajan vaihto"
+            },
+            "channels": {
+                "name": "Kanavat",
+                "description": "Luodut, poistetut ja muokatut kanavat: nimi, aihe, hidastus, kategoria ja oikeuksien ohitukset"
+            },
+            "server": {
+                "name": "Palvelin",
+                "description": "Palvelimen nimi, kuvake, banneri, omistaja ja turva-asetukset; emojit ja tarrat"
+            },
+            "invites": {
+                "name": "Kutsut",
+                "description": "Luodut tai poistetut kutsut: koodi, kanava, kutsuja, käyttökerrat ja vanheneminen"
+            },
+            "threads": {
+                "name": "Säikeet",
+                "description": "Luodut, poistetut, nimetyt uudelleen, arkistoidut tai lukitut säikeet ja foorumipostaukset"
+            },
+            "events": {
+                "name": "Tapahtumat",
+                "description": "Ajastetut tapahtumat luotu, muokattu tai poistettu: nimi, aika, paikka ja tila"
+            },
+            "giveaways": {
+                "name": "Arvonnat",
+                "description": "Arvonnat aloitettu, päättynyt ja arvottu uudelleen, osallistujat ja voittajat"
+            },
+            "permissions": {
+                "name": "Botin oikeudet",
+                "description": "Devin oikeuksien muutokset: kuka sai tai menetti pääsyn botin toimintoihin"
+            },
+            "settings": {
+                "name": "Botin asetukset",
+                "description": "Botin asetukset: syntymäpäiväkanava, avatar ja banneri, verkkopaneelin muutokset"
+            }
+        },
+        "config": {
+            "title": ";memo; Lokiasetukset",
+            "subtitle": "Valitse, mistä tapahtumista Devi kirjoittaa lokikanavalle",
+            "channel_set": "> ;map; **Lokikanava:** {channel}",
+            "channel_missing": "> ;warning; **Lokikanavaa ei ole asetettu**, joten mitään ei kirjata. Paina alla olevaa kanavapainiketta",
+            "enabled_title": ";mark; Käytössä — {count}/{total}",
+            "disabled_title": ";no; Pois käytöstä — {count}/{total}",
+            "none": "tyhjää",
+            "always_note": ";star; Itse lokiasetusten muutokset kirjataan aina, eikä niitä voi kytkeä pois.",
+            "btn_edit": "Muokkaa luokkia",
+            "btn_enable_all": "Ota kaikki käyttöön",
+            "btn_disable_all": "Poista kaikki käytöstä",
+            "modal_title": "Lokiluokat",
+            "modal_label": "Kirjattavat tapahtumat",
+            "modal_hint": "Valitut luokat kirjataan lokikanavalle",
+            "no_access": "Et voi käyttää tätä paneelia.",
+            "log_title": ";gear; Lokiluokkia muutettu",
+            "log_enabled": "Otettu käyttöön",
+            "log_disabled": "Poistettu käytöstä",
+            "channel_log_title": ";mark; Lokikanava asetettu — lokit näkyvät tästä lähtien tässä",
+            "btn_channel": "Lokikanava",
+            "modal_placeholder": "Valitse kirjattavat luokat",
+            "channel_modal_title": "Lokikanava",
+            "channel_modal_label": "Kanava lokeille",
+            "channel_modal_hint": "Jätä tyhjäksi, niin lokit menevät pois päältä",
+            "channel_no_access": "En voi lähettää upotuksia kanavalle {channel}. Anna minulle siellä **Näytä kanava**, **Lähetä viestejä** ja **Upota linkkejä** tai valitse toinen kanava."
+        },
+        "props": {
+            "name": "Nimi",
+            "topic": "Aihe",
+            "slowmode": "Hidastus (s)",
+            "nsfw": "Ikärajoitettu",
+            "category": "Kategoria",
+            "bitrate": "Bittinopeus",
+            "user_limit": "Käyttäjäraja",
+            "overwrites": "Oikeuksien ohitukset muuttuivat kohteille",
+            "color": "Väri",
+            "hoisted": "Näytetään erikseen",
+            "mentionable": "Mainittavissa",
+            "permissions_added": "Oikeuksia lisätty",
+            "permissions_removed": "Oikeuksia poistettu",
+            "owner": "Omistaja",
+            "verification": "Vahvistustaso",
+            "content_filter": "Sisältösuodatin",
+            "notifications": "Oletusilmoitukset",
+            "afk_channel": "AFK-kanava",
+            "afk_timeout": "AFK-aikakatkaisu (s)",
+            "system_channel": "Järjestelmäviestien kanava",
+            "icon": "Kuvake",
+            "banner": "Banneri",
+            "description": "Kuvaus",
+            "archived": "Arkistoitu",
+            "locked": "Lukittu",
+            "start": "Alkaa",
+            "location": "Paikka",
+            "status": "Tila"
+        },
+        "channel_types": {
+            "text": "Tekstikanava",
+            "voice": "Puhekanava",
+            "category": "Kategoria",
+            "news": "Ilmoituskanava",
+            "stage_voice": "Lavakanava",
+            "forum": "Foorumikanava",
+            "media": "Mediakanava"
         }
     },
     "mentions_cog": {
