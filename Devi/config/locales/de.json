@@ -555,24 +555,6 @@
         "sticky_roles": {
             "description": "Persistente Rollen verwalten (Rollen nach erneutem Beitritt wiederherstellen)."
         },
-        "sticky_roles_enable": {
-            "description": "Persistente Rollen auf diesem Server ein- oder ausschalten.",
-            "param_enable_name": "aktivieren",
-            "param_enable": "True - einschalten, False - ausschalten (Standard: False)."
-        },
-        "sticky_roles_add": {
-            "description": "Eine Rolle zur Liste der gespeicherten Rollen hinzufügen.",
-            "param_role_name": "rolle",
-            "param_role": "Die Rolle, die gespeichert werden soll."
-        },
-        "sticky_roles_remove": {
-            "description": "Eine Rolle aus der Liste der gespeicherten Rollen entfernen.",
-            "param_role_name": "rolle",
-            "param_role": "Die Rolle, die nicht mehr gespeichert werden soll."
-        },
-        "sticky_roles_list": {
-            "description": "Einstellungen und Liste der gespeicherten Rollen anzeigen."
-        },
         "personalization": {
             "description": "Das Profil des Bots auf diesem Server ändern (Avatar, Banner)."
         },
@@ -711,8 +693,8 @@
             },
             "sticky_roles": {
                 "name": ";theater_masks; Persistente Rollen",
-                "value": "• /sticky_roles enable\n• /sticky_roles add\n• /sticky_roles remove\n• /sticky_roles roles",
-                "additional": "**Was sind persistente Rollen?**\nVerlässt ein Mitglied den Server, merkt sich der Bot seine Rollen und gibt sie zurück, sobald das Mitglied wiederkommt.\n\n**Einrichtung**\n1. Einschalten: /sticky_roles enable\n2. Standardmäßig werden **alle** Rollen gespeichert. Um nur bestimmte zu speichern, füge sie mit /sticky_roles add hinzu. Ist die Liste wieder leer, werden alle Rollen gespeichert.\n\nDer Bot braucht die Berechtigung „Rollen verwalten“ und kann nur Rollen unterhalb seiner höchsten Rolle vergeben. Integrationsrollen und temporäre Rollen werden nie wiederhergestellt."
+                "value": "• /sticky_roles",
+                "additional": "**Was sind persistente Rollen?**\nVerlässt ein Mitglied den Server, merkt sich der Bot seine Rollen und gibt sie zurück, sobald das Mitglied wiederkommt.\n\n**Einrichtung**\nÖffne das Panel: /sticky_roles\n• Mit der Schaltfläche „Aktivieren“ schaltest du die Funktion ein.\n• Standardmäßig werden **alle** Rollen gespeichert. Um nur bestimmte zu speichern, wähle sie im Menü aus: Wählst du eine Rolle der Liste erneut aus, wird sie entfernt. Ist die Liste leer, werden alle Rollen gespeichert.\n• Die Modus-Schaltfläche wechselt zwischen „nur ausgewählte“ und „alle außer den ausgewählten“: Im zweiten Modus enthält die Liste Rollen, die **nicht** gespeichert werden sollen. Jeder Modus hat seine eigene Liste.\n\nDer Bot braucht die Berechtigung „Rollen verwalten“ und kann nur Rollen unterhalb seiner höchsten Rolle vergeben. Integrationsrollen und temporäre Rollen werden nie wiederhergestellt."
             },
             "personalization": {
                 "name": ";pencil; Bot-Profil",
@@ -1700,29 +1682,52 @@
         }
     },
     "sticky_roles_cog": {
-        "enabled": ";mark; Persistente Rollen sind aktiviert.",
-        "disabled": ";mark; Persistente Rollen sind deaktiviert. Gespeicherte Rollen ehemaliger Mitglieder wurden gelöscht.",
-        "bot_missing_manage_roles": ";warning; Dem Bot fehlt die Berechtigung „Rollen verwalten“, daher kann er noch keine Rollen wiederherstellen.",
-        "role_not_allowed": ";no; Diese Rolle kann nicht gespeichert werden (@everyone und Integrationsrollen werden nicht unterstützt).",
-        "role_too_high_for_bot": ";no; Der Bot kann {role} nicht zurückgeben: Die Rolle liegt nicht unter seiner höchsten Rolle.",
-        "already_in_list": ";no; {role} ist bereits in der Liste.",
-        "role_added": ";mark; {role} wurde zur Liste hinzugefügt.",
-        "not_in_list": ";no; {role} ist nicht in der Liste.",
-        "role_removed": ";mark; {role} wurde aus der Liste entfernt.",
-        "list_now_empty": ";warning; Die Liste ist jetzt leer, daher werden **alle** Rollen gespeichert.",
-        "list_title": ";theater_masks; Persistente Rollen",
-        "field_status": "Status",
-        "field_roles": "Gespeicherte Rollen",
-        "status_on": "Aktiviert",
-        "status_off": "Deaktiviert",
-        "mode_all": "Alle Rollen werden gespeichert (die Liste ist leer).",
-        "unknown_role": "unbekannte Rolle",
-        "footer_unassignable": "⚠️ — der Bot kann diese Rolle nicht vergeben (sie liegt nicht unter seiner höchsten Rolle oder „Rollen verwalten“ fehlt).",
         "audit_reason": "Persistente Rollen: Mitglied ist zurückgekehrt",
+        "config": {
+            "title": ";theater_masks; Persistente Rollen",
+            "subtitle": "Der Bot merkt sich die Rollen eines Mitglieds beim Verlassen und gibt sie beim Wiedereintritt zurück.",
+            "status_on": ";mark; **Aktiviert**",
+            "status_off": ";no; **Deaktiviert**",
+            "saved_count": "Warten auf Rückkehr: **{count}**",
+            "mode_all": "**Modus:** **alle** Rollen werden gespeichert (die Liste ist leer)",
+            "mode_list": "**Modus:** nur ausgewählte Rollen ({count}/{max})",
+            "roles_title": "Gespeicherte Rollen",
+            "hint": "Wähle unten eine Rolle aus: Sie wird zur Liste hinzugefügt oder entfernt, falls sie schon darin ist.",
+            "retention_days": "Rollen werden {days} Tage nach dem Verlassen gespeichert.",
+            "retention_forever": "Rollen werden gespeichert, bis das Mitglied zurückkehrt.",
+            "unknown_role": "unbekannte Rolle",
+            "footer_unassignable": "⚠️ — der Bot kann diese Rolle nicht vergeben (sie liegt nicht unter seiner höchsten Rolle oder „Rollen verwalten“ fehlt).",
+            "warn_no_manage_roles": ";warning; Dem Bot fehlt die Berechtigung „Rollen verwalten“, daher stellt er keine Rollen wieder her.",
+            "btn_enable": "Aktivieren",
+            "btn_disable": "Deaktivieren",
+            "btn_confirm_disable": "Ja, deaktivieren",
+            "btn_cancel": "Abbrechen",
+            "btn_clear": "Alle Rollen speichern",
+            "ph_roles": "Rolle zur Liste hinzufügen oder entfernen",
+            "confirm_disable": ";warning; Beim Deaktivieren werden die gespeicherten Rollen von {count} ehemaligen Mitgliedern gelöscht. Bestätige, um fortzufahren.",
+            "no_access": "Du kannst dieses Panel nicht verwenden.",
+            "role_added": ";mark; {role} wurde zur Liste hinzugefügt.",
+            "role_removed": ";mark; {role} wurde aus der Liste entfernt.",
+            "role_not_allowed": ";no; Diese Rolle kann nicht gespeichert werden (@everyone und Integrationsrollen werden nicht unterstützt).",
+            "role_too_high": ";no; Der Bot kann {role} nicht zurückgeben: Die Rolle liegt nicht unter seiner höchsten Rolle.",
+            "list_full": ";no; Die Liste kann höchstens {max} Rollen enthalten.",
+            "list_now_empty": ";warning; Die Liste ist jetzt leer, daher werden **alle** Rollen gespeichert.",
+            "mode_include_name": "nur ausgewählte",
+            "mode_exclude_name": "alle außer den ausgewählten",
+            "btn_mode": "Modus: {mode}",
+            "btn_clear_excluded": "Ausnahmen leeren",
+            "mode_exclude_all": "**Modus:** **alle** Rollen werden gespeichert (die Ausnahmeliste ist leer)",
+            "mode_exclude_list": "**Modus:** alle Rollen **außer** den ausgewählten ({count}/{max})",
+            "roles_title_exclude": "Ausgenommene Rollen",
+            "hint_exclude": "Wähle unten eine Rolle aus: Sie wird zu den Ausnahmen hinzugefügt oder entfernt, falls sie schon darin ist.",
+            "role_never_kept": ";no; Diese Rolle wird ohnehin nie gespeichert (@everyone und Integrationsrollen werden nicht unterstützt)."
+        },
         "logs": {
             "restored_title": ";theater_masks; Rollen wiederhergestellt",
             "failed_title": ";warning; Rollen konnten nicht wiederhergestellt werden",
-            "no_manage_roles": "Dem Bot fehlt die Berechtigung „Rollen verwalten“."
+            "no_manage_roles": "Dem Bot fehlt die Berechtigung „Rollen verwalten“.",
+            "config_title": ";theater_masks; Einstellungen der persistenten Rollen geändert",
+            "config_changes": "Änderungen"
         }
     },
     "welcome_cog": {

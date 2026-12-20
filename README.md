@@ -521,27 +521,27 @@ To add a category, extend `LogCategory`, `CATEGORY_EMOJI` (a name from `assets/e
 
 Enable it by setting `DASHBOARD_API_TOKEN` (24+ characters) in `config/.env`; use the same value as `BOT_API_TOKEN` on the site. The API has no TLS and no rate limiting — keep it on `127.0.0.1` or a private network.
 
-| Method and path                                                 | Description                                                                             |
-|-----------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| `POST /v1/access`                                               | Which of the given guilds have the bot and which sections the user may open             |
-| `GET /v1/guilds/{id}`                                           | Settings, channels, roles and limits of one guild                                       |
-| `PUT /v1/guilds/{id}/log-channel`                               | Set or clear the log channel                                                            |
-| `PUT /v1/guilds/{id}/log-categories`                            | Replace the list of enabled log categories (`{"enabled": ["messages", ...]}`)           |
-| `PUT /v1/guilds/{id}/birthday-channel`                          | Set or clear the birthday channel                                                       |
-| `PUT /v1/guilds/{id}/temp-voice`                                | Set or clear the lobby channel, category and name template                              |
-| `PUT /v1/guilds/{id}/honeypot`                                  | Set or clear the honeypot channel and its punishment and duration                       |
-| `PUT /v1/guilds/{id}/sticky-roles`                              | Turn sticky roles on/off and replace the role list (`enabled`, `role_ids`)              |
-| `PUT /v1/guilds/{id}/levels`                                    | Save all level system settings at once (switches, XP, formula, both blacklists)         |
-| `POST /v1/guilds/{id}/levels/formula`                           | Check a formula without saving it and get a preview (`formula`)                         |
-| `PUT /v1/guilds/{id}/levels/rewards`, `POST .../rewards/delete` | Create / replace and delete the reward of a goal (`kind`, `threshold`, roles)           |
-| `GET /v1/guilds/{id}/levels/leaderboard?sort=&page=`            | One page of the ranking (`sort`: `level` or `voice`)                                    |
-| `GET/POST /v1/guilds/{id}/levels/member`                        | A member's level card data / set their level or XP inside the level (`action`, `value`) |
-| `PUT /v1/guilds/{id}/personalization/{avatar\|banner}`          | Upload the bot's avatar/banner for the server (`multipart/form-data`, file in `image`)  |
-| `POST /v1/guilds/{id}/personalization-reset`                    | Reset the avatar and/or banner (`target`: `avatar`, `banner` or `all`)                  |
-| `PUT /v1/guilds/{id}/language`                                  | Set the server language (`locale`)                                                      |
-| `PATCH /v1/guilds/{id}/permissions`                             | Set permission masks for the server, roles, channels and users                          |
-| `GET /v1/guilds/{id}/members?q=`                                | Search members by name or id (sections Permissions and Levels)                          |
-| `POST/PUT /v1/guilds/{id}/triggers`, `POST .../triggers/delete` | Create, edit and delete triggers                                                        |
+| Method and path                                                 | Description                                                                                                            |
+|-----------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| `POST /v1/access`                                               | Which of the given guilds have the bot and which sections the user may open                                            |
+| `GET /v1/guilds/{id}`                                           | Settings, channels, roles and limits of one guild                                                                      |
+| `PUT /v1/guilds/{id}/log-channel`                               | Set or clear the log channel                                                                                           |
+| `PUT /v1/guilds/{id}/log-categories`                            | Replace the list of enabled log categories (`{"enabled": ["messages", ...]}`)                                          |
+| `PUT /v1/guilds/{id}/birthday-channel`                          | Set or clear the birthday channel                                                                                      |
+| `PUT /v1/guilds/{id}/temp-voice`                                | Set or clear the lobby channel, category and name template                                                             |
+| `PUT /v1/guilds/{id}/honeypot`                                  | Set or clear the honeypot channel and its punishment and duration                                                      |
+| `PUT /v1/guilds/{id}/sticky-roles`                              | Turn sticky roles on/off, set the mode and replace the role lists (`enabled`, `mode`, `role_ids`, `excluded_role_ids`) |
+| `PUT /v1/guilds/{id}/levels`                                    | Save all level system settings at once (switches, XP, formula, both blacklists)                                        |
+| `POST /v1/guilds/{id}/levels/formula`                           | Check a formula without saving it and get a preview (`formula`)                                                        |
+| `PUT /v1/guilds/{id}/levels/rewards`, `POST .../rewards/delete` | Create / replace and delete the reward of a goal (`kind`, `threshold`, roles)                                          |
+| `GET /v1/guilds/{id}/levels/leaderboard?sort=&page=`            | One page of the ranking (`sort`: `level` or `voice`)                                                                   |
+| `GET/POST /v1/guilds/{id}/levels/member`                        | A member's level card data / set their level or XP inside the level (`action`, `value`)                                |
+| `PUT /v1/guilds/{id}/personalization/{avatar\|banner}`          | Upload the bot's avatar/banner for the server (`multipart/form-data`, file in `image`)                                 |
+| `POST /v1/guilds/{id}/personalization-reset`                    | Reset the avatar and/or banner (`target`: `avatar`, `banner` or `all`)                                                 |
+| `PUT /v1/guilds/{id}/language`                                  | Set the server language (`locale`)                                                                                     |
+| `PATCH /v1/guilds/{id}/permissions`                             | Set permission masks for the server, roles, channels and users                                                         |
+| `GET /v1/guilds/{id}/members?q=`                                | Search members by name or id (sections Permissions and Levels)                                                         |
+| `POST/PUT /v1/guilds/{id}/triggers`, `POST .../triggers/delete` | Create, edit and delete triggers                                                                                       |
 
 All requests need `Authorization: Bearer <token>` and `X-Discord-User-Id`. Snowflake ids are strings.
 

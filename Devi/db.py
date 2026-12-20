@@ -335,6 +335,14 @@ CREATE TABLE IF NOT EXISTS sticky_roles_list (
     PRIMARY KEY (guild_id, role_id)
 );
 
+CREATE TABLE IF NOT EXISTS sticky_roles_excluded (
+    guild_id BIGINT NOT NULL,
+    role_id BIGINT NOT NULL,
+    PRIMARY KEY (guild_id, role_id)
+);
+ALTER TABLE sticky_roles_config ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'include'
+    CHECK (mode IN ('include', 'exclude'));
+
 CREATE TABLE IF NOT EXISTS sticky_roles_saved (
     guild_id BIGINT NOT NULL,
     user_id BIGINT NOT NULL,
@@ -379,7 +387,6 @@ CREATE TABLE IF NOT EXISTS level_users (
     voice_minutes BIGINT NOT NULL DEFAULT 0,
     PRIMARY KEY (guild_id, user_id)
 );
-ALTER TABLE level_users ADD COLUMN IF NOT EXISTS voice_minutes BIGINT NOT NULL DEFAULT 0;
 CREATE INDEX IF NOT EXISTS idx_level_users_rank ON level_users(guild_id, xp DESC);
 CREATE INDEX IF NOT EXISTS idx_level_users_voice ON level_users(guild_id, voice_minutes DESC);
 

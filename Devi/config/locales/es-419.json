@@ -555,24 +555,6 @@
         "sticky_roles": {
             "description": "Administra los roles persistentes (restaura los roles cuando un miembro vuelve a entrar)."
         },
-        "sticky_roles_enable": {
-            "description": "Activa o desactiva los roles persistentes en este servidor.",
-            "param_enable_name": "activar",
-            "param_enable": "True: activar, False: desactivar (por defecto: False)."
-        },
-        "sticky_roles_add": {
-            "description": "Agrega un rol a la lista de roles que se conservan.",
-            "param_role_name": "rol",
-            "param_role": "El rol que se conservará."
-        },
-        "sticky_roles_remove": {
-            "description": "Quita un rol de la lista de roles que se conservan.",
-            "param_role_name": "rol",
-            "param_role": "El rol que ya no se conservará."
-        },
-        "sticky_roles_list": {
-            "description": "Muestra la configuración y la lista de roles que se conservan."
-        },
         "personalization": {
             "description": "Cambia el perfil del bot en este servidor (avatar, banner)."
         },
@@ -712,8 +694,8 @@
             },
             "sticky_roles": {
                 "name": ";theater_masks; Roles persistentes",
-                "value": "• /sticky_roles enable\n• /sticky_roles add\n• /sticky_roles remove\n• /sticky_roles roles",
-                "additional": "**¿Qué son los roles persistentes?**\nCuando un miembro sale del servidor, el bot recuerda sus roles y se los devuelve cuando vuelve a entrar.\n\n**¿Cómo configurarlo?**\n1. Actívalo: /sticky_roles enable\n2. Por defecto se conservan **todos** los roles. Para conservar solo algunos, agrégalos con /sticky_roles add. Cuando la lista vuelva a estar vacía, se conservan todos.\n\nEl bot necesita el permiso «Administrar roles» y solo puede dar roles por debajo de su rol más alto. Los roles de integraciones y los roles temporales nunca se restauran."
+                "value": "• /sticky_roles",
+                "additional": "**¿Qué son los roles persistentes?**\nCuando un miembro sale del servidor, el bot recuerda sus roles y se los devuelve cuando vuelve a entrar.\n\n**¿Cómo configurarlo?**\nAbre el panel: /sticky_roles\n• El botón «Activar» enciende la función.\n• Por defecto se conservan **todos** los roles. Para conservar solo algunos, elígelos en el menú: volver a elegir un rol de la lista lo quita. Cuando la lista queda vacía, se conservan todos.\n• El botón de modo alterna entre «solo los seleccionados» y «todos menos los seleccionados»: en el segundo, la lista contiene los roles que **no** se deben conservar. Cada modo tiene su propia lista.\n\nEl bot necesita el permiso «Administrar roles» y solo puede dar roles por debajo de su rol más alto. Los roles de integraciones y los roles temporales nunca se restauran."
             },
             "personalization": {
                 "name": ";pencil; Perfil del bot",
@@ -1701,29 +1683,52 @@
         }
     },
     "sticky_roles_cog": {
-        "enabled": ";mark; Los roles persistentes están activados.",
-        "disabled": ";mark; Los roles persistentes están desactivados. Se eliminaron los roles guardados de antiguos miembros.",
-        "bot_missing_manage_roles": ";warning; El bot no tiene el permiso «Administrar roles», así que todavía no puede restaurar roles.",
-        "role_not_allowed": ";no; Este rol no se puede conservar (@everyone y los roles de integraciones no son compatibles).",
-        "role_too_high_for_bot": ";no; El bot no puede devolver {role}: no está por debajo de su rol más alto.",
-        "already_in_list": ";no; {role} ya está en la lista.",
-        "role_added": ";mark; {role} se agregó a la lista.",
-        "not_in_list": ";no; {role} no está en la lista.",
-        "role_removed": ";mark; {role} se quitó de la lista.",
-        "list_now_empty": ";warning; La lista quedó vacía, así que se conservan **todos** los roles.",
-        "list_title": ";theater_masks; Roles persistentes",
-        "field_status": "Estado",
-        "field_roles": "Roles que se conservan",
-        "status_on": "Activado",
-        "status_off": "Desactivado",
-        "mode_all": "Se conservan todos los roles (la lista está vacía).",
-        "unknown_role": "rol desconocido",
-        "footer_unassignable": "⚠️ — el bot no puede dar este rol (no está por debajo de su rol más alto o falta «Administrar roles»).",
         "audit_reason": "Roles persistentes: el miembro volvió",
+        "config": {
+            "title": ";theater_masks; Roles persistentes",
+            "subtitle": "El bot recuerda los roles de un miembro cuando se va y se los devuelve cuando vuelve a entrar.",
+            "status_on": ";mark; **Activado**",
+            "status_off": ";no; **Desactivado**",
+            "saved_count": "Esperando volver: **{count}**",
+            "mode_all": "**Modo:** se conservan **todos** los roles (la lista está vacía)",
+            "mode_list": "**Modo:** solo los roles seleccionados ({count}/{max})",
+            "roles_title": "Roles conservados",
+            "hint": "Elige un rol en el menú de abajo: se agrega a la lista o, si ya está, se quita.",
+            "retention_days": "Los roles se guardan {days} días después de que el miembro se va.",
+            "retention_forever": "Los roles se guardan hasta que el miembro vuelva.",
+            "unknown_role": "rol desconocido",
+            "footer_unassignable": "⚠️ — el bot no puede dar este rol (no está por debajo de su rol más alto o falta «Administrar roles»).",
+            "warn_no_manage_roles": ";warning; El bot no tiene el permiso «Administrar roles», así que no restaurará roles.",
+            "btn_enable": "Activar",
+            "btn_disable": "Desactivar",
+            "btn_confirm_disable": "Sí, desactivar",
+            "btn_cancel": "Cancelar",
+            "btn_clear": "Conservar todos los roles",
+            "ph_roles": "Agregar o quitar un rol de la lista",
+            "confirm_disable": ";warning; Al desactivar se borrarán los roles guardados de {count} exmiembros. Confirma para continuar.",
+            "no_access": "No puedes usar este panel.",
+            "role_added": ";mark; {role} se agregó a la lista.",
+            "role_removed": ";mark; {role} se quitó de la lista.",
+            "role_not_allowed": ";no; Este rol no se puede conservar (@everyone y los roles de integraciones no son compatibles).",
+            "role_too_high": ";no; El bot no puede devolver {role}: no está por debajo de su rol más alto.",
+            "list_full": ";no; La lista no puede tener más de {max} roles.",
+            "list_now_empty": ";warning; La lista quedó vacía, así que se conservan **todos** los roles.",
+            "mode_include_name": "solo los seleccionados",
+            "mode_exclude_name": "todos menos los seleccionados",
+            "btn_mode": "Modo: {mode}",
+            "btn_clear_excluded": "Borrar excepciones",
+            "mode_exclude_all": "**Modo:** se conservan **todos** los roles (la lista de excepciones está vacía)",
+            "mode_exclude_list": "**Modo:** todos los roles **menos** los seleccionados ({count}/{max})",
+            "roles_title_exclude": "Roles excluidos",
+            "hint_exclude": "Elige un rol en el menú de abajo: se agrega a las excepciones o, si ya está, se quita.",
+            "role_never_kept": ";no; Este rol no se conserva de todos modos (@everyone y los roles de integraciones no son compatibles)."
+        },
         "logs": {
             "restored_title": ";theater_masks; Roles restaurados",
             "failed_title": ";warning; No se pudieron restaurar los roles",
-            "no_manage_roles": "El bot no tiene el permiso «Administrar roles»."
+            "no_manage_roles": "El bot no tiene el permiso «Administrar roles».",
+            "config_title": ";theater_masks; Configuración de roles persistentes modificada",
+            "config_changes": "Cambios"
         }
     },
     "welcome_cog": {

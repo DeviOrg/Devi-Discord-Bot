@@ -37,36 +37,47 @@ from aiohttp import web
 from disnake import ChannelType
 from disnake.ext import commands
 
-import i18n
-import permissions
 from cogs.birthdays import (
     BIRTHDAY_CHECK_HOUR_UTC,
     get_birthday_channel,
     remove_birthday_channel,
     set_birthday_channel,
 )
-from cogs.honeypots import DEFAULT_TIMEOUT as HONEYPOT_DEFAULT_TIMEOUT
-from cogs.honeypots import MAX_TIMEOUT as HONEYPOT_MAX_TIMEOUT
-from cogs.honeypots import PunishmentType
-from cogs.levels.formula import MAX_FORMULA_LENGTH as LEVELS_MAX_FORMULA
-from cogs.levels.formula import MAX_LEVEL as LEVELS_MAX_LEVEL
-from cogs.levels.formula import FormulaError
-from cogs.levels.levels import LEADERBOARD_PAGE_SIZE as LEVELS_PAGE_SIZE
-from cogs.levels.levels import REWARD_KINDS as LEVELS_REWARD_KINDS
-from cogs.levels.levels import LevelsError
-from cogs.permissions_commands import ALL_PERMISSIONS, describe_permissions
-from cogs.personalization import FIELDS as PERSONALIZATION_FIELDS
-from cogs.personalization import MAX_FILE_SIZE as PERSONALIZATION_MAX_FILE_SIZE
-from cogs.personalization import RESET_TARGETS as PERSONALIZATION_RESET_TARGETS
-from cogs.personalization import SOURCE_DASHBOARD, PersonalizationError
-from cogs.temp_voices import DEFAULT_NAME_TEMPLATE, get_guild_config, set_guild_config
-from cogs.triggers import save_triggers
-from db import db_cursor
-from localization import get_localization, set_localization
+from cogs.honeypots import (
+    PunishmentType,
+    DEFAULT_TIMEOUT as HONEYPOT_DEFAULT_TIMEOUT,
+    MAX_TIMEOUT as HONEYPOT_MAX_TIMEOUT
+)
+from cogs.levels.formula import (
+    FormulaError,
+    MAX_FORMULA_LENGTH as LEVELS_MAX_FORMULA,
+    MAX_LEVEL as LEVELS_MAX_LEVEL
+)
+from cogs.levels.levels import (
+    LevelsError,
+    LEADERBOARD_PAGE_SIZE as LEVELS_PAGE_SIZE,
+    REWARD_KINDS as LEVELS_REWARD_KINDS
+)
+from cogs.personalization import (
+    SOURCE_DASHBOARD,
+    PersonalizationError,
+    FIELDS as PERSONALIZATION_FIELDS,
+    MAX_FILE_SIZE as PERSONALIZATION_MAX_FILE_SIZE,
+    RESET_TARGETS as PERSONALIZATION_RESET_TARGETS
+)
 from cogs.guild_logs.logs import (
     CATEGORY_ORDER, LogCategory, category_emoji, LogColor, get_enabled_categories, get_log_channel_id, remove_log_channel,
     send_log, set_enabled_categories, set_log_channel_id,
 )
+
+from cogs.permissions_commands import ALL_PERMISSIONS, describe_permissions
+from cogs.temp_voices import DEFAULT_NAME_TEMPLATE, get_guild_config, set_guild_config
+from cogs.triggers import save_triggers
+
+import i18n
+import permissions
+from db import db_cursor
+from localization import get_localization, set_localization
 from paths import env_var, env_int
 from permissions import Permission, PermissionCheckType, has_permissions
 
@@ -458,7 +469,9 @@ def _serialize_sticky_roles(guild, cog) -> dict:
     me = guild.me
     return {
         "enabled": cog.is_enabled(guild.id),
-        "role_ids": [str(role_id) for role_id in cog.get_roles(guild.id)],  # empty = every role is remembered
+        "mode": cog.get_mode(guild.id),  # "include": only role_ids are kept; "exclude": everything but excluded_role_ids
+        "role_ids": [str(role_id) for role_id in cog.get_roles(guild.id, "include")],  # empty = every role is remembered
+        "excluded_role_ids": [str(role_id) for role_id in cog.get_roles(guild.id, "exclude")],
         "max_roles": MAX_STICKY_ROLES,
         "bot_can_manage": bool(me and me.guild_permissions.manage_roles),
     }
@@ -811,24 +824,43 @@ class DashboardApi:
 
         enabled = body.get("enabled")
         raw_roles = body.get("role_ids", [])
+        mode = body.get("mode")
+        raw_excluded = body.get("excluded_role_ids")
+
         if not isinstance(enabled, bool) or not isinstance(raw_roles, list) or len(raw_roles) > MAX_STICKY_ROLES:
+            raise ApiError(400, "invalid_body")
+        if mode and mode not in ("include", "exclude"):
+            raise ApiError(400, "invalid_body")
+        if raw_excluded and (not isinstance(raw_excluded, list) or len(raw_excluded) > MAX_STICKY_ROLES):
             raise ApiError(400, "invalid_body")
 
         role_ids: list[int] = []
         for raw in raw_roles:
             role = guild.get_role(_parse_id(raw, code="invalid_role"))
-            # Same rules as /sticky_roles add: never @everyone, integration roles or roles above the bot.
+            # Same rules as the /sticky_roles panel: never @everyone, integration roles or roles above the bot.
             # A role that is already listed may be kept even if it became unassignable since.
-            keep = role is not None and role.id in cog.get_roles(guild.id)
+            keep = role is not None and role.id in cog.get_roles(guild.id, "include")
             if role is None or role.is_default() or role.managed or not (keep or _can_assign(guild, role)):
                 raise ApiError(400, "invalid_role")
             if role.id not in role_ids:
                 role_ids.append(role.id)
 
-        cog.configure(guild.id, enabled, role_ids)
+        excluded_ids: list[int] | None = None
+        if raw_excluded is not None:
+            excluded_ids = []
+            for raw in raw_excluded:
+                role = guild.get_role(_parse_id(raw, code="invalid_role"))
+                if role is None or role.is_default() or role.managed:
+                    raise ApiError(400, "invalid_role")
+                if role.id not in excluded_ids:
+                    excluded_ids.append(role.id)
 
-        details = ("✅ " if enabled else "⛔ ") + (
-            " ".join(f"<@&{role_id}>" for role_id in role_ids) if role_ids else "—"
+        cog.configure(guild.id, enabled, role_ids, mode=mode, excluded_ids=excluded_ids)
+
+        active = cog.get_mode(guild.id)
+        active_ids = cog.get_roles(guild.id, active)
+        details = ("✅ " if enabled else "⛔ ") + ("🚫 " if active == "exclude" else "") + (
+            " ".join(f"<@&{role_id}>" for role_id in active_ids) if active_ids else "—"
         )
         await self.audit(guild, member, "sticky_roles", details)
         return web.json_response(_serialize_sticky_roles(guild, cog))

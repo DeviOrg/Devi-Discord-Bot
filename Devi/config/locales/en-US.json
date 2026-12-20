@@ -555,24 +555,6 @@
         "sticky_roles": {
             "description": "Manage sticky roles (restore roles after a member rejoins)."
         },
-        "sticky_roles_enable": {
-            "description": "Turn sticky roles on or off for this server.",
-            "param_enable_name": "enable",
-            "param_enable": "True - turn on, False - turn off (default: False)."
-        },
-        "sticky_roles_add": {
-            "description": "Add a role to the list of roles that are kept.",
-            "param_role_name": "role",
-            "param_role": "The role to keep."
-        },
-        "sticky_roles_remove": {
-            "description": "Remove a role from the list of kept roles.",
-            "param_role_name": "role",
-            "param_role": "The role to stop keeping."
-        },
-        "sticky_roles_list": {
-            "description": "Show the sticky roles settings and the list of kept roles."
-        },
         "personalization": {
             "description": "Change the bot's profile on this server (avatar, banner)."
         },
@@ -712,8 +694,8 @@
             },
             "sticky_roles": {
                 "name": ";theater_masks; Sticky roles",
-                "value": "• /sticky_roles enable\n• /sticky_roles add\n• /sticky_roles remove\n• /sticky_roles roles",
-                "additional": "**What are sticky roles?**\nWhen a member leaves the server, the bot remembers their roles and gives them back when the member returns.\n\n**How to set up?**\n1. Turn it on: /sticky_roles enable\n2. By default **all** roles are kept. To keep only some, add them with /sticky_roles add. Once the list is empty again, all roles are kept.\n\nThe bot needs the Manage Roles permission and can only give roles below its own top role. Integration roles and temporary roles are never restored."
+                "value": "• /sticky_roles",
+                "additional": "**What are sticky roles?**\nWhen a member leaves the server, the bot remembers their roles and gives them back when the member returns.\n\n**How to set up?**\nOpen the panel: /sticky_roles\n• The \"Enable\" button turns it on.\n• By default **all** roles are kept. To keep only some, pick them in the menu: picking a listed role again removes it. Once the list is empty, all roles are kept.\n• The mode button switches between \"only the selected\" and \"all except the selected\": in the second mode the list holds roles that should **not** be kept. Each mode has its own list.\n\nThe bot needs the Manage Roles permission and can only give roles below its own top role. Integration roles and temporary roles are never restored."
             },
             "personalization": {
                 "name": ";pencil; Bot profile",
@@ -1701,29 +1683,52 @@
         }
     },
     "sticky_roles_cog": {
-        "enabled": ";mark; Sticky roles are enabled.",
-        "disabled": ";mark; Sticky roles are disabled. Saved roles of former members were deleted.",
-        "bot_missing_manage_roles": ";warning; The bot does not have the Manage Roles permission, so it cannot restore roles yet.",
-        "role_not_allowed": ";no; This role cannot be kept (@everyone and integration roles are not supported).",
-        "role_too_high_for_bot": ";no; The bot cannot give {role} back: it is not below the bot's top role.",
-        "already_in_list": ";no; {role} is already in the list.",
-        "role_added": ";mark; {role} added to the list.",
-        "not_in_list": ";no; {role} is not in the list.",
-        "role_removed": ";mark; {role} removed from the list.",
-        "list_now_empty": ";warning; The list is empty now, so **all** roles are kept.",
-        "list_title": ";theater_masks; Sticky roles",
-        "field_status": "Status",
-        "field_roles": "Kept roles",
-        "status_on": "Enabled",
-        "status_off": "Disabled",
-        "mode_all": "All roles are kept (the list is empty).",
-        "unknown_role": "unknown role",
-        "footer_unassignable": "⚠️ — the bot cannot give this role (it is not below the bot's top role, or Manage Roles is missing).",
         "audit_reason": "Sticky roles: member returned",
+        "config": {
+            "title": ";theater_masks; Sticky roles",
+            "subtitle": "The bot remembers a member's roles when they leave and gives them back when they return.",
+            "status_on": ";mark; **Enabled**",
+            "status_off": ";no; **Disabled**",
+            "saved_count": "Waiting to return: **{count}**",
+            "mode_all": "**Mode:** **all** roles are kept (the list is empty)",
+            "mode_list": "**Mode:** only the selected roles ({count}/{max})",
+            "roles_title": "Kept roles",
+            "hint": "Pick a role in the menu below: it is added to the list, or removed if it is already there.",
+            "retention_days": "Roles are stored for {days} days after a member leaves.",
+            "retention_forever": "Roles are stored until the member returns.",
+            "unknown_role": "unknown role",
+            "footer_unassignable": "⚠️ — the bot cannot give this role (it is not below the bot's top role, or Manage Roles is missing).",
+            "warn_no_manage_roles": ";warning; The bot does not have the Manage Roles permission, so it will not restore roles.",
+            "btn_enable": "Enable",
+            "btn_disable": "Disable",
+            "btn_confirm_disable": "Yes, disable",
+            "btn_cancel": "Cancel",
+            "btn_clear": "Keep all roles",
+            "ph_roles": "Add or remove a role from the list",
+            "confirm_disable": ";warning; Disabling deletes the saved roles of {count} former members. Confirm to continue.",
+            "no_access": "You can't use this panel.",
+            "role_added": ";mark; {role} added to the list.",
+            "role_removed": ";mark; {role} removed from the list.",
+            "role_not_allowed": ";no; This role cannot be kept (@everyone and integration roles are not supported).",
+            "role_too_high": ";no; The bot cannot give {role} back: it is not below the bot's top role.",
+            "list_full": ";no; The list cannot hold more than {max} roles.",
+            "list_now_empty": ";warning; The list is empty now, so **all** roles are kept.",
+            "mode_include_name": "only the selected",
+            "mode_exclude_name": "all except the selected",
+            "btn_mode": "Mode: {mode}",
+            "btn_clear_excluded": "Clear exclusions",
+            "mode_exclude_all": "**Mode:** **all** roles are kept (the exclusion list is empty)",
+            "mode_exclude_list": "**Mode:** all roles **except** the selected ({count}/{max})",
+            "roles_title_exclude": "Excluded roles",
+            "hint_exclude": "Pick a role in the menu below: it is added to the exclusions, or removed if it is already there.",
+            "role_never_kept": ";no; This role is never kept anyway (@everyone and integration roles are not supported)."
+        },
         "logs": {
             "restored_title": ";theater_masks; Sticky roles restored",
             "failed_title": ";warning; Sticky roles could not be restored",
-            "no_manage_roles": "The bot does not have the Manage Roles permission."
+            "no_manage_roles": "The bot does not have the Manage Roles permission.",
+            "config_title": ";theater_masks; Sticky roles settings changed",
+            "config_changes": "Changes"
         }
     },
     "welcome_cog": {

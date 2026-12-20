@@ -555,24 +555,6 @@
         "sticky_roles": {
             "description": "Hallitse säilyviä rooleja (palauta roolit, kun jäsen liittyy uudelleen)."
         },
-        "sticky_roles_enable": {
-            "description": "Ota säilyvät roolit käyttöön tai pois käytöstä tällä palvelimella.",
-            "param_enable_name": "käytössä",
-            "param_enable": "True - käyttöön, False - pois käytöstä (oletus: False)."
-        },
-        "sticky_roles_add": {
-            "description": "Lisää rooli säilytettävien roolien luetteloon.",
-            "param_role_name": "rooli",
-            "param_role": "Rooli, joka säilytetään."
-        },
-        "sticky_roles_remove": {
-            "description": "Poista rooli säilytettävien roolien luettelosta.",
-            "param_role_name": "rooli",
-            "param_role": "Rooli, jota ei enää säilytetä."
-        },
-        "sticky_roles_list": {
-            "description": "Näytä säilyvien roolien asetukset ja luettelo."
-        },
         "personalization": {
             "description": "Muuta botin profiilia tällä palvelimella (avatar, banneri)."
         },
@@ -712,8 +694,8 @@
             },
             "sticky_roles": {
                 "name": ";theater_masks; Säilyvät roolit",
-                "value": "• /sticky_roles enable\n• /sticky_roles add\n• /sticky_roles remove\n• /sticky_roles roles",
-                "additional": "**Mitä säilyvät roolit ovat?**\nKun jäsen poistuu palvelimelta, botti muistaa hänen roolinsa ja antaa ne takaisin, kun jäsen palaa.\n\n**Käyttöönotto**\n1. Ota käyttöön: /sticky_roles enable\n2. Oletuksena säilytetään **kaikki** roolit. Jos haluat säilyttää vain tietyt, lisää ne komennolla /sticky_roles add. Kun luettelo on taas tyhjä, kaikki roolit säilytetään.\n\nBotti tarvitsee Hallitse rooleja -oikeuden ja voi antaa vain omaa korkeinta rooliaan alempia rooleja. Integraatioroolit ja väliaikaiset roolit eivät koskaan palaudu."
+                "value": "• /sticky_roles",
+                "additional": "**Mitä säilyvät roolit ovat?**\nKun jäsen poistuu palvelimelta, botti muistaa hänen roolinsa ja antaa ne takaisin, kun jäsen palaa.\n\n**Käyttöönotto**\nAvaa paneeli: /sticky_roles\n• „Ota käyttöön“ -painike kytkee toiminnon päälle.\n• Oletuksena säilytetään **kaikki** roolit. Jos haluat säilyttää vain tietyt, valitse ne valikosta: luettelossa olevan roolin valitseminen uudelleen poistaa sen. Kun luettelo on tyhjä, kaikki roolit säilytetään.\n• Tilapainike vaihtaa tilojen „vain valitut“ ja „kaikki paitsi valitut“ välillä: jälkimmäisessä luettelossa on roolit, joita **ei** säilytetä. Kullakin tilalla on oma luettelonsa.\n\nBotti tarvitsee Hallitse rooleja -oikeuden ja voi antaa vain omaa korkeinta rooliaan alempia rooleja. Integraatioroolit ja väliaikaiset roolit eivät koskaan palaudu."
             },
             "personalization": {
                 "name": ";pencil; Botin profiili",
@@ -1701,29 +1683,52 @@
         }
     },
     "sticky_roles_cog": {
-        "enabled": ";mark; Säilyvät roolit on otettu käyttöön.",
-        "disabled": ";mark; Säilyvät roolit on poistettu käytöstä. Entisten jäsenten tallennetut roolit poistettiin.",
-        "bot_missing_manage_roles": ";warning; Botilla ei ole Hallitse rooleja -oikeutta, joten se ei voi vielä palauttaa rooleja.",
-        "role_not_allowed": ";no; Tätä roolia ei voi säilyttää (@everyone ja integraatioroolit eivät ole tuettuja).",
-        "role_too_high_for_bot": ";no; Botti ei voi palauttaa roolia {role}: se ei ole botin korkeimman roolin alapuolella.",
-        "already_in_list": ";no; {role} on jo luettelossa.",
-        "role_added": ";mark; {role} lisättiin luetteloon.",
-        "not_in_list": ";no; {role} ei ole luettelossa.",
-        "role_removed": ";mark; {role} poistettiin luettelosta.",
-        "list_now_empty": ";warning; Luettelo on nyt tyhjä, joten **kaikki** roolit säilytetään.",
-        "list_title": ";theater_masks; Säilyvät roolit",
-        "field_status": "Tila",
-        "field_roles": "Säilytettävät roolit",
-        "status_on": "Käytössä",
-        "status_off": "Pois käytöstä",
-        "mode_all": "Kaikki roolit säilytetään (luettelo on tyhjä).",
-        "unknown_role": "tuntematon rooli",
-        "footer_unassignable": "⚠️ — botti ei voi antaa tätä roolia (se ei ole botin korkeimman roolin alapuolella tai Hallitse rooleja -oikeus puuttuu).",
         "audit_reason": "Säilyvät roolit: jäsen palasi",
+        "config": {
+            "title": ";theater_masks; Säilyvät roolit",
+            "subtitle": "Botti muistaa jäsenen roolit tämän poistuessa ja antaa ne takaisin, kun jäsen palaa.",
+            "status_on": ";mark; **Käytössä**",
+            "status_off": ";no; **Pois käytöstä**",
+            "saved_count": "Odottavat paluuta: **{count}**",
+            "mode_all": "**Tila:** **kaikki** roolit säilytetään (luettelo on tyhjä)",
+            "mode_list": "**Tila:** vain valitut roolit ({count}/{max})",
+            "roles_title": "Säilytettävät roolit",
+            "hint": "Valitse rooli alla olevasta valikosta: se lisätään luetteloon tai poistetaan, jos se on jo siinä.",
+            "retention_days": "Roolit tallennetaan {days} päiväksi jäsenen poistuttua.",
+            "retention_forever": "Roolit tallennetaan, kunnes jäsen palaa.",
+            "unknown_role": "tuntematon rooli",
+            "footer_unassignable": "⚠️ — botti ei voi antaa tätä roolia (se ei ole botin korkeimman roolin alapuolella tai Hallitse rooleja -oikeus puuttuu).",
+            "warn_no_manage_roles": ";warning; Botilla ei ole Hallitse rooleja -oikeutta, joten se ei palauta rooleja.",
+            "btn_enable": "Ota käyttöön",
+            "btn_disable": "Poista käytöstä",
+            "btn_confirm_disable": "Kyllä, poista käytöstä",
+            "btn_cancel": "Peruuta",
+            "btn_clear": "Säilytä kaikki roolit",
+            "ph_roles": "Lisää tai poista rooli luettelosta",
+            "confirm_disable": ";warning; Käytöstä poistaminen poistaa {count} entisen jäsenen tallennetut roolit. Vahvista jatkaaksesi.",
+            "no_access": "Et voi käyttää tätä paneelia.",
+            "role_added": ";mark; {role} lisättiin luetteloon.",
+            "role_removed": ";mark; {role} poistettiin luettelosta.",
+            "role_not_allowed": ";no; Tätä roolia ei voi säilyttää (@everyone ja integraatioroolit eivät ole tuettuja).",
+            "role_too_high": ";no; Botti ei voi palauttaa roolia {role}: se ei ole botin korkeimman roolin alapuolella.",
+            "list_full": ";no; Luettelossa voi olla enintään {max} roolia.",
+            "list_now_empty": ";warning; Luettelo on nyt tyhjä, joten **kaikki** roolit säilytetään.",
+            "mode_include_name": "vain valitut",
+            "mode_exclude_name": "kaikki paitsi valitut",
+            "btn_mode": "Tila: {mode}",
+            "btn_clear_excluded": "Tyhjennä poikkeukset",
+            "mode_exclude_all": "**Tila:** **kaikki** roolit säilytetään (poikkeusluettelo on tyhjä)",
+            "mode_exclude_list": "**Tila:** kaikki roolit **paitsi** valitut ({count}/{max})",
+            "roles_title_exclude": "Poissuljetut roolit",
+            "hint_exclude": "Valitse rooli alla olevasta valikosta: se lisätään poikkeuksiin tai poistetaan, jos se on jo niissä.",
+            "role_never_kept": ";no; Tätä roolia ei säilytetä muutenkaan (@everyone ja integraatioroolit eivät ole tuettuja)."
+        },
         "logs": {
             "restored_title": ";theater_masks; Roolit palautettu",
             "failed_title": ";warning; Rooleja ei voitu palauttaa",
-            "no_manage_roles": "Botilla ei ole Hallitse rooleja -oikeutta."
+            "no_manage_roles": "Botilla ei ole Hallitse rooleja -oikeutta.",
+            "config_title": ";theater_masks; Säilyvien roolien asetuksia muutettu",
+            "config_changes": "Muutokset"
         }
     },
     "welcome_cog": {
