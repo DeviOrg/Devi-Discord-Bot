@@ -864,7 +864,8 @@ class TempVoicesCog(commands.Cog):
             return None
         channel, record = ctx
 
-        return await self.send_interface(channel)
+        await self.send_interface(channel)
+        return await inter.response.send_message(channel.mention, ephemeral=True)
 
     @voice_command.sub_command(name="name", description=localized("commands.voice_name.description"))
     async def voice_name(
