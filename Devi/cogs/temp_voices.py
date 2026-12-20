@@ -338,7 +338,7 @@ class VoiceControlView(disnake.ui.View):
 
         region_select = disnake.ui.StringSelect(
             placeholder=i18n.t("temp_voices_cog.select_region_placeholder", locale=guild_id),
-            options=region_choices(True, locale=guild_id),
+            options=region_choices(False, locale=guild_id),
             row=2,
         )
         region_select.callback = self.on_region_select
@@ -678,7 +678,7 @@ class TempVoicesCog(commands.Cog):
         current_connect = channel.overwrites_for(everyone).connect
         currently_locked = current_connect is False
 
-        new_locked = (not currently_locked) if not target_locked else target_locked
+        new_locked = (not currently_locked) if target_locked is None else target_locked
 
         try:
             await channel.set_permissions(everyone, connect=not new_locked, reason=f"Access changed ({inter.author})")
