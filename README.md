@@ -24,7 +24,7 @@ A multifunctional Discord bot built on [disnake](https://github.com/DisnakeDev/d
 | 🎭 | Temporary roles and bans                                                                                                            |
 | 🔊 | Voice commands, music and TTS                                                                                                       |
 | 🔐 | Flexible custom permission system                                                                                                   |
-| 📝 | Action logging with 17 switchable categories (`/logs`, also in the dashboard)                                                       |
+| 📝 | Action logging with 17 switchable categories                                                                                        |
 | 🎲 | Fun commands                                                                                                                        |
 | 🎉 | Giveaway system                                                                                                                     |
 | 🎂 | Birthday tracking                                                                                                                   |
@@ -74,8 +74,8 @@ The bot uses its own custom permission system, independent of Discord's native r
 | `Giveaways`                            | Manage giveaways                                                                                                     |
 | `Warnings`                             | Manage warnings                                                                                                      |
 | `ManageStickyRoles`                    | Configure sticky roles                                                                                               |
-| `ManageBotPersonalization`             | Change the bot's avatar and banner on the server (`/personalization`)                                                |
-| `ManageLevelSystem`                    | Configure the level system, rewards and member levels (`/levels`)                                                    |
+| `ManageBotPersonalization`             | Change the bot's avatar and banner on the server                                                                     |
+| `ManageLevelSystem`                    | Configure the level system, rewards and member levels                                                                |
 | `Admin` (and `SpecialAdminPermission`) | Administrative permission set — grants all permissions except blacklist permissions                                  |
 | `Developer`                            | Developer permission set. Does **not** include `Admin`. Cannot be granted via command — hardcoded by Discord user ID |
 
@@ -513,7 +513,7 @@ Every change is also written to the server's log channel.
 
 #### Log categories
 
-Logs are split into 17 categories (`LogCategory` in `cogs/guild_logs/logs.py`): `messages`, `voice`, `members`, `roles`, `moderation`, `warns`, `commands`, `music`, `temp_voices`, `channels`, `server`, `invites`, `threads`, `events`, `giveaways`, `permissions` and `settings`. All of them are on by default; a server uses a single command, `/logs`, which opens a panel with the enabled/disabled lists and buttons for the categories (a multi-select modal), the log channel (a channel-select modal) and "enable/disable all". The same settings are in the dashboard's Logs section. Only the switched-off categories are stored (table `log_disabled_categories`), so a new category is on for everybody after an update.
+Logs are split into 17 categories (`LogCategory` in `cogs/guild_logs/logs.py`): `messages`, `voice`, `members`, `roles`, `moderation`, `warns`, `commands`, `music`, `temp_voices`, `channels`, `server`, `invites`, `threads`, `events`, `giveaways`, `permissions` and `settings`. All of them are on by default; a server uses `/settings` → Logs, which opens a panel with the enabled/disabled lists and buttons for the categories (a multi-select modal), the log channel (a channel-select modal) and "enable/disable all". The same settings are in the dashboard's Logs section. Only the switched-off categories are stored (table `log_disabled_categories`), so a new category is on for everybody after an update.
 
 `send_log(..., category=LogCategory.X)` silently skips the event when the server switched `X` off. Events passed with `category=None` are always sent: support server logs, the bot being added or removed, and changes to the log settings themselves (so nobody can silence the log without a trace). Channel changes made by the bot itself (temporary voice channels) are not logged.
 
@@ -545,7 +545,7 @@ Enable it by setting `DASHBOARD_API_TOKEN` (24+ characters) in `config/.env`; us
 
 All requests need `Authorization: Bearer <token>` and `X-Discord-User-Id`. Snowflake ids are strings.
 
-The personalization endpoints share the rules of `/personalization` (see below). Their errors are `{"error": code, "params": {...}}`: `rate_limited_user`, `rate_limited_guild` and `discord_rate_limited` come with HTTP `429` (`params.retry_after` is in seconds), `busy` with `409`, `too_large` with `413`, `bot_forbidden` and `discord_error` with `502`, the image checks (`not_image`, `bad_format`, `bad_animation`, `too_big_dimensions`, `too_many_frames`, `corrupted`) with `400`. `GET /v1/guilds/{id}` returns the current pictures, the file limits and the remaining rate limit in `settings.personalization`.
+The personalization endpoints share the rules of the bot profile page of `/settings` (see below). Their errors are `{"error": code, "params": {...}}`: `rate_limited_user`, `rate_limited_guild` and `discord_rate_limited` come with HTTP `429` (`params.retry_after` is in seconds), `busy` with `409`, `too_large` with `413`, `bot_forbidden` and `discord_error` with `502`, the image checks (`not_image`, `bad_format`, `bad_animation`, `too_big_dimensions`, `too_many_frames`, `corrupted`) with `400`. `GET /v1/guilds/{id}` returns the current pictures, the file limits and the remaining rate limit in `settings.personalization`.
 
 The levels endpoints use the very same code as `/levels` and `/level` (`LevelsCog.apply_settings`, `put_reward`, `set_member_level`, ...), so the rules cannot differ between Discord and the website. A rejected request changes nothing. Errors are `{"error": code, "params": {...}}`: invalid formulas come as `formula_syntax`, `formula_too_long`, `formula_too_complex`, `formula_forbidden`, `formula_unknown_name`, `formula_unknown_function`, `formula_bad_arguments`, `formula_math` and `formula_range` (`detail` names the problem, e.g. `N = 100`), reward problems as `reward_roles_required`, `reward_role_not_allowed`, `reward_role_too_high`, `reward_same_role`, `too_many_rewards`, `invalid_threshold` and `reward_not_found` (`404`), manual changes as `xp_out_of_range`, `max_level` (`409`), `bot_target` and `invalid_level`, settings as `invalid_xp_amount`, `invalid_role`, `invalid_channel` and `too_many_blacklist`.
 
@@ -553,7 +553,7 @@ The levels endpoints use the very same code as `/levels` and `/level` (`LevelsCo
 
 ### 🎨 Personalization (`cogs/personalization.py`)
 
-`/personalization avatar|banner|reset` changes the bot's avatar and banner **on one server only** (PNG, JPEG, WEBP or GIF up to 10 MB; the file is fully decoded and verified first). The website dashboard uses the same code.
+`/settings` → Bot profile changes the bot's avatar and banner **on one server only** (PNG, JPEG, WEBP or GIF up to 10 MB; the file is fully decoded and verified first). The website dashboard uses the same code.
 
 - **Access:** `bot.ManageBotPersonalization` or Discord `Administrator`
 - **Rate limit:** one attempt per member per server every 20 s and at most 5 successful changes per server per hour (`USER_COOLDOWN`, `GUILD_LIMIT`, `GUILD_WINDOW` in the cog). Counters are kept in memory. A limited member does not make the bot download anything.
@@ -684,22 +684,32 @@ bot_project/
         │   ├── __init__.py
         │   ├── logs.py                # Log channel, categories, send_log(), get_audit_executor()
         │   ├── logging_events.py      # Gateway events: messages, voice, members, channels, roles, server, invites, threads, events
-        │   └── logs_config.py         # /logs (panel: categories, channel)
+        │   └── logs_config.py         # logs panel (categories, channel), opened from /settings
+        ├── settings/
+        │   ├── __init__.py
+        │   ├── embedded.py
+        │   ├── hub.py
+        │   ├── sections.py
+        │   └── settings.py 
+        ├── warns/
+        │   ├── __init__.py
+        │   ├── pages.py
+        │   ├── punishments.py
+        │   └── warns.py 
         ├── welcome.py                 # welcome message      
         ├── admin.py                   # /set_language
         ├── mentions.py                # /mention commands
-        ├── triggers.py                # /trigger, /triggers + trigger logic
+        ├── triggers.py                # trigger logic (managed in /settings)
         ├── utils.py                     # /random, /coin, /ball, /qr, /preview, /avatar
-        ├── warns.py                   # /warn commands + logic
         ├── temp_roles.py              # /temp_role + logic
-        ├── sticky_roles.py            # /sticky_roles + restore on rejoin
+        ├── sticky_roles.py            # restore roles on rejoin + panel for /settings
         ├── clear.py                   # /clear
-        ├── permissions_commands.py    # /permissions commands
+        ├── permissions_commands.py    # permission panels for /settings + message command
         ├── giveaways.py               # /giveaway commands + logic
         ├── send.py                    # /send commands
         ├── help.py                    # /help, /command_id
         ├── birthdays.py               # /birthday commands + logic
-        ├── personalization.py         # /personalization avatar, banner, reset (per-guild bot profile) + dashboard core
+        ├── personalization.py         # per-guild bot profile: core for /settings and the dashboard
         ├── music.py                   # /music commands + logic
         ├── topgg.py                   # /vote
         ├── temp_voices.py             # /voice commands + temp voices logic

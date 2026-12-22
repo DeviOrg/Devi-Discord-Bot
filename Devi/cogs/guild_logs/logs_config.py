@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import disnake
-from disnake.ext import commands
 
 import i18n
 from cogs.guild_logs.logs import (
@@ -16,9 +15,8 @@ from cogs.guild_logs.logs import (
     set_enabled_categories,
     set_log_channel_id,
 )
-from discord_i18n import localized
 from emojis import get_component_emoji
-from permissions import Permission, has_permissions, require_permissions
+from permissions import Permission, has_permissions
 
 _MANAGE = [{Permission.ManageLogs: True}, {disnake.Permissions(manage_guild=True): True}]
 _CATEGORIES_FIELD_ID = "log_categories"
@@ -269,19 +267,3 @@ class LogsView(disnake.ui.View):
             color=disnake.Color.blurple(),
             fields=[(_t("fields.moderator", gid), f"{inter.author.mention} ({inter.author.id})")],
         )
-
-
-class LogsCog(commands.Cog):
-    def __init__(self, bot: commands.Bot):
-        self.bot = bot
-
-    @commands.slash_command(
-        name="logs",
-        description=localized("commands.logs.description"),
-        contexts=disnake.InteractionContextTypes(guild=True),
-    )
-    @require_permissions(_MANAGE)
-    async def logs_command(self, inter: disnake.ApplicationCommandInteraction):
-        await inter.response.defer(ephemeral=True)
-        view = LogsView(inter)
-        await inter.edit_original_response(embed=view.embed(), view=view)

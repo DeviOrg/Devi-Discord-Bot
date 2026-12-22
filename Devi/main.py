@@ -34,7 +34,6 @@ permissions.init(bot)
 TOKEN = env_var("BOT_TOKEN" if not _TEST_MODE else "BOT_TOKEN_TEST", "PUT_BOT_TOKEN_AND_BOT_TOKEN_TEST_TO_ENV")
 
 EXTENSIONS = [
-    "admin",
     "mentions",
     "triggers",
     "utils",
@@ -64,6 +63,7 @@ EXTENSIONS = [
     "welcome",
     "levels",
     "guild_logs",
+    "settings",  # keep last
 ]
 
 for extension in EXTENSIONS:

@@ -6,7 +6,6 @@ from disnake.ext import commands, tasks
 import i18n
 from i18n import LocaleObject
 from db import db_cursor
-from cogs.guild_logs.logs import send_log, LogColor, LogCategory
 from discord_i18n import localized, bool_to_yes_no_str
 from permissions import validate_permissions, Permission, require_permissions
 from paths import env_int
@@ -311,52 +310,6 @@ class BirthdayCog(commands.Cog):
 
         key = "birthday_cog.removed" if removed else "birthday_cog.not_set"
         return await inter.response.send_message(i18n.t(key, locale=gid, target=target.mention), ephemeral=True)
-
-    @birthday_command.sub_command(
-        name="channel",
-        description=localized("commands.birthday_channel.description"),
-    )
-    @require_permissions([{Permission.Admin: True}, {disnake.Permissions(manage_guild=True): True}])
-    async def birthday_channel(
-            self,
-            inter: disnake.ApplicationCommandInteraction,
-            channel: disnake.TextChannel | None = commands.Param(
-                default=None,
-                name=localized("commands.birthday_channel.param_channel_name"),
-                description=localized("commands.birthday_channel.param_channel"),
-            ),
-    ):
-        gid = inter.guild_id
-
-        if not channel:
-            remove_birthday_channel(gid)
-
-            await inter.response.send_message(i18n.t("birthday_cog.channel_removed", locale=gid), ephemeral=True)
-
-            return await send_log(
-                inter.guild,
-                i18n.t("birthday_cog.log_channel_removed_title", locale=gid),
-                color=LogColor.Bot,
-                category=LogCategory.settings,
-                fields=[
-                    (i18n.t("logs_cog.fields.moderator", locale=gid), f"{inter.author.mention} ({inter.author.id})"),
-                ],
-            )
-
-        set_birthday_channel(gid, channel.id)
-
-        await inter.response.send_message(i18n.t("birthday_cog.channel_set", locale=gid, channel=channel.mention), ephemeral=True)
-
-        return await send_log(
-            inter.guild,
-            i18n.t("birthday_cog.log_channel_set_title", locale=gid),
-            color=LogColor.Bot,
-            category=LogCategory.settings,
-            fields=[
-                (i18n.t("logs_cog.fields.channel", locale=gid), channel.mention),
-                (i18n.t("logs_cog.fields.moderator", locale=gid), f"{inter.author.mention} ({inter.author.id})"),
-            ],
-        )
 
     @birthday_command.sub_command(
         name="congratulate",

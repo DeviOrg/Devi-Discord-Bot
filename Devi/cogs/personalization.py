@@ -17,10 +17,7 @@ from PIL import Image, UnidentifiedImageError
 import i18n
 from cogs.developer import moderation
 from constants import TECHNICAL_SUPPORT_SERVER
-from apis_integration.topgg import require_vote
-from discord_i18n import localized
 from cogs.guild_logs.logs import LogCategory, LogColor, send_log
-from permissions import Permission, require_permissions
 
 logger = logging.getLogger(__name__)
 
@@ -125,13 +122,6 @@ def check_image(data: bytes) -> ImageInfo:
         raise ImageCheckError("corrupted")
 
     return ImageInfo(mime=ALLOWED_FORMATS[fmt], format=fmt, width=width, height=height, size=len(data))
-
-
-def reset_choices() -> list[disnake.OptionChoice]:
-    return [
-        disnake.OptionChoice(name=localized(f"personalization_cog.reset_targets.{target}"), value=target)
-        for target in RESET_TARGETS
-    ]
 
 
 def _asset_url(asset, size: int) -> str | None:
@@ -310,7 +300,7 @@ class PersonalizationCog(commands.Cog):
                 self.bot.http.request(
                     route,
                     json=payload,
-                    reason=f"/personalization ({changed}) by {user} ({user.id}) via {source}",
+                    reason=f"/settings ({changed}) by {user} ({user.id}) via {source}",
                 ),
                 timeout=DISCORD_TIMEOUT,
             )
@@ -394,99 +384,6 @@ class PersonalizationCog(commands.Cog):
             logger.exception("Could not write the personalization log to the support server (guild %s)", guild.id)
 
     # -------------------------------------------------------------- commands
-
-    @commands.slash_command(
-        name="personalization",
-        description=localized("commands.personalization.description"),
-        contexts=disnake.InteractionContextTypes(guild=True),
-    )
-    @require_permissions([{Permission.ManageBotPersonalization: True}, {disnake.Permissions(administrator=True): True}])
-    @require_vote
-    async def personalization_command(self, inter: disnake.ApplicationCommandInteraction):
-        # Command group
-        pass
-
-    @personalization_command.sub_command(
-        name="avatar",
-        description=localized("commands.personalization_avatar.description"),
-    )
-    async def personalization_avatar(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        image: disnake.Attachment = commands.Param(
-            name=localized("commands.personalization_avatar.param_image_name"),
-            description=localized("commands.personalization_avatar.param_image"),
-        ),
-    ):
-        await self._command_set(inter, "avatar", image)
-
-    @personalization_command.sub_command(
-        name="banner",
-        description=localized("commands.personalization_banner.description"),
-    )
-    async def personalization_banner(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        image: disnake.Attachment = commands.Param(
-            name=localized("commands.personalization_banner.param_image_name"),
-            description=localized("commands.personalization_banner.param_image"),
-        ),
-    ):
-        await self._command_set(inter, "banner", image)
-
-    @personalization_command.sub_command(
-        name="reset",
-        description=localized("commands.personalization_reset.description"),
-    )
-    async def personalization_reset(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        target: str = commands.Param(
-            default="all",
-            name=localized("commands.personalization_reset.param_target_name"),
-            description=localized("commands.personalization_reset.param_target"),
-            choices=reset_choices(),
-        ),
-    ):
-        await inter.response.defer(ephemeral=True)
-
-        try:
-            await self.reset(inter.guild, inter.author, target, source=SOURCE_COMMAND)
-        except PersonalizationError as e:
-            await self._error(inter, e.key, **e.fmt)
-            return None
-
-        await self._success(inter, f"reset_{target}")
-        return None
-
-    async def _command_set(self, inter: disnake.ApplicationCommandInteraction, field: str, attachment: disnake.Attachment) -> None:
-        await inter.response.defer(ephemeral=True)
-
-        async def load() -> bytes:
-            if attachment.size > MAX_FILE_SIZE:
-                raise PersonalizationError("too_large", max_mb=MAX_FILE_SIZE // (1024 * 1024))
-            try:
-                return await attachment.read()
-            except disnake.HTTPException:
-                raise PersonalizationError("download_failed") from None
-
-        try:
-            await self.set_image(inter.guild, inter.author, field, load, source=SOURCE_COMMAND)
-        except PersonalizationError as e:
-            await self._error(inter, e.key, **e.fmt)
-            return None
-
-        await self._success(inter, f"{field}_set")
-        return None
-
-    @staticmethod
-    async def _error(inter: disnake.ApplicationCommandInteraction, key: str, **fmt) -> None:
-        await inter.edit_original_response(content=i18n.t(f"personalization_cog.errors.{key}", locale=inter.guild_id, **fmt))
-
-    @staticmethod
-    async def _success(inter: disnake.ApplicationCommandInteraction, key: str) -> None:
-        await inter.edit_original_response(content=i18n.t(f"personalization_cog.{key}", locale=inter.guild_id))
-
 
 def setup(bot: commands.Bot):
     bot.add_cog(PersonalizationCog(bot))

@@ -3,13 +3,10 @@ from enum import IntEnum
 import disnake
 import i18n
 from i18n import available_locales, get_locale_display_name
-from discord_i18n import localized
 from disnake.ext import commands
 
 from db import db_cursor
-from permissions import Permission, require_permissions
 from cogs.send import SendCog, get_sticky_message, remove_sticky_message, set_sticky_message
-from duration_utils import parse_duration_seconds
 from paths import env_int
 from cogs.guild_logs.logs import LogCategory, LogColor, send_log
 
@@ -21,16 +18,6 @@ class PunishmentType(IntEnum):
     Timeout = 0
     Ban = 1
     Role = 2
-
-
-def punishment_choices() -> list[disnake.OptionChoice]:
-    return [
-        disnake.OptionChoice(
-            name=localized(f"honeypot_cog.punishment_types.{i:02d}"),
-            value=i
-        )
-        for i in range(len(PunishmentType))
-    ]
 
 
 class HoneypotCog(commands.Cog):
@@ -210,128 +197,6 @@ class HoneypotCog(commands.Cog):
             return
         except disnake.HTTPException as e:
             print(e)
-
-    @commands.slash_command(
-        name="honeypot",
-        description=localized("commands.honeypot.description"),
-        contexts=disnake.InteractionContextTypes(guild=True)
-    )
-    @require_permissions([{Permission.ManageHoneypots: True}, {disnake.Permissions(administrator=True): True}])
-    async def honeypot_command(self, inter: disnake.ApplicationCommandInteraction):
-        # Command group
-        pass
-
-    @honeypot_command.sub_command(
-        name="channel",
-        description=localized("commands.honeypot_channel.description"),
-    )
-    async def honeypot_channel(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        channel: disnake.TextChannel = commands.Param(
-            default=None,
-            name=localized("commands.honeypot_channel.param_channel_name"),
-            description=localized("commands.honeypot_channel.param_channel")
-        ),
-    ):
-        gid = inter.guild_id
-
-        current = self.get_honeypot_channel(gid)
-
-        if not channel:
-            if not current:
-                return await inter.response.send_message(i18n.t("honeypot_cog.nothing_to_remove", locale=gid), ephemeral=True)
-
-            if not await self.remove_honeypot_channel(gid):
-                return await inter.response.send_message(i18n.t("honeypot_cog.permission_error", locale=gid), ephemeral=True)
-
-            return await inter.response.send_message(i18n.t("honeypot_cog.channel_removed", locale=gid), ephemeral=True)
-
-        if current:
-            old_channel_id, punishment_type, punishment_duration, role_id = current
-            if old_channel_id != channel.id:
-                # The honeypot moved to a different channel: clean up the sticky
-                # that would otherwise be left behind in the old one.
-                await self._delete_sticky_message(old_channel_id)
-        else:
-            punishment_type = PunishmentType.Timeout
-            punishment_duration = DEFAULT_TIMEOUT
-            role_id = 0
-
-        success = await self.set_honeypot_channel(gid, channel, punishment_type, punishment_duration, role_id)
-
-        if not success:
-            return await inter.response.send_message(i18n.t("honeypot_cog.permission_error", locale=gid), ephemeral=True)
-
-        return await inter.response.send_message(i18n.t("honeypot_cog.channel_set", locale=gid, channel=channel.mention), ephemeral=True)
-
-    @honeypot_command.sub_command(
-        name="punishment",
-        description=localized("commands.honeypot_punishment.description"),
-    )
-    async def honeypot_punishment(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        punishment_type: int = commands.Param(
-            name=localized("commands.honeypot_punishment.param_punishment_type_name"),
-            description=localized("commands.honeypot_punishment.param_punishment_type"),
-            choices=punishment_choices(),
-        ),
-        duration: str = commands.Param(
-            default="",
-            name=localized("commands.honeypot_punishment.param_duration_name"),
-            description=localized("commands.honeypot_punishment.param_duration"),
-        ),
-        role: disnake.Role = commands.Param(
-            default=None,
-            name=localized("commands.honeypot_punishment.param_role_name"),
-            description=localized("commands.honeypot_punishment.param_role"),
-        ),
-    ):
-        gid = inter.guild_id
-
-        duration, error = parse_duration_seconds(duration, locale=gid)
-
-        if error:
-            return await inter.response.send_message(error, ephemeral=True)
-
-        current = self.get_honeypot_channel(gid)
-
-        if not current:
-            return await inter.response.send_message(i18n.t("honeypot_cog.channel_not_set", locale=gid), ephemeral=True)
-
-        punishment = PunishmentType(punishment_type)
-        role_id = 0
-
-        match punishment:
-            case PunishmentType.Timeout:
-                if not 1 <= duration <= MAX_TIMEOUT:
-                    max_duration = "28" + i18n.t("duration_utils.duration_chars.days", locale=gid)
-                    return await inter.response.send_message(i18n.t("honeypot_cog.invalid_timeout", locale=gid, max_duration=max_duration), ephemeral=True)
-
-            case PunishmentType.Ban:
-                # duration == 0 -> kick, duration > 0 -> temporary ban for that long
-                duration = max(duration, 0)
-
-            case PunishmentType.Role:
-                if not role:
-                    return await inter.response.send_message(i18n.t("honeypot_cog.role_required", locale=gid), ephemeral=True)
-
-                role_id = role.id
-                # duration == 0 -> permanent role, duration > 0 -> temporary role
-                duration = max(duration, 0)
-
-        with db_cursor(commit=True) as cur:
-            cur.execute(
-                """UPDATE honeypot_channels SET punishment_type = %s, punishment_duration = %s, role_id = %s WHERE guild_id = %s""",
-                (punishment_type, duration, role_id, gid),
-            )
-
-            if cur.rowcount == 0:
-                return await inter.response.send_message(i18n.t("honeypot_cog.channel_not_set", locale=gid), ephemeral=True)
-
-        return await inter.response.send_message(i18n.t("honeypot_cog.punishment_set", locale=gid, punishment=punishment.name, duration=duration, role=role.mention if role else ":x:"), ephemeral=True)
-
 
 def setup(bot):
     bot.add_cog(HoneypotCog(bot))

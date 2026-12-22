@@ -24,6 +24,9 @@
         }
     },
     "commands": {
+        "settings": {
+            "description": "Servereinstellungen: alles an einem Ort"
+        },
         "common": {
             "action_add": "Hinzufügen",
             "action_remove": "Entfernen",
@@ -39,11 +42,7 @@
             "param_command": "Für welchen Befehl wird Hilfe benötigt?",
             "param_command_name": "command"
         },
-        "permissions": {
-            "description": "Berechtigungen verwalten und anzeigen"
-        },
         "permissions_manage": {
-            "description": "Interaktive Rechteverwaltung: Objekt auswählen und Berechtigungen umschalten",
             "choices": {
                 "ManageMention": "Mention-Verwaltung (bot.ManageMention)",
                 "MentionBlackList": "Mention-Sperrliste (bot.MentionBlacklist)",
@@ -64,9 +63,6 @@
         },
         "permissions_manage_message": {
             "name": "Mitgliederrechte verwalten"
-        },
-        "permissions_list": {
-            "description": "Zeigt alle auf dem Server vergebenen Berechtigungen an"
         },
         "send": {
             "description": "Sendet eine Nachricht im Namen des Bots"
@@ -186,13 +182,6 @@
             "param_duration_name": "duration"
         },
         "trigger": {
-            "description": "Fügt eine automatische Antwort hinzu, ändert oder entfernt sie",
-            "param_trigger": "Wort oder Satz, auf den der Bot reagieren soll (unterstützt Regex)",
-            "param_trigger_name": "trigger",
-            "param_action": "Aktion auswählen",
-            "param_action_name": "action",
-            "param_response": "Antworttext des Bots (für Hinzufügen/Ändern erforderlich)",
-            "param_response_name": "response",
             "choices": {
                 "add": "Hinzufügen / Ändern",
                 "remove": "Entfernen"
@@ -253,11 +242,6 @@
             "description": "Fragt den Bot und gibt seine Antwort in einem Sprachkanal wieder",
             "param_text": "Was möchtest du fragen?",
             "param_text_name": "text"
-        },
-        "language": {
-            "description": "Legt die Sprache des Bots für diesen Server fest",
-            "param_language": "Sprache auswählen",
-            "param_language_name": "language"
         },
         "ai_clear": {
             "description": "Löscht den Gesprächsverlauf mit der KI",
@@ -378,9 +362,6 @@
             "param_name": "Abzuspielende Playlist",
             "param_name_name": "name"
         },
-        "triggers": {
-            "description": "Zeigt alle Trigger des Servers an"
-        },
         "guild_info": {
             "description": "Zeigt alle verfügbaren Informationen zu einem Server anhand seiner ID an",
             "param_guild_id_name": "server_id",
@@ -440,11 +421,6 @@
             "param_user_name": "benutzer",
             "param_user": "Wessen Geburtstag entfernt werden soll (Standard: dein eigener; fremde nur für Admins)"
         },
-        "birthday_channel": {
-            "description": "Kanal für Geburtstagsglückwünsche festlegen",
-            "param_channel_name": "kanal",
-            "param_channel": "Kanal für Glückwünsche (weglassen, um Glückwünsche auf diesem Server zu deaktivieren)"
-        },
         "birthday_congratulate": {
             "description": "[Test] Glückwunsch für einen Benutzer manuell auslösen",
             "param_user_name": "benutzer",
@@ -455,15 +431,6 @@
         },
         "voice": {
             "description": "Verwaltet temporäre Sprachkanäle"
-        },
-        "voice_setup": {
-            "description": "Richtet den Lobby-Kanal zur Erstellung temporärer Sprachkanäle ein",
-            "param_lobby_channel_name": "lobby_kanal",
-            "param_lobby_channel": "Sprachkanal, bei dessen Betreten ein temporärer Kanal erstellt wird",
-            "param_category_name": "kategorie",
-            "param_category": "Kategorie, in der neue temporäre Kanäle erstellt werden (Standard: Kategorie der Lobby)",
-            "param_name_template_name": "namensvorlage",
-            "param_name_template": "Namensvorlage für neue Kanäle, [user] wird durch den Spitznamen des Besitzers ersetzt"
         },
         "voice_interface": {
             "description": "Zeigt das Bedienfeld für deinen temporären Sprachkanal"
@@ -517,23 +484,6 @@
             "param_region_name": "region",
             "param_region": "Sprachregion"
         },
-        "honeypot": {
-            "description": "Fallenkanäle konfigurieren."
-        },
-        "honeypot_channel": {
-            "description": "Einen Fallenkanal festlegen oder entfernen.",
-            "param_channel_name": "kanal",
-            "param_channel": "Der Kanal, der als Fallenkanal verwendet werden soll."
-        },
-        "honeypot_punishment": {
-            "description": "Die Bestrafung für Nachrichten in einem Fallenkanal konfigurieren.",
-            "param_punishment_type_name": "bestrafung",
-            "param_punishment_type": "Die Art der Bestrafung für Nachrichten in einem Fallenkanal.",
-            "param_duration_name": "dauer",
-            "param_duration": "Dauer der Bestrafung. Bei einem Bann: 0 bedeutet Kick.",
-            "param_role_name": "rolle",
-            "param_role": "Die Rolle, die dem Verstoßenden zugewiesen werden soll."
-        },
         "temp_ban": {
             "description": "Ein Mitglied vorübergehend bannen",
             "param_member_name": "mitglied",
@@ -551,27 +501,6 @@
         },
         "caption": {
             "name": "Medien beschriften"
-        },
-        "sticky_roles": {
-            "description": "Persistente Rollen verwalten (Rollen nach erneutem Beitritt wiederherstellen)."
-        },
-        "personalization": {
-            "description": "Das Profil des Bots auf diesem Server ändern (Avatar, Banner)."
-        },
-        "personalization_avatar": {
-            "description": "Den Avatar des Bots nur auf diesem Server festlegen.",
-            "param_image_name": "bild",
-            "param_image": "Bild oder .gif-Datei."
-        },
-        "personalization_banner": {
-            "description": "Das Banner des Bots nur auf diesem Server festlegen.",
-            "param_image_name": "bild",
-            "param_image": "Bild oder .gif-Datei."
-        },
-        "personalization_reset": {
-            "description": "Avatar und/oder Banner des Bots auf diesem Server zurücksetzen.",
-            "param_target_name": "ziel",
-            "param_target": "Was zurückgesetzt werden soll (Standard: Avatar und Banner)."
         },
         "level": {
             "description": "Levelsystem."
@@ -604,11 +533,14 @@
             "choice_level": "Nach Level",
             "choice_voice": "Nach Sprachaktivität"
         },
-        "level_config": {
-            "description": "Öffnet die Einstellungen des Levelsystems."
-        },
-        "logs": {
-            "description": "Logs einrichten: Log-Kanal und Ereigniskategorien"
+        "ai_instruction": {
+            "description": "Eigene KI-Anweisung eines Nutzers",
+            "param_user_id": "ID des Nutzers",
+            "param_user_id_name": "nutzer_id",
+            "param_action": "Was tun",
+            "param_action_name": "aktion",
+            "param_instruction": "Text der Anweisung",
+            "param_instruction_name": "anweisung"
         }
     },
     "help": {
@@ -622,7 +554,7 @@
         "additional_field": "Zusätzliche Informationen",
         "outro": {
             "title": ":blue_book: Nützliche Informationen",
-            "value": "[Support-Server](https://discord.gg/ftUm7FbJDw) | [Datenschutzerklärung](https://gist.github.com/security-camera/c1c4ffc74fb2407b06044e4ab8607e71) | [Nutzungsbedingungen](https://gist.github.com/security-camera/147e20418f9528e2e64d5e9e87c40977) | [Github](https://github.com/DeviOrg) | [Website](https://devi-discord-bot.duckdns.org/) | [Dienststatus](https://devi-status.betteruptime.com/)"
+            "value": "\n\n/settings - Alle Bot-Einstellungen für diesen Server\n\n[Support-Server](https://discord.gg/ftUm7FbJDw) | [Datenschutzerklärung](https://gist.github.com/security-camera/c1c4ffc74fb2407b06044e4ab8607e71) | [Nutzungsbedingungen](https://gist.github.com/security-camera/147e20418f9528e2e64d5e9e87c40977) | [Github](https://github.com/DeviOrg) | [Website](https://devi-discord-bot.duckdns.org/) | [Dienststatus](https://devi-status.betteruptime.com/)"
         },
         "monitorings": {
             "title": ":mag: Bot über Überwachung",
@@ -635,7 +567,7 @@
             },
             "triggers": {
                 "name": ";chat; Automatische Antworten (Trigger)",
-                "value": "• /trigger\n• /triggers"
+                "value": "• /settings"
             },
             "utils": {
                 "name": ";globe; Dienstprogramme",
@@ -655,11 +587,11 @@
             },
             "admin": {
                 "name": ";gear; Administration",
-                "value": "• /clear\n• /logs\n• /language\n• /command_id\n• /slowmode\n• /temp_role\n• /temp_ban"
+                "value": "• /settings\n• /clear\n• /command_id\n• /slowmode\n• /temp_role\n• /temp_ban"
             },
             "permissions": {
                 "name": ";folder; Berechtigungen",
-                "value": "• /permissions manage\n• /permissions list"
+                "value": "• /settings"
             },
             "warns": {
                 "name": ";warning; Verwarnungen",
@@ -676,35 +608,35 @@
             },
             "birthdays": {
                 "name": ";party; Geburtstage",
-                "value": "• /birthday set\n• /birthday check\n• /birthday remove\n• /birthday channel",
-                "additional": "**Wie richtet man Geburtstage ein?**\n1. Erstelle/wähle einen Kanal für Geburtstagsgrüße.\n2. Lege den Kanal mit /birthday channel fest\n\nDer Bot wird nun auf diesem Server automatisch Benutzer beglückwünschen, die ihren Geburtstag mit /birthday set festgelegt haben."
+                "value": "• /birthday set\n• /birthday check\n• /birthday remove\n• /settings",
+                "additional": "**Wie richtet man Geburtstage ein?**\n1. Erstelle/wähle einen Kanal für Geburtstagsgrüße.\n2. Lege den Kanal mit /settings fest\n\nDer Bot wird nun auf diesem Server automatisch Benutzer beglückwünschen, die ihren Geburtstag mit /birthday set festgelegt haben."
             },
             "temp_voices": {
                 "name": ";hourglass_end; Temporäre Sprachkanäle",
-                "value": "• /voice setup\n• /voice interface\n• /voice name\n• /voice open\n• /voice close\n• /voice allow\n• /voice ban\n• /voice kick\n• /voice limit\n• /voice bitrate\n• /voice region"
+                "value": "• /settings\n• /voice interface\n• /voice name\n• /voice open\n• /voice close\n• /voice allow\n• /voice ban\n• /voice kick\n• /voice limit\n• /voice bitrate\n• /voice region"
             },
             "security": {
                 "name": ";shield; Sicherheit",
-                "value": "• /honeypot channel\n• /honeypot punishment"
+                "value": "• /settings"
             },
             "developer": {
                 "name": "Entwickler",
-                "value": "• /guild_info\n• /ai debug\n• /birthday congratulate\n• /reload"
+                "value": "• /guild_info\n• /ai debug\n• /birthday congratulate\n• /reload\n• /ai instruction"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Persistente Rollen",
-                "value": "• /sticky_roles",
-                "additional": "**Was sind persistente Rollen?**\nVerlässt ein Mitglied den Server, merkt sich der Bot seine Rollen und gibt sie zurück, sobald das Mitglied wiederkommt.\n\n**Einrichtung**\nÖffne das Panel: /sticky_roles\n• Mit der Schaltfläche „Aktivieren“ schaltest du die Funktion ein.\n• Standardmäßig werden **alle** Rollen gespeichert. Um nur bestimmte zu speichern, wähle sie im Menü aus: Wählst du eine Rolle der Liste erneut aus, wird sie entfernt. Ist die Liste leer, werden alle Rollen gespeichert.\n• Die Modus-Schaltfläche wechselt zwischen „nur ausgewählte“ und „alle außer den ausgewählten“: Im zweiten Modus enthält die Liste Rollen, die **nicht** gespeichert werden sollen. Jeder Modus hat seine eigene Liste.\n\nDer Bot braucht die Berechtigung „Rollen verwalten“ und kann nur Rollen unterhalb seiner höchsten Rolle vergeben. Integrationsrollen und temporäre Rollen werden nie wiederhergestellt."
+                "value": "• /settings",
+                "additional": "**Was sind persistente Rollen?**\nVerlässt ein Mitglied den Server, merkt sich der Bot seine Rollen und gibt sie zurück, sobald das Mitglied wiederkommt.\n\n**Einrichtung**\nÖffne das Panel: /settings\n• Mit der Schaltfläche „Aktivieren“ schaltest du die Funktion ein.\n• Standardmäßig werden **alle** Rollen gespeichert. Um nur bestimmte zu speichern, wähle sie im Menü aus: Wählst du eine Rolle der Liste erneut aus, wird sie entfernt. Ist die Liste leer, werden alle Rollen gespeichert.\n• Die Modus-Schaltfläche wechselt zwischen „nur ausgewählte“ und „alle außer den ausgewählten“: Im zweiten Modus enthält die Liste Rollen, die **nicht** gespeichert werden sollen. Jeder Modus hat seine eigene Liste.\n\nDer Bot braucht die Berechtigung „Rollen verwalten“ und kann nur Rollen unterhalb seiner höchsten Rolle vergeben. Integrationsrollen und temporäre Rollen werden nie wiederhergestellt."
             },
             "personalization": {
                 "name": ";pencil; Bot-Profil",
-                "value": "• /personalization avatar\n• /personalization banner\n• /personalization reset",
-                "additional": "**Was ist das?**\nÄndere Avatar und Banner des Bots nur auf diesem Server. Andere Server sind nicht betroffen.\n\n**Wer darf das?**\nMitglieder mit dem Recht bot.ManageBotPersonalization (Vergabe über /permissions) und Serveradministratoren.\n\n**Limits**\nPNG, JPEG, WEBP oder GIF bis 10 MB. Änderungen sind ratenbegrenzt. Jede Änderung wird zusammen mit einer Kopie des Bildes im Log-Kanal dieses Servers und auf dem Support-Server des Bots protokolliert."
+                "value": "• /settings",
+                "additional": "**Was ist das?**\nÄndere Avatar und Banner des Bots nur auf diesem Server. Andere Server sind nicht betroffen.\n\n**Wer darf das?**\nMitglieder mit dem Recht bot.ManageBotPersonalization (Vergabe über /settings) und Serveradministratoren.\n\n**Limits**\nPNG, JPEG, WEBP oder GIF bis 10 MB. Änderungen sind ratenbegrenzt. Jede Änderung wird zusammen mit einer Kopie des Bildes im Log-Kanal dieses Servers und auf dem Support-Server des Bots protokolliert."
             },
             "levels": {
                 "name": ";crown; Level",
-                "value": "• /level user\n• /level leaderboard\n• /level config",
-                "additional": "**Einrichtung**\nAlles wird in /level config eingestellt: Aktivierung, XP-Mengen, Formel, Kartenhintergrund, Sperrliste, Rollenbelohnungen und Mitgliederlevel.\n\nMitglieder erhalten XP für Nachrichten und Zeit im Sprachkanal. /level user zeigt die Karte, /level leaderboard die Rangliste.\n\n**Belohnungen**\nWähle die Rollen und drücke dann den Knopf des Zieltyps. Der Bot braucht „Rollen verwalten“ und seine höchste Rolle muss über den Belohnungsrollen liegen. Keine rückwirkenden Belohnungen und keine bei manuellen Änderungen.\n\n**Level-Formel**\n/level config legt fest, wie viele XP für den Weg von Level N zu Level N + 1 nötig sind, wobei `N` das aktuelle Level des Mitglieds ist (`N = 0` sind die Kosten des ersten Levels).\nOperatoren: `+`, `-`, `*`, `/`, `//` (ganzzahlige Division), `%` (Rest), `**` (Potenz) und Klammern.\nFunktionen: `sqrt(x)`, `log(x)`, `log(x, base)`, `log2(x)`, `log10(x)`, `floor(x)`, `ceil(x)`, `round(x)`, `round(x, digits)`, `abs(x)`, `min(a, b)`, `max(a, b)`.\nBeispiele:\n`100 + 45 * N + 7 * N ** 2` - Standard, gleichmäßiges Wachstum\n`200 + 50 * N` - jedes Level kostet 50 XP mehr\n`150` - jedes Level kostet gleich viel\n`round(100 * 1.12 ** N)` - exponentielles Wachstum\n`100 + 150 * sqrt(N)` - Wachstum, das langsamer wird\n`min(2000, 100 + 50 * N)` - die Kosten steigen nicht über 2000 XP\nRegeln: bis zu 100 Zeichen; das Ergebnis muss für jedes N von 0 bis 1000 eine endliche Zahl von mindestens 1 sein (1000 ist das Maximallevel). Eine neue Formel entfernt nie XP, die Level werden nur neu berechnet."
+                "value": "• /level user\n• /level leaderboard\n• /settings",
+                "additional": "**Einrichtung**\nAlles wird in /settings eingestellt: Aktivierung, XP-Mengen, Formel, Kartenhintergrund, Sperrliste, Rollenbelohnungen und Mitgliederlevel.\n\nMitglieder erhalten XP für Nachrichten und Zeit im Sprachkanal. /level user zeigt die Karte, /level leaderboard die Rangliste.\n\n**Belohnungen**\nWähle die Rollen und drücke dann den Knopf des Zieltyps. Der Bot braucht „Rollen verwalten“ und seine höchste Rolle muss über den Belohnungsrollen liegen. Keine rückwirkenden Belohnungen und keine bei manuellen Änderungen.\n\n**Level-Formel**\n/settings legt fest, wie viele XP für den Weg von Level N zu Level N + 1 nötig sind, wobei `N` das aktuelle Level des Mitglieds ist (`N = 0` sind die Kosten des ersten Levels).\nOperatoren: `+`, `-`, `*`, `/`, `//` (ganzzahlige Division), `%` (Rest), `**` (Potenz) und Klammern.\nFunktionen: `sqrt(x)`, `log(x)`, `log(x, base)`, `log2(x)`, `log10(x)`, `floor(x)`, `ceil(x)`, `round(x)`, `round(x, digits)`, `abs(x)`, `min(a, b)`, `max(a, b)`.\nBeispiele:\n`100 + 45 * N + 7 * N ** 2` - Standard, gleichmäßiges Wachstum\n`200 + 50 * N` - jedes Level kostet 50 XP mehr\n`150` - jedes Level kostet gleich viel\n`round(100 * 1.12 ** N)` - exponentielles Wachstum\n`100 + 150 * sqrt(N)` - Wachstum, das langsamer wird\n`min(2000, 100 + 50 * N)` - die Kosten steigen nicht über 2000 XP\nRegeln: bis zu 100 Zeichen; das Ergebnis muss für jedes N von 0 bis 1000 eine endliche Zahl von mindestens 1 sein (1000 ist das Maximallevel). Eine neue Formel entfernt nie XP, die Level werden nur neu berechnet."
             }
         }
     },
@@ -735,15 +667,36 @@
         "manage_select_user_placeholder": "Benutzer auswählen…",
         "manage_select_role_placeholder": "Rolle auswählen…",
         "manage_select_channel_placeholder": "Kanal auswählen…",
-        "manage_toggle_placeholder": "Berechtigung auswählen, um sie ein-/auszuschalten …",
         "manage_panel_title": ";gear; Rechteverwaltung",
         "manage_panel_target": "Objekt: {target}",
-        "manage_panel_current": "Aktuelle Berechtigungen",
-        "manage_panel_current_empty": "Keine Berechtigungen zugewiesen.",
-        "manage_panel_footer": "Die Auswahl einer Berechtigung unten erteilt oder entzieht sie sofort.",
         "manage_not_your_session": ";no; Diese Sitzung zur Rechteverwaltung wurde nicht von dir gestartet.",
         "manage_back_button": "Zurück",
-        "page_not_yours": "Nur die Person, die diesen Befehl ausgeführt hat, kann durch die Seiten blättern."
+        "page_not_yours": "Nur die Person, die diesen Befehl ausgeführt hat, kann durch die Seiten blättern.",
+        "granted_title": ";mark; Erteilt — {count}/{total}",
+        "missing_title": ";no; Nicht erteilt — {count}/{total}",
+        "btn_edit": "Rechte ändern",
+        "btn_revoke_all": "Alle entziehen",
+        "modal_title": "Rechte",
+        "modal_label": "Erteilte Rechte",
+        "modal_placeholder": "Rechte auswählen",
+        "modal_hint": "Markierte Rechte werden erteilt",
+        "descriptions": {
+            "Admin": "Alles außer den Sperrlisten",
+            "ManageMention": "Erwähnungsbeschränkungen verwalten",
+            "MentionBlackList": "Sperrt die Erwähnungsfunktionen",
+            "ManageTriggers": "Trigger erstellen und löschen",
+            "TTS": "Text im Sprachkanal vorlesen lassen",
+            "Send": "Nachrichten als Bot senden",
+            "AiBlackList": "Sperrt die KI",
+            "Giveaways": "Verlosungen durchführen",
+            "Warnings": "Verwarnungen vergeben und entfernen",
+            "MusicBlackList": "Sperrt die Musik",
+            "ManageLogs": "Protokollkanal und Kategorien",
+            "ManageHoneypots": "Fallenkanal einrichten",
+            "ManageStickyRoles": "Rollenspeicherung einrichten",
+            "ManageBotPersonalization": "Avatar und Banner des Bots ändern",
+            "ManageLevelSystem": "Levelsystem einrichten"
+        }
     },
     "send_message_cmd": {
         "message_not_found": "Nachricht mit der angegebenen ID wurde nicht gefunden.",
@@ -1195,17 +1148,7 @@
         "field_expires": "Läuft ab"
     },
     "triggers_cog": {
-        "missing_response": "Gib eine Antwort für den Trigger an.",
-        "saved": ";mark; Trigger `{trigger}` gespeichert.",
-        "not_found": ";no; Trigger `{trigger}` nicht gefunden.",
-        "not_found_response": ";no; Antwort `{response}` für den Trigger `{trigger}` nicht gefunden.",
-        "found_response": ";mark; Antwort `{response}` für den Trigger `{trigger}` gefunden und hat die ID **{id}**.",
-        "already_exists_response": ";no; Trigger `{trigger}` mit der Antwort `{response}` existiert bereits.",
-        "all_responses": "Alle Antworten auf den Trigger `{trigger}`:",
-        "removed": ";mark; Trigger `{trigger}` entfernt.",
-        "invalid_regex": ";no; Regex-Fehler:\n`{error}`",
-        "empty_regex": "Der Regex-Ausdruck darf nicht leer sein.",
-        "no_guild_triggers": "Dieser Server hat keine Trigger."
+        "empty_regex": "Der Regex-Ausdruck darf nicht leer sein."
     },
     "voice_cog": {
         "no_channel_specified": "Gib einen Sprachkanal an oder tritt einem bei.",
@@ -1239,7 +1182,26 @@
         "already_old": "Verwarnung ID {id} ist bereits als alt markiert.",
         "marked_old": "Verwarnung ID {id} (Benutzer {user}) wurde als alt markiert.",
         "log_marked_manual_title": ";bell_muted; Verwarnung wurde als alt markiert (manuell)",
-        "field_marked_by": "Markiert von"
+        "field_marked_by": "Markiert von",
+        "actions": {
+            "add_roles": "Rollen geben: {roles}",
+            "remove_roles": "Rollen entziehen: {roles}",
+            "xp": "−{xp} XP",
+            "voice": "−{duration} Voice-Zeit",
+            "timeout": "Timeout {duration}",
+            "kick": "Kick",
+            "ban": "Bann",
+            "tempban": "Bann für {duration}"
+        },
+        "punish": {
+            "applied": ";hammer; Strafe: {actions}",
+            "failed": ";warning; Nicht angewendet: {actions}",
+            "not_allowed": "das Mitglied steht nicht unter deiner höchsten Rolle",
+            "reset": "Aktive Verwarnungen wurden zurückgesetzt.",
+            "reason": "Verwarnungen erreicht: {count}",
+            "log_title": "Strafe für Verwarnungen: {count}",
+            "log_result": "Ergebnis"
+        }
     },
     "ai_cog": {
         "empty_prompt": "Du hast mich erwähnt, aber keine Frage gestellt. Schreibe etwas nach der Erwähnung!",
@@ -1263,9 +1225,7 @@
         "signal_answer": "Antwort des Modells",
         "signal_attachments": "Anhänge"
     },
-    "language_cmd": {
-        "set": ";mark; Die Sprache des Bots auf diesem Server wurde geändert zu: **{language}**."
-    },
+    "language_cmd": {},
     "avatar_cmd": {
         "title": "{name} server avatar",
         "global_title": "{name} globales avatar"
@@ -1448,10 +1408,6 @@
         "not_set": "{target} hat keinen Geburtstag hinterlegt.",
         "check_result": ";cake; Geburtstag von {target}: **{date}**.",
         "removed": ";trash; Der Geburtstag von {target} wurde entfernt.",
-        "channel_set": ";mark; Kanal für Geburtstagsglückwünsche auf {channel} gesetzt.",
-        "channel_removed": ";mark; Geburtstagsglückwünsche sind auf diesem Server jetzt deaktiviert.",
-        "log_channel_set_title": ";cake; Geburtstagskanal geändert",
-        "log_channel_removed_title": ";cake; Geburtstagskanal deaktiviert",
         "dm_congratulation": ";party; Alles Gute zum Geburtstag, {name}! Möge dieses Jahr dir viel Gutes bringen!",
         "server_congratulation": ";party; {mention} hat heute Geburtstag! Herzlichen Glückwunsch! ;cake;",
         "test_triggered": ";flask; Test für {target} ausgeführt. DM zugestellt: {dm}. Server-Pings gesendet: {servers}.",
@@ -1493,7 +1449,6 @@
         "region_set": ";mark; Sprachregion festgelegt auf: **{region}**.",
         "region_automatic": ";mark; Sprachregion auf automatisch gesetzt.",
         "region_automatic_label": "automatisch",
-        "setup_done": ";mark; Lobby-Kanal für temporäre Sprachkanäle festgelegt auf: {channel}.",
         "interface_title": ";microphone; Kanalverwaltung: {name}",
         "field_owner": "Besitzer",
         "field_limit": "Limit",
@@ -1560,14 +1515,6 @@
     "honeypot_cog": {
         "sticky": ";warning; Dieser Kanal ist eine Falle. Jede Nachricht in diesem Kanal führt zu einer Bestrafung.",
         "punish_reason": "Nachricht in einem Fallenkanal gesendet.",
-        "nothing_to_remove": ";no; Es ist kein Fallenkanal eingerichtet.",
-        "permission_error": ";no; Der Fallenkanal konnte nicht geändert werden. Der Bot hat nicht genügend Berechtigungen.",
-        "channel_removed": ";mark; Fallenkanal entfernt.",
-        "channel_set": ";mark; Fallenkanal auf {channel} gesetzt.",
-        "channel_not_set": ";no; Richte zuerst einen Fallenkanal ein.",
-        "invalid_timeout": ";no; Ungültige Timeout-Dauer. Maximale Dauer: {max_duration}.",
-        "role_required": ";no; Für eine Bestrafung mit einer Rolle musst du eine Rolle angeben.",
-        "punishment_set": ";mark; Bestrafung festgelegt: {punishment}.\nDauer: {duration}.\nRolle: {role}.",
         "punishment_types": {
             "00": "Timeout",
             "01": "Ban / Kick",
@@ -1736,11 +1683,6 @@
         "open_dashboard": "Dashboard öffnen"
     },
     "personalization_cog": {
-        "avatar_set": ";mark; Der Avatar des Bots auf diesem Server wurde aktualisiert.",
-        "banner_set": ";mark; Das Banner des Bots auf diesem Server wurde aktualisiert.",
-        "reset_avatar": ";mark; Der Avatar des Bots auf diesem Server wurde zurückgesetzt.",
-        "reset_banner": ";mark; Das Banner des Bots auf diesem Server wurde zurückgesetzt.",
-        "reset_all": ";mark; Avatar und Banner des Bots auf diesem Server wurden zurückgesetzt.",
         "errors": {
             "too_large": ";no; Die Datei ist zu groß (maximal {max_mb} MB).",
             "not_image": ";no; Diese Datei ist kein Bild.",
@@ -1758,11 +1700,6 @@
             "discord_rate_limited": ";no; Discord begrenzt Profiländerungen gerade. Versuche es etwas später erneut.",
             "blocked_guild": ";no; Der Bot-Entwickler hat diese Änderung auf diesem Server gesperrt.",
             "blocked_user": ";no; Der Bot-Entwickler hat diese Änderung für dein Konto gesperrt."
-        },
-        "reset_targets": {
-            "avatar": "Avatar",
-            "banner": "Banner",
-            "all": "Avatar und Banner"
         },
         "logs": {
             "avatar_set": "Avatar des Bots geändert",
@@ -1834,7 +1771,7 @@
             "limit": ";no; Limit erreicht: höchstens {limit} Belohnungen.",
             "missing_permission": ";warning; Dem Bot fehlt die Berechtigung „Rollen verwalten“, daher kann er noch keine Belohnungen vergeben.",
             "none": "keine",
-            "empty": "Es sind noch keine Belohnungen festgelegt. Füge mit /level config eine hinzu.",
+            "empty": "Es sind noch keine Belohnungen festgelegt. Füge mit /settings eine hinzu.",
             "list": "{lines}",
             "line": ";crown; {target}: vergeben {added}, entziehen {removed}",
             "given": ";mark; {member} hat die Rolle {added} {reason} erhalten.",
@@ -1929,6 +1866,149 @@
             "bad_number": "Gib eine Zahl von {min} bis {max} ein.",
             "no_access": "Du kannst dieses Panel nicht nutzen.",
             "member_info": "### ;user; {member}\n{bar}\nLevel {level}, {xp}/{needed} XP, insgesamt {total} XP"
+        }
+    },
+    "settings_cog": {
+        "title": ";gear; Servereinstellungen",
+        "subtitle": "Alle Funktionen des Bots an einem Ort",
+        "select_section": "Bereich auswählen",
+        "back": "Einstellungen",
+        "no_access": ";no_entry; Du hast keinen Zugriff auf diese Einstellungen.",
+        "saved": ";mark; Gespeichert",
+        "log_title": "Einstellungen geändert",
+        "on": ";mark; an",
+        "off": ";no; aus",
+        "custom": "eigenes",
+        "default": "Standard",
+        "count": "Einträge: **{count}**",
+        "channel": "**Kanal:** {channel}",
+        "pick_channel": "Kanal (leeren zum Ausschalten)",
+        "cant_send": ";warning; Ich kann in {channel} nicht schreiben.",
+        "language_current": "**Serversprache:** {language}",
+        "voice_off": ";no; Aus. Wähle einen Lobby-Kanal zum Einschalten.",
+        "voice_lobby": "**Lobby:** {channel}",
+        "voice_category": "**Kategorie:** {category}",
+        "voice_template": "**Namensvorlage:** {template}",
+        "pick_lobby": "Lobby-Kanal (leeren zum Ausschalten)",
+        "pick_category": "Kategorie für neue Kanäle",
+        "btn_template": "Namensvorlage",
+        "template_label": "{{user}} steht für den Namen",
+        "honeypot_off": ";no; Aus. Wähle einen Fallenkanal zum Einschalten.",
+        "honeypot_warning": ";warning; Wer in diesen Kanal schreibt, wird bestraft.",
+        "punishment": "**Strafe:** {punishment}, {seconds} s",
+        "pick_punishment": "Art der Strafe",
+        "pick_role": "Oder eine Rolle als Strafe vergeben",
+        "punishment_title": "Dauer der Strafe",
+        "duration_label": "Dauer",
+        "duration_hint": "Leer: Kick / dauerhafte Rolle",
+        "bad_duration": ";no; Ungültige Dauer (Timeout: bis 28 Tage, nicht leer).",
+        "bad_role": ";no; Diese Rolle geht nicht: Sie muss unter deiner und meiner höchsten Rolle liegen.",
+        "triggers_empty": "Noch keine Trigger.",
+        "btn_add": "Trigger oder Antwort hinzufügen",
+        "pattern_label": "Trigger (regulärer Ausdruck)",
+        "response_label": "Antwort",
+        "bad_regex": ";no; Ungültiger Trigger: {error}",
+        "limit": ";warning; Limit erreicht.",
+        "duplicate": ";warning; Diese Antwort gibt es schon.",
+        "avatar_line": "**Avatar:** {value}",
+        "banner_line": "**Banner:** {value}",
+        "btn_upload_avatar": "Avatar hochladen",
+        "btn_upload_banner": "Banner hochladen",
+        "btn_reset_avatar": "Avatar zurücksetzen",
+        "btn_reset_banner": "Banner zurücksetzen",
+        "file_label": "Bild oder GIF",
+        "sections": {
+            "language": {
+                "name": "Sprache",
+                "description": "Sprache des Bots hier"
+            },
+            "permissions": {
+                "name": "Rechte",
+                "description": "Wer was darf, inkl. Sperrlisten"
+            },
+            "logs": {
+                "name": "Protokolle",
+                "description": "Kanal und Kategorien"
+            },
+            "levels": {
+                "name": "Level",
+                "description": "XP, Belohnungen, Levelkarte"
+            },
+            "triggers": {
+                "name": "Trigger",
+                "description": "Automatische Antworten"
+            },
+            "sticky_roles": {
+                "name": "Rollen behalten",
+                "description": "Rollen bei Rückkehr wiedergeben"
+            },
+            "voice": {
+                "name": "Temporäre Sprachkanäle",
+                "description": "Lobby, Kategorie, Namensvorlage"
+            },
+            "honeypot": {
+                "name": "Honeypot",
+                "description": "Fallenkanal gegen Spambots"
+            },
+            "birthdays": {
+                "name": "Geburtstage",
+                "description": "Wo gratuliert wird"
+            },
+            "personalization": {
+                "name": "Bot-Profil",
+                "description": "Avatar und Banner auf diesem Server"
+            },
+            "warns": {
+                "name": "Strafen für Verwarnungen",
+                "description": "Was bei welcher Anzahl passiert"
+            }
+        },
+        "btn_reset_all": "Beides zurücksetzen",
+        "btn_list": "Alle Rechte",
+        "pick_trigger": "Trigger öffnen",
+        "pick_response": "Antwort löschen",
+        "btn_add_response": "Antwort hinzufügen",
+        "btn_delete_trigger": "Trigger löschen",
+        "btn_to_list": "Alle Trigger",
+        "warns": {
+            "empty": "Keine Strafen eingerichtet.",
+            "no_actions": "noch keine Aktionen",
+            "count_label": "Aktive Verwarnungen",
+            "level_title": "Aktive Verwarnungen: {count}",
+            "pick_level": "Stufe öffnen",
+            "btn_add": "Stufe hinzufügen",
+            "btn_timeout": "Timeout",
+            "btn_removal": "Kick / Bann",
+            "btn_roles": "Rollen",
+            "btn_xp": "XP und Voice",
+            "btn_delete": "Stufe löschen",
+            "btn_to_list": "Alle Stufen",
+            "timeout_label": "Dauer (leer: keine, max. 28 Tage)",
+            "ban_label": "Banndauer (leer: dauerhaft)",
+            "removal_none": "Nichts",
+            "removal_kick": "Kick",
+            "removal_ban": "Bann",
+            "add_roles_label": "Rollen geben",
+            "remove_roles_label": "Rollen entziehen",
+            "xp_label": "Abzuziehende XP",
+            "voice_label": "Voice-Zeit abziehen (z. B. 2h)",
+            "bad_number": ";no; Ungültiger Wert.",
+            "levels_off": "Das Levelsystem ist aus: XP und Voice-Zeit werden nicht abgezogen.",
+            "final": "**Auf der höchsten Stufe:** {mode}",
+            "modes": {
+                "reset": {
+                    "name": "Bestrafen und zurücksetzen",
+                    "description": "Alle Verwarnungen werden inaktiv"
+                },
+                "keep": {
+                    "name": "Danach ohne Strafe speichern",
+                    "description": "Weitere werden nur gespeichert"
+                },
+                "repeat": {
+                    "name": "Härteste Strafe wiederholen",
+                    "description": "Bei jeder weiteren Verwarnung"
+                }
+            }
         }
     }
 }

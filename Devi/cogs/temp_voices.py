@@ -10,7 +10,7 @@ from db import db_cursor
 from emojis import get_component_emoji
 from discord_i18n import localized
 from cogs.guild_logs.logs import send_log, LogColor, LogCategory
-from permissions import require_permissions, has_permissions, Permission, PermissionCheckType
+from permissions import has_permissions, Permission, PermissionCheckType
 from apis_integration.topgg import require_vote
 from paths import env_bool, env_var
 
@@ -829,33 +829,6 @@ class TempVoicesCog(commands.Cog):
     async def voice_command(self, inter: disnake.ApplicationCommandInteraction):
         # Command group
         pass
-
-    @voice_command.sub_command(name="setup", description=localized("commands.voice_setup.description"))
-    @require_permissions([{Permission.Admin: True}, {disnake.Permissions(administrator=True): True}])
-    async def voice_setup(
-            self,
-            inter: disnake.ApplicationCommandInteraction,
-            lobby_channel: disnake.VoiceChannel = commands.Param(
-                name=localized("commands.voice_setup.param_lobby_channel_name"),
-                description=localized("commands.voice_setup.param_lobby_channel"),
-            ),
-            category: disnake.CategoryChannel | None = commands.Param(
-                default=None,
-                name=localized("commands.voice_setup.param_category_name"),
-                description=localized("commands.voice_setup.param_category"),
-            ),
-            name_template: str = commands.Param(
-                default=DEFAULT_NAME_TEMPLATE,
-                name=localized("commands.voice_setup.param_name_template_name"),
-                description=localized("commands.voice_setup.param_name_template"),
-            ),
-    ):
-        set_guild_config(inter.guild_id, lobby_channel.id, category.id if category else None, name_template)
-
-        return await inter.response.send_message(
-            i18n.t("temp_voices_cog.setup_done", locale=inter.guild_id, channel=lobby_channel.mention),
-            ephemeral=True,
-        )
 
     @voice_command.sub_command(name="interface", description=localized("commands.voice_interface.description"))
     async def voice_interface(self, inter: disnake.ApplicationCommandInteraction):

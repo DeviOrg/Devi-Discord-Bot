@@ -133,12 +133,13 @@ class DeveloperCog(commands.Cog):
     # ------------------------------------------------------------ moderation
 
     @commands.slash_command(name="dev_block", description=localized("commands.dev_block.description"))
-    @require_permissions({Permission.Developer: True})
+    # No checks here: disnake runs a sub-command even if the parent callback refuses.
     async def dev_block(self, inter: disnake.ApplicationCommandInteraction):
         # Command group
         pass
 
     @dev_block.sub_command(name="add", description=localized("commands.dev_block_add.description"))
+    @require_permissions({Permission.Developer: True})
     async def dev_block_add(
         self,
         inter: disnake.ApplicationCommandInteraction,
@@ -150,6 +151,7 @@ class DeveloperCog(commands.Cog):
         await self._change_block(inter, "added", scope, target_id, feature, reason)
 
     @dev_block.sub_command(name="remove", description=localized("commands.dev_block_remove.description"))
+    @require_permissions({Permission.Developer: True})
     async def dev_block_remove(
         self,
         inter: disnake.ApplicationCommandInteraction,
@@ -189,6 +191,7 @@ class DeveloperCog(commands.Cog):
         return await inter.edit_original_response(content=i18n.t(f"developer_cog.block_{action}", locale=gid, summary=summary))
 
     @dev_block.sub_command(name="list", description=localized("commands.dev_block_list.description"))
+    @require_permissions({Permission.Developer: True})
     async def dev_block_list(self, inter: disnake.ApplicationCommandInteraction):
         gid = inter.guild_id or inter.locale
         blocks = moderation.list_blocks()

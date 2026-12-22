@@ -24,6 +24,9 @@
         }
     },
     "commands": {
+        "settings": {
+            "description": "Palvelimen asetukset yhdessä paikassa"
+        },
         "common": {
             "action_add": "Lisää",
             "action_remove": "Poista",
@@ -39,11 +42,7 @@
             "param_command": "Mihin komentoon tarvitset apua?",
             "param_command_name": "komento"
         },
-        "permissions": {
-            "description": "Hallinnoi palvelimen oikeuksia"
-        },
         "permissions_manage": {
-            "description": "Interaktiivinen oikeuksien hallinta: kohteen valinta ja oikeuksien vaihtaminen",
             "choices": {
                 "ManageMention": "Mainintojen hallinta (bot.ManageMention)",
                 "MentionBlackList": "Mainintojen mustalista (bot.MentionBlacklist)",
@@ -64,9 +63,6 @@
         },
         "permissions_manage_message": {
             "name": "Hallitse jäsenen oikeuksia"
-        },
-        "permissions_list": {
-            "description": "Näyttää kaikki palvelimelle myönnetyt oikeudet"
         },
         "send": {
             "description": "Lähettää viestin botin nimissä"
@@ -186,13 +182,6 @@
             "param_duration_name": "kesto"
         },
         "trigger": {
-            "description": "Lisää, muokkaa tai poistaa automaattisen vastauksen",
-            "param_trigger": "Sana tai lause, johon botti reagoi (tukee Regexiä)",
-            "param_trigger_name": "triggeri",
-            "param_action": "Valitse toiminto",
-            "param_action_name": "toiminto",
-            "param_response": "Botin vastauksen teksti (tarvitaan lisäystä/muokkausta varten)",
-            "param_response_name": "vastaus",
             "choices": {
                 "add": "Lisää / Muokkaa",
                 "remove": "Poista"
@@ -253,11 +242,6 @@
             "description": "Kysyy botilta ja lukee vastauksen ääneen äänikanavalla",
             "param_text": "Mitä kysytään",
             "param_text_name": "kysymys"
-        },
-        "language": {
-            "description": "Asettaa botin kielen tälle palvelimelle",
-            "param_language": "Valitse kieli",
-            "param_language_name": "kieli"
         },
         "ai_clear": {
             "description": "Poistaa tekoälykeskustelun historian",
@@ -378,9 +362,6 @@
             "param_name": "Toistettava soittolista",
             "param_name_name": "nimi"
         },
-        "triggers": {
-            "description": "Näyttää kaikki palvelimen triggerit"
-        },
         "guild_info": {
             "description": "Näyttää kaiken saatavilla olevan tiedon palvelimesta sen ID:n perusteella",
             "param_guild_id_name": "palvelimen_id",
@@ -440,11 +421,6 @@
             "param_user_name": "käyttäjä",
             "param_user": "Kenen syntymäpäivä poistetaan (oletuksena oma; toisen vain ylläpitäjille)"
         },
-        "birthday_channel": {
-            "description": "Määritä palvelimen onnittelukanava",
-            "param_channel_name": "kanava",
-            "param_channel": "Kanava onnitteluille (jätä tyhjäksi poistaaksesi onnittelut käytöstä palvelimella)"
-        },
         "birthday_congratulate": {
             "description": "[Testi] Käynnistä käyttäjän onnittelu manuaalisesti",
             "param_user_name": "käyttäjä",
@@ -455,15 +431,6 @@
         },
         "voice": {
             "description": "Väliaikaisten äänikanavien hallinta"
-        },
-        "voice_setup": {
-            "description": "Määrittää lobbykanavan väliaikaisten äänikanavien luomista varten",
-            "param_lobby_channel_name": "lobbykanava",
-            "param_lobby_channel": "Äänikanava, jolle liittyminen luo väliaikaisen kanavan",
-            "param_category_name": "kategoria",
-            "param_category": "Kategoria, jossa uudet väliaikaiset kanavat luodaan (oletuksena lobbyn kategoria)",
-            "param_name_template_name": "nimimalli",
-            "param_name_template": "Uusien kanavien nimimalli, [user] korvataan omistajan nimimerkillä"
         },
         "voice_interface": {
             "description": "Näyttää väliaikaisen äänikanavasi hallintapaneelin"
@@ -517,23 +484,6 @@
             "param_region_name": "alue",
             "param_region": "Äänialue"
         },
-        "honeypot": {
-            "description": "Määritä ansakanavat."
-        },
-        "honeypot_channel": {
-            "description": "Aseta tai poista ansakanava.",
-            "param_channel_name": "kanava",
-            "param_channel": "Kanava, jota käytetään ansakanavana."
-        },
-        "honeypot_punishment": {
-            "description": "Määritä rangaistus ansakanavaan lähetetystä viestistä.",
-            "param_punishment_type_name": "rangaistus",
-            "param_punishment_type": "Rangaistuksen tyyppi ansakanavaan lähetetystä viestistä.",
-            "param_duration_name": "kesto",
-            "param_duration": "Rangaistuksen kesto. Bannissa 0 tarkoittaa kickiä.",
-            "param_role_name": "rooli",
-            "param_role": "Rooli, joka annetaan rikkojalle."
-        },
         "temp_ban": {
             "description": "Anna jäsenelle väliaikainen porttikielto",
             "param_member_name": "jasen",
@@ -551,27 +501,6 @@
         },
         "caption": {
             "name": "Lisää kuvateksti mediaan"
-        },
-        "sticky_roles": {
-            "description": "Hallitse säilyviä rooleja (palauta roolit, kun jäsen liittyy uudelleen)."
-        },
-        "personalization": {
-            "description": "Muuta botin profiilia tällä palvelimella (avatar, banneri)."
-        },
-        "personalization_avatar": {
-            "description": "Aseta botin avatar vain tälle palvelimelle.",
-            "param_image_name": "kuva",
-            "param_image": "Kuva tai .gif-tiedosto."
-        },
-        "personalization_banner": {
-            "description": "Aseta botin banneri vain tälle palvelimelle.",
-            "param_image_name": "kuva",
-            "param_image": "Kuva tai .gif-tiedosto."
-        },
-        "personalization_reset": {
-            "description": "Palauta botin avatar ja/tai banneri tällä palvelimella.",
-            "param_target_name": "kohde",
-            "param_target": "Mitä palautetaan (oletus: avatar ja banneri)."
         },
         "level": {
             "description": "Tasojärjestelmä."
@@ -604,11 +533,14 @@
             "choice_level": "Tason mukaan",
             "choice_voice": "Puheaktiivisuuden mukaan"
         },
-        "level_config": {
-            "description": "Avaa tasojärjestelmän asetukset."
-        },
-        "logs": {
-            "description": "Määritä lokit: lokikanava ja tapahtumaluokat"
+        "ai_instruction": {
+            "description": "Käyttäjän oma tekoälyohje",
+            "param_user_id": "Käyttäjän tunnus",
+            "param_user_id_name": "käyttäjä_id",
+            "param_action": "Mitä tehdään",
+            "param_action_name": "toiminto",
+            "param_instruction": "Ohjeen teksti",
+            "param_instruction_name": "ohje"
         }
     },
     "help": {
@@ -622,7 +554,7 @@
         "additional_field": "Lisätietoa",
         "outro": {
             "title": ":blue_book: Hyödyllistä tietoa",
-            "value": "[Tukipalvelin](https://discord.gg/ftUm7FbJDw) | [Tietosuojakäytäntö](https://gist.github.com/security-camera/c1c4ffc74fb2407b06044e4ab8607e71) | [Käyttöehdot](https://gist.github.com/security-camera/147e20418f9528e2e64d5e9e87c40977) | [Github](https://github.com/DeviOrg) | [Sivusto](https://devi-discord-bot.duckdns.org/) | [Palveluiden tila](https://devi-status.betteruptime.com/)"
+            "value": "\n\n/settings - Kaikki botin asetukset tälle palvelimelle\n\n[Tukipalvelin](https://discord.gg/ftUm7FbJDw) | [Tietosuojakäytäntö](https://gist.github.com/security-camera/c1c4ffc74fb2407b06044e4ab8607e71) | [Käyttöehdot](https://gist.github.com/security-camera/147e20418f9528e2e64d5e9e87c40977) | [Github](https://github.com/DeviOrg) | [Sivusto](https://devi-discord-bot.duckdns.org/) | [Palveluiden tila](https://devi-status.betteruptime.com/)"
         },
         "monitorings": {
             "title": ":mag: Botti seurantapalveluissa",
@@ -635,7 +567,7 @@
             },
             "triggers": {
                 "name": ";chat; Automaattivastaukset (Triggerit)",
-                "value": "• /trigger\n• /triggers"
+                "value": "• /settings"
             },
             "utils": {
                 "name": ";globe; Työkalut",
@@ -655,11 +587,11 @@
             },
             "admin": {
                 "name": ";gear; Ylläpito",
-                "value": "• /clear\n• /logs\n• /language\n• /command_id\n• /temp_role\n• /slowmode\n• /temp_ban"
+                "value": "• /settings\n• /clear\n• /command_id\n• /temp_role\n• /slowmode\n• /temp_ban"
             },
             "permissions": {
                 "name": ";folder; Oikeudet",
-                "value": "• /permissions manage\n• /permissions list"
+                "value": "• /settings"
             },
             "warns": {
                 "name": ";warning; Varoitukset",
@@ -676,36 +608,36 @@
             },
             "birthdays": {
                 "name": ";party; Syntymäpäivät",
-                "value": "• /birthday set\n• /birthday check\n• /birthday remove\n• /birthday channel",
-                "additional": "**Kuinka syntymäpäivät otetaan käyttöön?**\n1. Luo/valitse kanava syntymäpäiväonnitteluille.\n2. Aseta kanava komennolla /birthday channel\n\nBot onnittelee nyt tällä palvelimella automaattisesti käyttäjiä, jotka ovat asettaneet syntymäpäivänsä komennolla /birthday set."
+                "value": "• /birthday set\n• /birthday check\n• /birthday remove\n• /settings",
+                "additional": "**Kuinka syntymäpäivät otetaan käyttöön?**\n1. Luo/valitse kanava syntymäpäiväonnitteluille.\n2. Aseta kanava komennolla /settings\n\nBot onnittelee nyt tällä palvelimella automaattisesti käyttäjiä, jotka ovat asettaneet syntymäpäivänsä komennolla /birthday set."
             },
             "temp_voices": {
                 "name": ";hourglass_end; Väliaikaiset äänikanavat",
-                "value": "• /voice setup\n• /voice interface\n• /voice name\n• /voice open\n• /voice close\n• /voice allow\n• /voice ban\n• /voice kick\n• /voice limit\n• /voice bitrate\n• /voice region",
-                "additional": "**Mitä väliaikaiset äänikanavat ovat?**\nVäliaikaiset äänikanavat ovat kanavia, jotka käyttäjät luovat liittymällä aulakanavaan. Väliaikaisen äänikanavan omistaja voi määrittää oman kanavansa asetukset.\n\n**Kuinka väliaikaiset äänikanavat otetaan käyttöön?**\n1. Luo/valitse aulakanava\n2. Aseta aulakanava komennolla /voice setup\n\nVarmista, että botilla on riittävät oikeudet"
+                "value": "• /settings\n• /voice interface\n• /voice name\n• /voice open\n• /voice close\n• /voice allow\n• /voice ban\n• /voice kick\n• /voice limit\n• /voice bitrate\n• /voice region",
+                "additional": "**Mitä väliaikaiset äänikanavat ovat?**\nVäliaikaiset äänikanavat ovat kanavia, jotka käyttäjät luovat liittymällä aulakanavaan. Väliaikaisen äänikanavan omistaja voi määrittää oman kanavansa asetukset.\n\n**Kuinka väliaikaiset äänikanavat otetaan käyttöön?**\n1. Luo/valitse aulakanava\n2. Aseta aulakanava komennolla /settings\n\nVarmista, että botilla on riittävät oikeudet"
             },
             "security": {
                 "name": ";shield; Turvallisuus",
-                "value": "• /honeypot channel\n• /honeypot punishment"
+                "value": "• /settings"
             },
             "developer": {
                 "name": "Kehittäjä",
-                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload"
+                "value": "• /guild_info\n• /ai_debug\n• /birthday_congratulate\n• /reload\n• /ai instruction"
             },
             "sticky_roles": {
                 "name": ";theater_masks; Säilyvät roolit",
-                "value": "• /sticky_roles",
-                "additional": "**Mitä säilyvät roolit ovat?**\nKun jäsen poistuu palvelimelta, botti muistaa hänen roolinsa ja antaa ne takaisin, kun jäsen palaa.\n\n**Käyttöönotto**\nAvaa paneeli: /sticky_roles\n• „Ota käyttöön“ -painike kytkee toiminnon päälle.\n• Oletuksena säilytetään **kaikki** roolit. Jos haluat säilyttää vain tietyt, valitse ne valikosta: luettelossa olevan roolin valitseminen uudelleen poistaa sen. Kun luettelo on tyhjä, kaikki roolit säilytetään.\n• Tilapainike vaihtaa tilojen „vain valitut“ ja „kaikki paitsi valitut“ välillä: jälkimmäisessä luettelossa on roolit, joita **ei** säilytetä. Kullakin tilalla on oma luettelonsa.\n\nBotti tarvitsee Hallitse rooleja -oikeuden ja voi antaa vain omaa korkeinta rooliaan alempia rooleja. Integraatioroolit ja väliaikaiset roolit eivät koskaan palaudu."
+                "value": "• /settings",
+                "additional": "**Mitä säilyvät roolit ovat?**\nKun jäsen poistuu palvelimelta, botti muistaa hänen roolinsa ja antaa ne takaisin, kun jäsen palaa.\n\n**Käyttöönotto**\nAvaa paneeli: /settings\n• „Ota käyttöön“ -painike kytkee toiminnon päälle.\n• Oletuksena säilytetään **kaikki** roolit. Jos haluat säilyttää vain tietyt, valitse ne valikosta: luettelossa olevan roolin valitseminen uudelleen poistaa sen. Kun luettelo on tyhjä, kaikki roolit säilytetään.\n• Tilapainike vaihtaa tilojen „vain valitut“ ja „kaikki paitsi valitut“ välillä: jälkimmäisessä luettelossa on roolit, joita **ei** säilytetä. Kullakin tilalla on oma luettelonsa.\n\nBotti tarvitsee Hallitse rooleja -oikeuden ja voi antaa vain omaa korkeinta rooliaan alempia rooleja. Integraatioroolit ja väliaikaiset roolit eivät koskaan palaudu."
             },
             "personalization": {
                 "name": ";pencil; Botin profiili",
-                "value": "• /personalization avatar\n• /personalization banner\n• /personalization reset",
-                "additional": "**Mikä tämä on?**\nMuuta botin avataria ja banneria vain tällä palvelimella. Muut palvelimet eivät muutu.\n\n**Kuka voi käyttää?**\nJäsenet, joilla on oikeus bot.ManageBotPersonalization (myönnetään komennolla /permissions), sekä palvelimen ylläpitäjät.\n\n**Rajoitukset**\nPNG, JPEG, WEBP tai GIF, enintään 10 Mt. Muutosten tiheys on rajattu. Jokainen muutos kirjataan tämän palvelimen lokikanavalle ja botin tukipalvelimelle kuvan kopion kanssa."
+                "value": "• /settings",
+                "additional": "**Mikä tämä on?**\nMuuta botin avataria ja banneria vain tällä palvelimella. Muut palvelimet eivät muutu.\n\n**Kuka voi käyttää?**\nJäsenet, joilla on oikeus bot.ManageBotPersonalization (myönnetään komennolla /settings), sekä palvelimen ylläpitäjät.\n\n**Rajoitukset**\nPNG, JPEG, WEBP tai GIF, enintään 10 Mt. Muutosten tiheys on rajattu. Jokainen muutos kirjataan tämän palvelimen lokikanavalle ja botin tukipalvelimelle kuvan kopion kanssa."
             },
             "levels": {
                 "name": ";crown; Tasot",
-                "value": "• /level user\n• /level leaderboard\n• /level config",
-                "additional": "**Käyttöönotto**\nKaikki asetetaan komennolla /level config: käyttöönotto, XP-määrät, kaava, kortin tausta, estolista, roolipalkinnot ja jäsenten tasot.\n\nJäsenet saavat XP:tä viesteistä ja ääniajasta. /level user näyttää kortin ja /level leaderboard tulostaulun.\n\n**Palkinnot**\nValitse roolit ja paina tavoitetyypin painiketta. Botti tarvitsee oikeuden hallita rooleja, ja sen ylimmän roolin on oltava palkintoroolien yläpuolella. Palkintoja ei anneta takautuvasti eikä käsin tehdyistä muutoksista.\n\n**Tason kaava**\n/level config määrää, paljonko XP:tä tarvitaan tasolta N tasolle N + 1, missä `N` on jäsenen nykyinen taso (`N = 0` on ensimmäisen tason hinta).\nOperaattorit: `+`, `-`, `*`, `/`, `//` (kokonaislukujako), `%` (jakojäännös), `**` (potenssi) ja sulut.\nFunktiot: `sqrt(x)`, `log(x)`, `log(x, base)`, `log2(x)`, `log10(x)`, `floor(x)`, `ceil(x)`, `round(x)`, `round(x, digits)`, `abs(x)`, `min(a, b)`, `max(a, b)`.\nEsimerkkejä:\n`100 + 45 * N + 7 * N ** 2` - oletus, tasainen kasvu\n`200 + 50 * N` - jokainen taso maksaa 50 XP enemmän\n`150` - kaikki tasot maksavat saman\n`round(100 * 1.12 ** N)` - eksponentiaalinen kasvu\n`100 + 150 * sqrt(N)` - hidastuva kasvu\n`min(2000, 100 + 50 * N)` - hinta lakkaa kasvamasta 2000 XP:ssä\nSäännöt: enintään 100 merkkiä; tuloksen on oltava äärellinen luku, vähintään 1, kaikilla N:n arvoilla 0-1000 (1000 on enimmäistaso). Kaavan vaihtaminen ei poista XP:tä, tasot vain lasketaan uudelleen."
+                "value": "• /level user\n• /level leaderboard\n• /settings",
+                "additional": "**Käyttöönotto**\nKaikki asetetaan komennolla /settings: käyttöönotto, XP-määrät, kaava, kortin tausta, estolista, roolipalkinnot ja jäsenten tasot.\n\nJäsenet saavat XP:tä viesteistä ja ääniajasta. /level user näyttää kortin ja /level leaderboard tulostaulun.\n\n**Palkinnot**\nValitse roolit ja paina tavoitetyypin painiketta. Botti tarvitsee oikeuden hallita rooleja, ja sen ylimmän roolin on oltava palkintoroolien yläpuolella. Palkintoja ei anneta takautuvasti eikä käsin tehdyistä muutoksista.\n\n**Tason kaava**\n/settings määrää, paljonko XP:tä tarvitaan tasolta N tasolle N + 1, missä `N` on jäsenen nykyinen taso (`N = 0` on ensimmäisen tason hinta).\nOperaattorit: `+`, `-`, `*`, `/`, `//` (kokonaislukujako), `%` (jakojäännös), `**` (potenssi) ja sulut.\nFunktiot: `sqrt(x)`, `log(x)`, `log(x, base)`, `log2(x)`, `log10(x)`, `floor(x)`, `ceil(x)`, `round(x)`, `round(x, digits)`, `abs(x)`, `min(a, b)`, `max(a, b)`.\nEsimerkkejä:\n`100 + 45 * N + 7 * N ** 2` - oletus, tasainen kasvu\n`200 + 50 * N` - jokainen taso maksaa 50 XP enemmän\n`150` - kaikki tasot maksavat saman\n`round(100 * 1.12 ** N)` - eksponentiaalinen kasvu\n`100 + 150 * sqrt(N)` - hidastuva kasvu\n`min(2000, 100 + 50 * N)` - hinta lakkaa kasvamasta 2000 XP:ssä\nSäännöt: enintään 100 merkkiä; tuloksen on oltava äärellinen luku, vähintään 1, kaikilla N:n arvoilla 0-1000 (1000 on enimmäistaso). Kaavan vaihtaminen ei poista XP:tä, tasot vain lasketaan uudelleen."
             }
         }
     },
@@ -736,15 +668,36 @@
         "manage_select_user_placeholder": "Valitse käyttäjä…",
         "manage_select_role_placeholder": "Valitse rooli…",
         "manage_select_channel_placeholder": "Valitse kanava…",
-        "manage_toggle_placeholder": "Valitse oikeus ottaaksesi sen käyttöön/pois käytöstä…",
         "manage_panel_title": ";gear; Oikeuksien hallinta",
         "manage_panel_target": "Kohde: {target}",
-        "manage_panel_current": "Nykyiset oikeudet",
-        "manage_panel_current_empty": "Oikeuksia ei ole myönnetty.",
-        "manage_panel_footer": "Oikeuden valitseminen alla olevasta valikosta myöntää tai poistaa sen välittömästi.",
         "manage_not_your_session": ";no; Tätä oikeuksienhallintaistuntoa et avannut sinä.",
         "manage_back_button": "Takaisin",
-        "page_not_yours": "Vain komennon suorittanut henkilö voi selata sivuja."
+        "page_not_yours": "Vain komennon suorittanut henkilö voi selata sivuja.",
+        "granted_title": ";mark; Myönnetty — {count}/{total}",
+        "missing_title": ";no; Ei myönnetty — {count}/{total}",
+        "btn_edit": "Muokkaa oikeuksia",
+        "btn_revoke_all": "Poista kaikki",
+        "modal_title": "Oikeudet",
+        "modal_label": "Myönnetyt oikeudet",
+        "modal_placeholder": "Valitse oikeudet",
+        "modal_hint": "Valitut oikeudet myönnetään",
+        "descriptions": {
+            "Admin": "Kaikki paitsi estolistat",
+            "ManageMention": "Mainintarajoitusten hallinta",
+            "MentionBlackList": "Estää mainintatoiminnot",
+            "ManageTriggers": "Laukaisimien luonti ja poisto",
+            "TTS": "Tekstin lukeminen äänikanavalla",
+            "Send": "Viestien lähetys botin nimissä",
+            "AiBlackList": "Estää tekoälyn käytön",
+            "Giveaways": "Arvontojen järjestäminen",
+            "Warnings": "Varoitusten antaminen ja poisto",
+            "MusicBlackList": "Estää musiikin käytön",
+            "ManageLogs": "Lokikanava ja luokat",
+            "ManageHoneypots": "Ansakanavan asetukset",
+            "ManageStickyRoles": "Roolien säilytyksen asetukset",
+            "ManageBotPersonalization": "Botin avatarin ja bannerin vaihto",
+            "ManageLevelSystem": "Tasojärjestelmän asetukset"
+        }
     },
     "send_message_cmd": {
         "message_not_found": "Viestiä annetulla ID:llä ei löytynyt.",
@@ -1196,17 +1149,7 @@
         "field_expires": "Päättyy"
     },
     "triggers_cog": {
-        "missing_response": "Anna triggerille vastaus.",
-        "saved": ";mark; Triggeri `{trigger}` tallennettu.",
-        "not_found": ";no; Triggeriä `{trigger}` ei löytynyt.",
-        "not_found_response": ";no; Vastausta `{response}` ei löytynyt triggerille `{trigger}`.",
-        "found_response": ";mark; Vastaus `{response}` triggerille `{trigger}` löytyi, sen ID on **{id}**.",
-        "already_exists_response": ";no; Triggeri `{trigger}` vastauksella `{response}` on jo olemassa.",
-        "all_responses": "Kaikki vastaukset triggerille `{trigger}`:",
-        "removed": ";mark; Triggeri `{trigger}` poistettu.",
-        "invalid_regex": ";no; Regex-virhe:\n`{error}`",
-        "empty_regex": "Regex-lauseke ei voi olla tyhjä.",
-        "no_guild_triggers": "Tällä palvelimella ei ole triggereitä."
+        "empty_regex": "Regex-lauseke ei voi olla tyhjä."
     },
     "voice_cog": {
         "no_channel_specified": "Määritä äänikanava tai liity sellaiseen.",
@@ -1240,7 +1183,26 @@
         "already_old": "Varoitus ID {id} on jo merkitty vanhentuneeksi.",
         "marked_old": "Varoitus ID {id} (käyttäjä {user}) merkitty vanhentuneeksi.",
         "log_marked_manual_title": ";bell_muted; Varoitus merkittiin vanhentuneeksi (manuaalisesti)",
-        "field_marked_by": "Merkitsijä"
+        "field_marked_by": "Merkitsijä",
+        "actions": {
+            "add_roles": "roolit annetaan: {roles}",
+            "remove_roles": "roolit poistetaan: {roles}",
+            "xp": "−{xp} XP",
+            "voice": "−{duration} ääniaikaa",
+            "timeout": "aikalisä {duration}",
+            "kick": "potku",
+            "ban": "porttikielto",
+            "tempban": "porttikielto {duration}"
+        },
+        "punish": {
+            "applied": ";hammer; Rangaistus: {actions}",
+            "failed": ";warning; Ei toteutettu: {actions}",
+            "not_allowed": "jäsen ei ole ylimmän roolisi alapuolella",
+            "reset": "Aktiiviset varoitukset nollattiin.",
+            "reason": "Varoituksia kertyi: {count}",
+            "log_title": "Rangaistus varoituksista: {count}",
+            "log_result": "Tulos"
+        }
     },
     "ai_cog": {
         "empty_prompt": "Mainitsit minut, mutta et kirjoittanut kysymystä. Kirjoita jotain maininnan jälkeen!",
@@ -1264,9 +1226,7 @@
         "signal_answer": "Mallin vastaus",
         "signal_attachments": "Liitteet"
     },
-    "language_cmd": {
-        "set": ";mark; Botin kieli tällä palvelimella vaihdettu: **{language}**."
-    },
+    "language_cmd": {},
     "avatar_cmd": {
         "title": "{name}:n palvelinavatar",
         "global_title": "{name}:n yleinen avatar"
@@ -1449,10 +1409,6 @@
         "not_set": "Käyttäjälle {target} ei ole asetettu syntymäpäivää.",
         "check_result": ";cake; {target}:n syntymäpäivä: **{date}**.",
         "removed": ";trash; {target}:n syntymäpäivä poistettu.",
-        "channel_set": ";mark; Syntymäpäiväonnittelujen kanavaksi asetettu: {channel}.",
-        "channel_removed": ";mark; Syntymäpäiväonnittelut on nyt poistettu käytöstä tällä palvelimella.",
-        "log_channel_set_title": ";cake; Syntymäpäiväkanava vaihdettu",
-        "log_channel_removed_title": ";cake; Syntymäpäiväkanava poistettu käytöstä",
         "dm_congratulation": ";party; Hyvää syntymäpäivää, {name}! Toivottavasti tämä vuosi tuo paljon hyvää!",
         "server_congratulation": ";party; Tänään on {mention}:n syntymäpäivä! Onnea! ;cake;",
         "test_triggered": ";flask; Testi suoritettu käyttäjälle {target}. Yksityisviesti toimitettu: {dm}. Palvelinpingejä lähetetty: {servers}.",
@@ -1494,7 +1450,6 @@
         "region_set": ";mark; Äänialue asetettu: **{region}**.",
         "region_automatic": ";mark; Äänialue asetettu automaattiseksi.",
         "region_automatic_label": "automaattinen",
-        "setup_done": ";mark; Väliaikaisten äänikanavien lobbykanavaksi asetettu: {channel}.",
         "interface_title": ";microphone; Kanavan hallinta: {name}",
         "field_owner": "Omistaja",
         "field_limit": "Raja",
@@ -1561,14 +1516,6 @@
     "honeypot_cog": {
         "sticky": ";warning; Tämä kanava on ansa. Jokainen siihen lähetetty viesti johtaa rangaistukseen.",
         "punish_reason": "Viesti lähetetty ansakanavaan.",
-        "nothing_to_remove": ";no; Ansakanavaa ei ole määritetty.",
-        "permission_error": ";no; Ansakanavan muuttaminen epäonnistui. Botilla ei ole riittäviä oikeuksia.",
-        "channel_removed": ";mark; Ansakanava poistettu.",
-        "channel_set": ";mark; Ansakanavaksi asetettu {channel}.",
-        "channel_not_set": ";no; Määritä ensin ansakanava.",
-        "invalid_timeout": ";no; Virheellinen timeout-kesto. Enimmäiskesto: {max_duration}.",
-        "role_required": ";no; Rangaistusta varten sinun on määritettävä rooli.",
-        "punishment_set": ";mark; Rangaistukseksi asetettu: {punishment}.\nKesto: {duration}.\nRooli: {role}.",
         "punishment_types": {
             "00": "Timeout",
             "01": "Ban / Kick",
@@ -1737,11 +1684,6 @@
         "open_dashboard": "Avaa hallintapaneeli"
     },
     "personalization_cog": {
-        "avatar_set": ";mark; Botin avatar tällä palvelimella on päivitetty.",
-        "banner_set": ";mark; Botin banneri tällä palvelimella on päivitetty.",
-        "reset_avatar": ";mark; Botin avatar tällä palvelimella on palautettu.",
-        "reset_banner": ";mark; Botin banneri tällä palvelimella on palautettu.",
-        "reset_all": ";mark; Botin avatar ja banneri tällä palvelimella on palautettu.",
         "errors": {
             "too_large": ";no; Tiedosto on liian suuri (enintään {max_mb} Mt).",
             "not_image": ";no; Tämä tiedosto ei ole kuva.",
@@ -1759,11 +1701,6 @@
             "discord_rate_limited": ";no; Discord rajoittaa profiilimuutoksia juuri nyt. Yritä myöhemmin uudelleen.",
             "blocked_guild": ";no; Botin kehittäjä on estänyt tämän muuttamisen tällä palvelimella.",
             "blocked_user": ";no; Botin kehittäjä on estänyt tiliäsi muuttamasta tätä."
-        },
-        "reset_targets": {
-            "avatar": "Avatar",
-            "banner": "Banneri",
-            "all": "Avatar ja banneri"
         },
         "logs": {
             "avatar_set": "Botin avatar vaihdettu",
@@ -1835,7 +1772,7 @@
             "limit": ";no; Raja saavutettu: enintään {limit} palkintoa.",
             "missing_permission": ";warning; Botilla ei ole Hallitse rooleja -oikeutta, joten se ei voi vielä jakaa palkintoja.",
             "none": "ei mitään",
-            "empty": "Palkintoja ei ole vielä asetettu. Lisää palkinto komennolla /level config.",
+            "empty": "Palkintoja ei ole vielä asetettu. Lisää palkinto komennolla /settings.",
             "list": "{lines}",
             "line": ";crown; {target}: annetaan {added}, poistetaan {removed}",
             "given": ";mark; {member} sai roolin {added} {reason}.",
@@ -1930,6 +1867,149 @@
             "bad_number": "Anna luku väliltä {min}–{max}.",
             "no_access": "Et voi käyttää tätä paneelia.",
             "member_info": "### ;user; {member}\n{bar}\nTaso {level}, {xp}/{needed} XP, yhteensä {total} XP"
+        }
+    },
+    "settings_cog": {
+        "title": ";gear; Palvelimen asetukset",
+        "subtitle": "Kaikki botin toiminnot yhdessä paikassa",
+        "select_section": "Valitse osio",
+        "back": "Asetuksiin",
+        "no_access": ";no_entry; Sinulla ei ole pääsyä näihin asetuksiin.",
+        "saved": ";mark; Tallennettu",
+        "log_title": "Asetuksia muutettu",
+        "on": ";mark; käytössä",
+        "off": ";no; pois",
+        "custom": "oma",
+        "default": "oletus",
+        "count": "merkintöjä: **{count}**",
+        "channel": "**Kanava:** {channel}",
+        "pick_channel": "Kanava (tyhjennä poistaaksesi)",
+        "cant_send": ";warning; En voi kirjoittaa kanavalle {channel}.",
+        "language_current": "**Palvelimen kieli:** {language}",
+        "voice_off": ";no; Pois. Valitse aulakanava ottaaksesi käyttöön.",
+        "voice_lobby": "**Aula:** {channel}",
+        "voice_category": "**Kategoria:** {category}",
+        "voice_template": "**Nimimalli:** {template}",
+        "pick_lobby": "Aulakanava (tyhjennä poistaaksesi)",
+        "pick_category": "Uusien kanavien kategoria",
+        "btn_template": "Nimimalli",
+        "template_label": "{{user}} = jäsenen nimi",
+        "honeypot_off": ";no; Pois. Valitse ansakanava ottaaksesi käyttöön.",
+        "honeypot_warning": ";warning; Jokainen kanavalle kirjoittava saa rangaistuksen.",
+        "punishment": "**Rangaistus:** {punishment}, {seconds} s",
+        "pick_punishment": "Rangaistuksen tyyppi",
+        "pick_role": "Tai anna rooli rangaistuksena",
+        "punishment_title": "Rangaistuksen kesto",
+        "duration_label": "Kesto",
+        "duration_hint": "Tyhjä: potku / pysyvä rooli",
+        "bad_duration": ";no; Kesto ei kelpaa (aikalisä: enintään 28 päivää, ei tyhjä).",
+        "bad_role": ";no; Roolia ei voi käyttää: sen on oltava sekä sinun että minun ylimmän roolini alla.",
+        "triggers_empty": "Ei vielä laukaisimia.",
+        "btn_add": "Lisää laukaisin tai vastaus",
+        "pattern_label": "Laukaisin (säännöllinen lauseke)",
+        "response_label": "Vastaus",
+        "bad_regex": ";no; Virheellinen laukaisin: {error}",
+        "limit": ";warning; Raja saavutettu.",
+        "duplicate": ";warning; Tämä vastaus on jo olemassa.",
+        "avatar_line": "**Avatar:** {value}",
+        "banner_line": "**Banneri:** {value}",
+        "btn_upload_avatar": "Lataa avatar",
+        "btn_upload_banner": "Lataa banneri",
+        "btn_reset_avatar": "Palauta avatar",
+        "btn_reset_banner": "Palauta banneri",
+        "file_label": "Kuva tai GIF",
+        "sections": {
+            "language": {
+                "name": "Kieli",
+                "description": "Botin kieli täällä"
+            },
+            "permissions": {
+                "name": "Oikeudet",
+                "description": "Kuka saa tehdä mitä, myös estolistat"
+            },
+            "logs": {
+                "name": "Lokit",
+                "description": "Lokikanava ja luokat"
+            },
+            "levels": {
+                "name": "Tasot",
+                "description": "XP, palkinnot, tasokortti"
+            },
+            "triggers": {
+                "name": "Laukaisimet",
+                "description": "Automaattiset vastaukset"
+            },
+            "sticky_roles": {
+                "name": "Roolien säilytys",
+                "description": "Roolit takaisin palaaville"
+            },
+            "voice": {
+                "name": "Väliaikaiset äänikanavat",
+                "description": "Aula, kategoria, nimimalli"
+            },
+            "honeypot": {
+                "name": "Hunajapurkki",
+                "description": "Ansakanava roskapostibotteja vastaan"
+            },
+            "birthdays": {
+                "name": "Syntymäpäivät",
+                "description": "Missä jäseniä onnitellaan"
+            },
+            "personalization": {
+                "name": "Botin profiili",
+                "description": "Avatar ja banneri tällä palvelimella"
+            },
+            "warns": {
+                "name": "Varoitusten rangaistukset",
+                "description": "Mitä tapahtuu kullakin määrällä"
+            }
+        },
+        "btn_reset_all": "Palauta molemmat",
+        "btn_list": "Kaikki oikeudet",
+        "pick_trigger": "Avaa laukaisin",
+        "pick_response": "Poista vastaus",
+        "btn_add_response": "Lisää vastaus",
+        "btn_delete_trigger": "Poista laukaisin",
+        "btn_to_list": "Kaikki laukaisimet",
+        "warns": {
+            "empty": "Rangaistuksia ei ole asetettu.",
+            "no_actions": "ei vielä toimia",
+            "count_label": "Aktiivisia varoituksia",
+            "level_title": "Aktiivisia varoituksia: {count}",
+            "pick_level": "Avaa taso",
+            "btn_add": "Lisää taso",
+            "btn_timeout": "Aikalisä",
+            "btn_removal": "Potku / Porttikielto",
+            "btn_roles": "Roolit",
+            "btn_xp": "XP ja ääni",
+            "btn_delete": "Poista taso",
+            "btn_to_list": "Kaikki tasot",
+            "timeout_label": "Kesto (tyhjä: ei, max 28 pv)",
+            "ban_label": "Kiellon kesto (tyhjä: pysyvä)",
+            "removal_none": "Ei mitään",
+            "removal_kick": "Potku",
+            "removal_ban": "Porttikielto",
+            "add_roles_label": "Annettavat roolit",
+            "remove_roles_label": "Poistettavat roolit",
+            "xp_label": "Vähennettävä XP",
+            "voice_label": "Vähennettävä ääniaika (esim. 2h)",
+            "bad_number": ";no; Virheellinen arvo.",
+            "levels_off": "Tasojärjestelmä on pois: XP:tä ja ääniaikaa ei vähennetä.",
+            "final": "**Ylimmällä tasolla:** {mode}",
+            "modes": {
+                "reset": {
+                    "name": "Rankaise ja nollaa",
+                    "description": "Kaikki varoitukset vanhenevat"
+                },
+                "keep": {
+                    "name": "Sen jälkeen ilman rangaistusta",
+                    "description": "Seuraavat vain tallennetaan"
+                },
+                "repeat": {
+                    "name": "Toista ankarin rangaistus",
+                    "description": "Jokaisesta seuraavasta"
+                }
+            }
         }
     }
 }

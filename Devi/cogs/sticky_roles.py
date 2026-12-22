@@ -3,11 +3,10 @@ from disnake.ext import commands, tasks
 
 import i18n
 from db import db_cursor
-from discord_i18n import localized
 from cogs.guild_logs.logs import LogCategory, LogColor, send_log
 from emojis import get_component_emoji
 from paths import env_int
-from permissions import Permission, has_permissions, require_permissions
+from permissions import Permission, has_permissions
 
 # Saved roles older than this are deleted. 0 or less keeps them until the member returns.
 RETENTION_DAYS = env_int("STICKY_ROLES_RETENTION_DAYS", 180)
@@ -611,18 +610,6 @@ class StickyRolesCog(commands.Cog):
         await self.bot.wait_until_ready()
 
     # ------------------------------------------------------------------ commands
-
-    @commands.slash_command(
-        name="sticky_roles",
-        description=localized("commands.sticky_roles.description"),
-        contexts=disnake.InteractionContextTypes(guild=True),
-    )
-    @require_permissions([{Permission.ManageStickyRoles: True}, {disnake.Permissions(administrator=True): True}])
-    async def sticky_roles_command(self, inter: disnake.ApplicationCommandInteraction):
-        await inter.response.defer(ephemeral=True)
-        view = StickyRolesView(self, inter)
-        await inter.edit_original_response(embed=view.embed(), view=view)
-
 
 def setup(bot: commands.Bot):
     bot.add_cog(StickyRolesCog(bot))

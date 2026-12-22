@@ -4,9 +4,9 @@ from disnake.ext import commands
 import permissions, i18n
 from i18n import LocaleObject
 
-from permissions import grant_permissions, revoke_permissions, get_permissions, Permission, PermissionCheckType, all_permissions, require_permissions
+from permissions import grant_permissions, revoke_permissions, get_permissions, Permission, PermissionCheckType, all_permissions, require_permissions, has_permissions
 from discord_i18n import localized
-from emojis import get_component_emoji
+from emojis import get_component_emoji, format_custom_emojis
 from cogs.guild_logs.logs import LogCategory, LogColor, send_log
 
 ALL_PERMISSIONS = list(filter(
@@ -85,47 +85,90 @@ def build_object_type_options(guild_id: int) -> list[disnake.SelectOption]:
     ]
 
 
-def build_permission_select_options(guild_id: int, resolved: Permission) -> list[disnake.SelectOption]:
-    options = []
+# Admin first: it already includes most of the rest.
+_PANEL_FLAGS = [Permission.Admin] + [flag for flag in ALL_PERMISSIONS if flag != Permission.Admin]
 
-    for flag in ALL_PERMISSIONS:
-        label_text = i18n.t(
-            f"commands.permissions_manage.choices.{flag.name}",
-            locale=guild_id,
-        )
+_PERMISSION_EMOJIS = {
+    "Admin": "crown", "ManageMention": "loudspeaker", "MentionBlackList": "bell_muted",
+    "ManageTriggers": "chat", "TTS": "volume", "Send": "outbox", "AiBlackList": "robot",
+    "Giveaways": "party", "Warnings": "warning", "MusicBlackList": "muted", "ManageLogs": "scroll",
+    "ManageHoneypots": "no_entry", "ManageStickyRoles": "theater_masks",
+    "ManageBotPersonalization": "pencil", "ManageLevelSystem": "chart",
+}
 
-        is_set = (
-            (resolved & Permission.Admin) == Permission.Admin
-            if flag == Permission.Admin
-            else (resolved & flag) == flag
-        )
+_PERMISSIONS_FIELD_ID = "permissions"
 
-        emoji = get_component_emoji("mark", "✅") if is_set else get_component_emoji("no", "▫️")
-        options.append(
-            disnake.SelectOption(
-                label=label_text,
+
+def _permission_name(flag: Permission, guild_id: int) -> str:
+    return i18n.t(f"commands.permissions_manage.choices.{flag.name}", locale=guild_id)
+
+
+def _permission_description(flag: Permission, guild_id: int) -> str:
+    return i18n.t(f"permissions_cmd.descriptions.{flag.name}", locale=guild_id)
+
+
+def _is_granted(resolved: Permission, flag: Permission) -> bool:
+    return (resolved & flag) == flag
+
+
+def _can_manage(inter: disnake.Interaction) -> bool:
+    member = inter.author
+    return member.guild_permissions.administrator or has_permissions(member, inter.channel, Permission.Admin)
+
+
+class _PermissionsModal(disnake.ui.Modal):
+    """A multi-select of every permission: selected = granted."""
+
+    def __init__(self, view: "ManagePanelView", guild_id: int):
+        resolved = get_permissions(guild_id, view.object_type, view.target_id)
+        is_admin = _is_granted(resolved, Permission.Admin)
+        options = []
+        for flag in _PANEL_FLAGS:
+            # With Admin, the permissions it includes are not ticked on their own,
+            # otherwise unticking Admin alone would change nothing.
+            covered = is_admin and flag != Permission.Admin and _is_granted(Permission.Admin, flag)
+            options.append(disnake.SelectOption(
+                label=_permission_name(flag, guild_id)[:100],
                 value=flag.name,
-                emoji=emoji,
+                description=_permission_description(flag, guild_id)[:100],
+                emoji=get_component_emoji(_PERMISSION_EMOJIS[flag.name]),
+                default=_is_granted(resolved, flag) and not covered,
+            ))
+
+        def text(key: str) -> str:
+            return i18n.t(f"permissions_cmd.{key}", locale=guild_id, custom_emojis=False)
+
+        super().__init__(
+            title=text("modal_title")[:45],
+            components=[
+                disnake.ui.Label(
+                    text("modal_label")[:45],
+                    disnake.ui.StringSelect(
+                        custom_id=_PERMISSIONS_FIELD_ID,
+                        placeholder=text("modal_placeholder")[:100],
+                        options=options,
+                        min_values=0,
+                        max_values=len(options),
+                        required=False,
+                    ),
+                    description=text("modal_hint")[:100],
+                ),
+            ],
+            timeout=600,
+        )
+        self.view = view
+
+    async def callback(self, inter: disnake.ModalInteraction):
+        if not _can_manage(inter):
+            return await inter.response.send_message(
+                i18n.t("settings_cog.no_access", locale=inter.guild_id), ephemeral=True
             )
-        )
-
-    if Permission.Admin not in ALL_PERMISSIONS:
-        is_set = (resolved & Permission.Admin) == Permission.Admin
-        label_text = i18n.t(
-            "commands.permissions_manage.choices.Admin",
-            locale=guild_id,
-        )
-
-        options.insert(
-            0,
-            disnake.SelectOption(
-                label=label_text,
-                value=Permission.Admin.name,
-                emoji=get_component_emoji("mark", "✅") if is_set else get_component_emoji("no", "▫️"),
-            ),
-        )
-
-    return options
+        picked = inter.values.get(_PERMISSIONS_FIELD_ID) or []
+        selected = 0
+        for flag in _PANEL_FLAGS:
+            if flag.name in picked:
+                selected |= int(flag)
+        await self.view.apply_permissions(inter, selected)
 
 
 def build_manage_panel(
@@ -143,19 +186,34 @@ def build_manage_panel(
         if object_type == PermissionCheckType.User and target_user
         else format_target_name(inter, object_type, target_id)
     )
-    names = describe_permissions(guild_id, resolved)
+    def block(flags: list[Permission]) -> str:
+        if not flags:
+            return f"-# *{i18n.t('logs_cog.config.none', locale=guild_id)}*"
+        return "\n".join(
+            format_custom_emojis(f";{_PERMISSION_EMOJIS[flag.name]};")
+            + f" **{_permission_name(flag, guild_id)}**\n-# {_permission_description(flag, guild_id)}"
+            for flag in flags
+        )
+
+    granted = [flag for flag in _PANEL_FLAGS if _is_granted(resolved, flag)]
+    missing = [flag for flag in _PANEL_FLAGS if not _is_granted(resolved, flag)]
+
+    def title(key: str, flags: list[Permission]) -> str:
+        return i18n.t(f"permissions_cmd.{key}", locale=guild_id, count=len(flags), total=len(_PANEL_FLAGS))
 
     embed = disnake.Embed(
-        title=i18n.t("permissions_cmd.manage_panel_title", locale=guild_id),
-        description=i18n.t("permissions_cmd.manage_panel_target", locale=guild_id, target=target_name),
-        color=disnake.Color.blurple(),
+        description="\n".join([
+            f"## {i18n.t('permissions_cmd.manage_panel_title', locale=guild_id)}",
+            "> " + i18n.t("permissions_cmd.manage_panel_target", locale=guild_id, target=target_name),
+            "",
+            f"### {title('granted_title', granted)}",
+            block(granted),
+            "",
+            f"### {title('missing_title', missing)}",
+            block(missing),
+        ])[:4096],
+        color=disnake.Color.purple(),
     )
-    embed.add_field(
-        name=i18n.t("permissions_cmd.manage_panel_current", locale=guild_id),
-        value="\n".join(f"• {n}" for n in names) if names else i18n.t("permissions_cmd.manage_panel_current_empty", locale=guild_id),
-        inline=False,
-    )
-    embed.set_footer(text=i18n.t("permissions_cmd.manage_panel_footer", locale=guild_id))
 
     view = ManagePanelView(author_id, guild_id, object_type, target_id, resolved, target_user)
     return embed, view
@@ -170,6 +228,7 @@ class _AuthorGuardedView(disnake.ui.View):
         super().__init__(timeout=timeout)
         self.author_id = author_id
         self.message: disnake.Message | None = None
+        self.home = None  # set when the panel is opened from /settings
 
     async def interaction_check(self, inter: disnake.MessageInteraction) -> bool:
         if inter.author.id != self.author_id:
@@ -178,7 +237,24 @@ class _AuthorGuardedView(disnake.ui.View):
                 ephemeral=True,
             )
             return False
+        if self.home is not None and not self.home.allowed(inter):
+            await inter.response.send_message(
+                i18n.t("settings_cog.no_access", locale=inter.guild_id), ephemeral=True
+            )
+            return False
         return True
+
+    def set_home(self, home, guild_id: int) -> None:
+        self.home = home
+        home.attach(self, guild_id)
+
+    async def _show(self, inter: disnake.MessageInteraction, embed: disnake.Embed, view: "_AuthorGuardedView"):
+        """Replaces this step with the next one."""
+        if self.home is not None:
+            view.set_home(self.home, inter.guild_id)
+        self.stop()  # the timeout of a replaced step must not strip the new one
+        await inter.response.edit_message(embed=embed, view=view)
+        view.message = inter.message
 
     async def on_timeout(self):
         if self.message is not None:
@@ -223,8 +299,7 @@ class ObjectTypeSelectView(_AuthorGuardedView):
 
         if object_type == PermissionCheckType.Guild:
             embed, view = build_manage_panel(inter, PermissionCheckType.Guild, inter.guild_id, self.author_id)
-            await inter.response.edit_message(embed=embed, view=view)
-            view.message = inter.message
+            await self._show(inter, embed, view)
             return
 
         view = ObjectSelectView(self.author_id, inter.guild_id, object_type)
@@ -232,8 +307,7 @@ class ObjectTypeSelectView(_AuthorGuardedView):
             description=i18n.t("permissions_cmd.manage_select_object_prompt", locale=inter.guild_id),
             color=disnake.Color.blurple(),
         )
-        await inter.response.edit_message(embed=embed, view=view)
-        view.message = inter.message
+        await self._show(inter, embed, view)
 
 
 class ObjectSelectView(_AuthorGuardedView):
@@ -269,8 +343,7 @@ class ObjectSelectView(_AuthorGuardedView):
         target_id = int(inter.values[0])
 
         embed, view = build_manage_panel(inter, self.object_type, target_id, self.author_id)
-        await inter.response.edit_message(embed=embed, view=view)
-        view.message = inter.message
+        await self._show(inter, embed, view)
 
     async def on_back(self, inter: disnake.MessageInteraction):
         view = ObjectTypeSelectView(self.author_id, inter.guild_id)
@@ -278,14 +351,11 @@ class ObjectSelectView(_AuthorGuardedView):
             description=i18n.t("permissions_cmd.manage_select_type_prompt", locale=inter.guild_id),
             color=disnake.Color.blurple(),
         )
-        await inter.response.edit_message(embed=embed, view=view)
-        view.message = inter.message
+        await self._show(inter, embed, view)
 
 
 class ManagePanelView(_AuthorGuardedView):
-    """Step 3: a panel showing the object's current permissions + a select menu
-      for instant toggling (click a permission to grant it if
-      it is missing, or revoke it if it is already granted)."""
+    """Step 3: the object's permissions, edited in a modal like the log categories."""
 
     def __init__(
             self,
@@ -301,38 +371,43 @@ class ManagePanelView(_AuthorGuardedView):
         self.target_id = target_id
         self.target_user = target_user
 
-        select = disnake.ui.StringSelect(
-            placeholder=i18n.t("permissions_cmd.manage_toggle_placeholder", locale=guild_id),
-            options=build_permission_select_options(guild_id, resolved),
-            custom_id="permissions_manage_toggle",
+        buttons = (
+            ("btn_edit", "writing", disnake.ButtonStyle.primary, self.on_edit, False),
+            ("btn_revoke_all", "no", disnake.ButtonStyle.danger, self.on_revoke_all,
+             not any(int(resolved) & int(flag) for flag in _PANEL_FLAGS)),
         )
-        select.callback = self.on_toggle
-        self.add_item(select)
+        for key, emoji, style, handler, disabled in buttons:
+            button = disnake.ui.Button(
+                label=i18n.t(f"permissions_cmd.{key}", locale=guild_id, custom_emojis=False)[:80],
+                emoji=get_component_emoji(emoji),
+                style=style,
+                disabled=disabled,
+                row=0,
+            )
+            button.callback = handler
+            self.add_item(button)
         self.add_back_button(guild_id)
 
-    async def on_toggle(self, inter: disnake.MessageInteraction):
-        flag = Permission[inter.values[0]]
+    async def on_edit(self, inter: disnake.MessageInteraction):
+        await inter.response.send_modal(_PermissionsModal(self, inter.guild_id))
+
+    async def on_revoke_all(self, inter: disnake.MessageInteraction):
+        await self.apply_permissions(inter, 0)
+
+    async def apply_permissions(self, inter: disnake.Interaction, selected: int) -> None:
         guild_id = inter.guild_id
+        managed = 0
+        for flag in _PANEL_FLAGS:
+            managed |= int(flag)
 
-        resolved = get_permissions(guild_id, self.object_type, self.target_id)
-        is_set = (resolved & Permission.Admin) == Permission.Admin if flag == Permission.Admin else flag in resolved
+        before = int(get_permissions(guild_id, self.object_type, self.target_id))
+        after = (before & ~managed) | selected
+        granted, revoked = after & ~before, before & ~after
 
-        if is_set:
-            revoke_permissions(guild_id, self.object_type, self.target_id, flag)
-        else:
-            grant_permissions(guild_id, self.object_type, self.target_id, flag)
-
-        await send_log(
-            inter.guild,
-            i18n.t("logs_cog.titles.permissions_revoked" if is_set else "logs_cog.titles.permissions_granted", locale=guild_id),
-            color=LogColor.Bot,
-            category=LogCategory.permissions,
-            fields=[
-                (i18n.t("logs_cog.fields.target", locale=guild_id), format_target_name(inter, self.object_type, self.target_id)),
-                (i18n.t("logs_cog.fields.permission", locale=guild_id), f"`{flag.name}`"),
-                (i18n.t("logs_cog.fields.moderator", locale=guild_id), f"{inter.author.mention} ({inter.author.id})"),
-            ],
-        )
+        if revoked:
+            revoke_permissions(guild_id, self.object_type, self.target_id, Permission(revoked))
+        if granted:
+            grant_permissions(guild_id, self.object_type, self.target_id, Permission(granted))
 
         embed, view = build_manage_panel(
             inter,
@@ -341,8 +416,26 @@ class ManagePanelView(_AuthorGuardedView):
             self.author_id,
             target_user=self.target_user,
         )
-        await inter.response.edit_message(embed=embed, view=view)
-        view.message = inter.message
+        await self._show(inter, embed, view)
+
+        for changed, title in ((granted, "permissions_granted"), (revoked, "permissions_revoked")):
+            if not changed:
+                continue
+            names = ", ".join(f"`{flag.name}`" for flag in _PANEL_FLAGS if (changed & int(flag)) == int(flag))
+            await send_log(
+                inter.guild,
+                i18n.t(f"logs_cog.titles.{title}", locale=guild_id),
+                color=LogColor.Bot,
+                category=LogCategory.permissions,
+                fields=[
+                    (i18n.t("logs_cog.fields.target", locale=guild_id),
+                     format_target_name(inter, self.object_type, self.target_id)),
+                    # Part of Admin can change without any whole permission doing so.
+                    (i18n.t("logs_cog.fields.permission", locale=guild_id), names or f"`{Permission(changed)!r}`"),
+                    (i18n.t("logs_cog.fields.moderator", locale=guild_id),
+                     f"{inter.author.mention} ({inter.author.id})"),
+                ],
+            )
 
     async def on_back(self, inter: disnake.MessageInteraction):
         guild_id = inter.guild_id
@@ -361,8 +454,7 @@ class ManagePanelView(_AuthorGuardedView):
                 color=disnake.Color.blurple(),
             )
 
-        await inter.response.edit_message(embed=embed, view=view)
-        view.message = inter.message
+        await self._show(inter, embed, view)
 
 
 def _split_long_line(line: str, max_length: int) -> list[str]:
@@ -456,6 +548,43 @@ def paginate_sections(sections: list[str], max_page_length: int = 3800) -> list[
     return pages or [""]
 
 
+def build_list_pages(inter: disnake.Interaction) -> list[str]:
+    """Every permission granted on the server, split into embed-sized pages."""
+    snapshot = all_permissions(inter.guild_id)
+
+    sections: list[str] = []
+
+    guild_names = describe_permissions(inter.guild_id, snapshot["guild"])
+    if guild_names:
+        sections.append(
+            f"**{i18n.t('permissions_cmd.section_guild', locale=inter.guild_id)}**\n"
+            + ", ".join(guild_names)
+        )
+
+    user_lines = format_permissions_block(inter, inter.guild_id, PermissionCheckType.User, snapshot["users"])
+    if user_lines:
+        sections.append(
+            f"**{i18n.t('permissions_cmd.section_users', locale=inter.guild_id)}**\n"
+            + "\n".join(f"• {line}" for line in user_lines)
+        )
+
+    role_lines = format_permissions_block(inter, inter.guild_id, PermissionCheckType.Role, snapshot["roles"])
+    if role_lines:
+        sections.append(
+            f"**{i18n.t('permissions_cmd.section_roles', locale=inter.guild_id)}**\n"
+            + "\n".join(f"• {line}" for line in role_lines)
+        )
+
+    channel_lines = format_permissions_block(inter, inter.guild_id, PermissionCheckType.Channel, snapshot["channels"])
+    if channel_lines:
+        sections.append(
+            f"**{i18n.t('permissions_cmd.section_channels', locale=inter.guild_id)}**\n"
+            + "\n".join(f"• {line}" for line in channel_lines)
+        )
+
+    return paginate_sections(sections) if sections else []
+
+
 class PermissionsListView(disnake.ui.View):
     def __init__(self, pages: list[str], title: str, gid: int, author_id: int):
         super().__init__(timeout=180)
@@ -536,31 +665,6 @@ class PermissionCog(commands.Cog):
     def __init__(self, bot):
         self.bot: commands.Bot = bot
 
-    @commands.slash_command(
-        name="permissions",
-        description=localized("commands.permissions.description"),
-        contexts=disnake.InteractionContextTypes(guild=True)
-    )
-    @require_permissions([{Permission.Admin: True}, {disnake.Permissions(administrator=True): True}])
-    async def permissions_command(self, inter: disnake.ApplicationCommandInteraction):
-        # Command group
-        pass
-
-    @permissions_command.sub_command(
-        name="manage",
-        description=localized("commands.permissions_manage.description"),
-    )
-    async def permissions_command_manage(self, inter: disnake.ApplicationCommandInteraction):
-        view = ObjectTypeSelectView(inter.author.id, inter.guild_id)
-        embed = disnake.Embed(
-            description=i18n.t("permissions_cmd.manage_select_type_prompt", locale=inter.guild_id),
-            color=disnake.Color.blurple(),
-        )
-
-        await inter.response.send_message(embed=embed, view=view, ephemeral=True)
-        view.message = await inter.original_message()
-        return None
-
     @commands.message_command(
         name=localized("commands.permissions_manage_message.name"),
         install_types=disnake.ApplicationInstallTypes.all(),
@@ -579,67 +683,6 @@ class PermissionCog(commands.Cog):
         await inter.response.send_message(embed=embed, view=view, ephemeral=True)
         view.message = await inter.original_message()
         return None
-
-    @permissions_command.sub_command(
-        name="list",
-        description=localized("commands.permissions_list.description")
-    )
-    async def permissions_command_list(self, inter: disnake.ApplicationCommandInteraction):
-        snapshot = all_permissions(inter.guild_id)
-
-        sections: list[str] = []
-
-        guild_names = describe_permissions(inter.guild_id, snapshot["guild"])
-        if guild_names:
-            sections.append(
-                f"**{i18n.t('permissions_cmd.section_guild')}**\n"
-                + ", ".join(guild_names)
-            )
-
-        user_lines = format_permissions_block(inter, inter.guild_id, PermissionCheckType.User, snapshot["users"])
-        if user_lines:
-            sections.append(
-                f"**{i18n.t('permissions_cmd.section_users')}**\n"
-                + "\n".join(f"• {line}" for line in user_lines)
-            )
-
-        role_lines = format_permissions_block(inter, inter.guild_id, PermissionCheckType.Role, snapshot["roles"])
-        if role_lines:
-            sections.append(
-                f"**{i18n.t('permissions_cmd.section_roles')}**\n"
-                + "\n".join(f"• {line}" for line in role_lines)
-            )
-
-        channel_lines = format_permissions_block(inter, inter.guild_id, PermissionCheckType.Channel, snapshot["channels"])
-        if channel_lines:
-            sections.append(
-                f"**{i18n.t('permissions_cmd.section_channels')}**\n"
-                + "\n".join(f"• {line}" for line in channel_lines)
-            )
-
-        if not sections:
-            return await inter.response.send_message(
-                i18n.t("permissions_cmd.list_all_empty", locale=inter.guild_id),
-                ephemeral=True
-            )
-
-        pages = paginate_sections(sections)
-
-        view = PermissionsListView(
-            pages=pages,
-            title=i18n.t("permissions_cmd.list_all_title", locale=inter.guild_id),
-            gid=inter.guild_id,
-            author_id=inter.author.id,
-        )
-
-        if len(pages) == 1:
-            return await inter.response.send_message(embed=view.build_embed(), ephemeral=True)
-
-        await inter.response.send_message(embed=view.build_embed(), view=view, ephemeral=True)
-        view.message = await inter.original_response()
-
-        return None
-
 
 def setup(bot):
     bot.add_cog(PermissionCog(bot))

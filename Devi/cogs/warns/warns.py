@@ -1,9 +1,12 @@
+import asyncio
+from collections import defaultdict
 from datetime import datetime, timezone
 
 import disnake
 from disnake.ext import commands, tasks
 
 import i18n
+from cogs.warns import punishments
 from duration_utils import parse_duration
 from cogs.guild_logs.logs import send_log, LogColor, LogCategory
 from discord_i18n import localized
@@ -77,6 +80,7 @@ class WarnsCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.warns_db = load_warns()
+        self._member_locks: defaultdict[tuple[int, int], asyncio.Lock] = defaultdict(asyncio.Lock)
         self.expire_warns_loop.start()
 
     def cog_unload(self):
@@ -86,6 +90,46 @@ class WarnsCog(commands.Cog):
         if not self.warns_db:
             return 1
         return max(w["id"] for w in self.warns_db) + 1
+
+    def active_warns(self, guild_id: int, user_id: int) -> list[dict]:
+        return [
+            w for w in self.warns_db
+            if w["user_id"] == user_id and w.get("guild_id") == guild_id and w["status"] == "active"
+        ]
+
+    async def punish(self, member: disnake.Member, moderator: disnake.Member, count: int) -> str:
+        gid = member.guild.id
+        actions, reset = punishments.plan(punishments.get_levels(gid), punishments.get_final_mode(gid), count)
+
+        if not actions:
+            return ""
+
+        done, failed = await punishments.apply(self.bot, member, moderator, count, actions)
+        lines = []
+        if done:
+            lines.append(i18n.t("warns_cog.punish.applied", locale=gid, actions=" · ".join(done)))
+        if failed:
+            lines.append(i18n.t("warns_cog.punish.failed", locale=gid, actions=" · ".join(failed)))
+        # Nothing applied: keep the warnings, so the next one tries again.
+        if reset and done:
+            for warn in self.active_warns(gid, member.id):
+                warn["status"] = "old"
+            save_warns(self.warns_db)
+            lines.append(i18n.t("warns_cog.punish.reset", locale=gid))
+
+        if lines:
+            await send_log(
+                member.guild,
+                i18n.t("warns_cog.punish.log_title", locale=gid, count=count),
+                color=LogColor.Warn,
+                category=LogCategory.warns,
+                fields=[
+                    (i18n.t("logs_cog.fields.user", locale=gid), f"{member.mention} ({member.id})"),
+                    (i18n.t("logs_cog.fields.moderator", locale=gid), f"{moderator.mention} ({moderator.id})"),
+                    (i18n.t("warns_cog.punish.log_result", locale=gid), "\n".join(lines)[:1024]),
+                ],
+            )
+        return "\n".join(lines)
 
     async def check_and_expire_warns(self):
         now = datetime.now(timezone.utc)
@@ -155,6 +199,7 @@ class WarnsCog(commands.Cog):
         if error:
             return await inter.response.send_message(error, ephemeral=True)
 
+        await inter.response.defer()
         await self.check_and_expire_warns()
 
         new_warn = {
@@ -170,6 +215,8 @@ class WarnsCog(commands.Cog):
         }
         self.warns_db.append(new_warn)
         save_warns(self.warns_db)
+
+        active = len(self.active_warns(inter.guild.id, member.id))
 
         duration_display = i18n.t("warns_cog.forever", locale=gid) if expires_at is None else duration
 
@@ -188,21 +235,16 @@ class WarnsCog(commands.Cog):
             thumbnail_url=member.display_avatar.url
         )
 
-        active_warns = [
-            w for w in self.warns_db
-            if w["user_id"] == member.id
-            and w.get("guild_id") == inter.guild.id
-            and w["status"] == "active"
-        ]
-        active_warns.sort(key=lambda w: w["created_at"])
+        # One at a time per member, so two quick warnings cannot punish twice.
+        async with self._member_locks[(gid, member.id)]:
+            # A reset by an earlier warning may already have covered this one.
+            report = await self.punish(member, inter.author, active) if new_warn["status"] == "active" else ""
 
-        await inter.response.send_message(
-            i18n.t(
-                "warns_cog.warn_success", locale=gid,
-                member=member.mention, id=new_warn["id"], reason=reason, duration=duration_display, active_warns=len(active_warns)
-            ),
-            ephemeral=False
+        message = i18n.t(
+            "warns_cog.warn_success", locale=gid,
+            member=member.mention, id=new_warn["id"], reason=reason, duration=duration_display, active_warns=active,
         )
+        await inter.edit_original_response(content=f"{message}\n{report}"[:2000] if report else message)
 
         return None
 
@@ -344,6 +386,3 @@ class WarnsCog(commands.Cog):
                 (i18n.t("warns_cog.field_marked_by", locale=gid), f"{inter.author.mention} ({inter.author.id})"),
             ]
         )
-
-def setup(bot: commands.Bot):
-    bot.add_cog(WarnsCog(bot))

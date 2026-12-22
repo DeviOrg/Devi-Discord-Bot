@@ -167,7 +167,7 @@ def build_main_embed(gid: int) -> disnake.Embed:
 
     embed.add_field(
         name=i18n.t("help.outro.title", locale=gid),
-        value=i18n.t("help.outro.value", locale=gid),
+        value=format_commands(i18n.t("help.outro.value", locale=gid), gid, False),
         inline=False,
     )
 

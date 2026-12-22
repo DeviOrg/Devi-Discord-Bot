@@ -657,42 +657,40 @@ class AiCog(commands.Cog):
             case _:
                 return await inter.response.send_message(f"Bro WTF?", ephemeral=True)
 
-    # @ai_command.sub_command(name="instruction", description=localized("commands.ai_instruction.description"))
-    # @require_permissions({Permission.Developer: True})
-    # TODO: fix command
+    @ai_command.sub_command(name="instruction", description=localized("commands.ai_instruction.description"))
+    @require_permissions({Permission.Developer: True})
     async def ai_instruction(
             self,
             inter: disnake.ApplicationCommandInteraction,
             user_id: str = commands.Param(
-                #name=localized("commands.ai_instruction.param_user_id_name"),
-                #description=localized("commands.ai_instruction.param_user_id")
+                name=localized("commands.ai_instruction.param_user_id_name"),
+                description=localized("commands.ai_instruction.param_user_id"),
             ),
             action: str = commands.Param(
-                #name=localized("commands.ai_instruction.param_action_name"),
-                #description=localized("commands.ai_instruction.param_action"),
-                choices=add_remove_check_choices()
+                name=localized("commands.ai_instruction.param_action_name"),
+                description=localized("commands.ai_instruction.param_action"),
+                choices=add_remove_check_choices(),
             ),
             instruction: str = commands.Param(
                 default="",
-                #name=localized("commands.ai_instruction.param_instruction_name"),
-                #description=localized("commands.ai_instruction.param_instruction")
-            )
+                max_length=1500,
+                name=localized("commands.ai_instruction.param_instruction_name"),
+                description=localized("commands.ai_instruction.param_instruction"),
+            ),
     ):
         try:
-            int_id = int(user_id)
+            int_id = int(user_id.strip())
         except ValueError:
-            return inter.response.send_message("user id is not int", ephemeral=True)
+            return await inter.response.send_message("user id is not int", ephemeral=True)
 
-        match action:
-            case "check":
-                return inter.response.send_message(get_user_instruction(int_id) or "None", ephemeral=True)
-            case "add":
-                if not instruction:
-                    delete_user_instruction(int_id)
-                    return inter.response.send_message("Deleted", ephemeral=True)
-                else:
-                    set_user_instruction(int_id, instruction)
-                    return inter.response.send_message("Saved", ephemeral=True)
-            case _:
-                delete_user_instruction(int_id)
-                return inter.response.send_message("Deleted", ephemeral=True)
+        if action == "check":
+            text = get_user_instruction(int_id) or "None"
+        elif action == "add" and instruction.strip():
+            set_user_instruction(int_id, instruction.strip())
+            text = "Saved"
+        else:
+            # "remove", or "add" with an empty instruction
+            delete_user_instruction(int_id)
+            text = "Deleted"
+
+        return await inter.response.send_message(text, ephemeral=True)

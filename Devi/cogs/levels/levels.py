@@ -16,12 +16,10 @@ from discord_i18n import localized
 from paths import env_float, env_int
 from constants import TECHNICAL_SUPPORT_SERVER
 from cogs.guild_logs.logs import LogColor, send_log
-from permissions import Permission, require_permissions
 
 from cogs.personalization import MAX_FILE_SIZE, ImageCheckError, SOURCE_COMMAND
 
 from .cards import card_state, delete_card, load_card, save_card
-from .config_view import LevelsConfigView
 from .formula import (
     DEFAULT_FORMULA,
     MAX_FORMULA_LENGTH,
@@ -1060,16 +1058,6 @@ class LevelsCog(commands.Cog):
             return await inter.edit_original_response(embed=embed)
 
     # ------------------------------------------------------------------ /levels
-
-    @level_command.sub_command(
-        name="config",
-        description=localized("commands.level_config.description")
-    )
-    @require_permissions([{Permission.ManageLevelSystem: True}, {disnake.Permissions(administrator=True): True}])
-    async def level_config(self, inter: disnake.ApplicationCommandInteraction):
-        await inter.response.defer(ephemeral=True)
-        view = LevelsConfigView(self, inter)
-        await inter.edit_original_response(embed=await view.embed(), view=view)
 
     max_xp = MAX_XP_PER_EVENT
     max_voice_minutes = MAX_VOICE_REWARD_MINUTES

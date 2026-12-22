@@ -109,7 +109,7 @@ def save_instructions():
 
         cur.executemany(
             """INSERT INTO ai_custom_user_instructions (user_id, instruction) VALUES (%s, %s)""",
-            list(CUSTOM_USER_INSTRUCTIONS.items()),
+            [(user_id, encrypt(text)) for user_id, text in CUSTOM_USER_INSTRUCTIONS.items()],
         )
 
 
@@ -127,7 +127,7 @@ def load_instructions() -> dict[int, str]:
 
 
 def set_user_instruction(user_id: int, instruction: str):
-    CUSTOM_USER_INSTRUCTIONS[user_id] = encrypt(instruction)
+    CUSTOM_USER_INSTRUCTIONS[user_id] = instruction
     save_instructions()
 
 
