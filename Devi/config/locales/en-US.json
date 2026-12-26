@@ -1543,7 +1543,8 @@
             "honeypot": "Honeypot",
             "language": "Language",
             "sticky_roles": "Sticky roles",
-            "levels": "Level system"
+            "levels": "Level system",
+            "warns": "Warning punishments"
         }
     },
     "playlist_cog": {

@@ -530,6 +530,7 @@ Enable it by setting `DASHBOARD_API_TOKEN` (24+ characters) in `config/.env`; us
 | `PUT /v1/guilds/{id}/birthday-channel`                          | Set or clear the birthday channel                                                                                      |
 | `PUT /v1/guilds/{id}/temp-voice`                                | Set or clear the lobby channel, category and name template                                                             |
 | `PUT /v1/guilds/{id}/honeypot`                                  | Set or clear the honeypot channel and its punishment and duration                                                      |
+| `PUT /v1/guilds/{id}/warns`                                     | Replace the warning punishments: all levels and what happens at the highest one                                        |
 | `PUT /v1/guilds/{id}/sticky-roles`                              | Turn sticky roles on/off, set the mode and replace the role lists (`enabled`, `mode`, `role_ids`, `excluded_role_ids`) |
 | `PUT /v1/guilds/{id}/levels`                                    | Save all level system settings at once (switches, XP, formula, both blacklists)                                        |
 | `POST /v1/guilds/{id}/levels/formula`                           | Check a formula without saving it and get a preview (`formula`)                                                        |

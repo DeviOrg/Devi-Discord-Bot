@@ -1543,7 +1543,8 @@
             "honeypot": "Ansakanava",
             "language": "Kieli",
             "sticky_roles": "Säilyvät roolit",
-            "levels": "Tasojärjestelmä"
+            "levels": "Tasojärjestelmä",
+            "warns": "Varoitusten rangaistukset"
         }
     },
     "playlist_cog": {

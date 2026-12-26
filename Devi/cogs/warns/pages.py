@@ -7,8 +7,8 @@ from duration_utils import parse_duration_seconds
 from emojis import get_component_emoji
 
 Style = disnake.ButtonStyle
-MAX_XP = 1_000_000_000
-MAX_ROLES = 10
+MAX_XP = punishments.MAX_XP
+MAX_ROLES = punishments.MAX_ROLES
 
 
 class WarnPagesMixin:

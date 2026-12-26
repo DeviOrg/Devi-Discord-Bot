@@ -1542,7 +1542,8 @@
             "honeypot": "Fallenkanal",
             "language": "Sprache",
             "sticky_roles": "Persistente Rollen",
-            "levels": "Levelsystem"
+            "levels": "Levelsystem",
+            "warns": "Strafen für Verwarnungen"
         }
     },
     "playlist_cog": {

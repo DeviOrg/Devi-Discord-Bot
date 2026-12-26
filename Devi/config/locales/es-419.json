@@ -1543,7 +1543,8 @@
             "honeypot": "Canal trampa",
             "language": "Idioma",
             "sticky_roles": "Roles persistentes",
-            "levels": "Sistema de niveles"
+            "levels": "Sistema de niveles",
+            "warns": "Sanciones por advertencias"
         }
     },
     "playlist_cog": {

@@ -21,6 +21,8 @@ MAX_LEVELS = 25
 MAX_WARNS_COUNT = 100
 MAX_TIMEOUT = 28 * 86400
 MAX_BAN = 3650 * 86400
+MAX_XP = 1_000_000_000
+MAX_ROLES = 10
 
 
 def get_levels(guild_id: int) -> dict[int, dict]:
@@ -58,6 +60,23 @@ def set_final_mode(guild_id: int, mode: str) -> None:
     if mode not in FINAL_MODES:
         raise ValueError(mode)
     with db_cursor(commit=True) as cur:
+        cur.execute(
+            "INSERT INTO warn_punishment_settings (guild_id, final_mode) VALUES (%s, %s) "
+            "ON CONFLICT (guild_id) DO UPDATE SET final_mode = EXCLUDED.final_mode",
+            (guild_id, mode),
+        )
+
+
+def replace_all(guild_id: int, levels: dict[int, dict], mode: str) -> None:
+    if mode not in FINAL_MODES:
+        raise ValueError(mode)
+    with db_cursor(commit=True) as cur:
+        cur.execute("DELETE FROM warn_punishments WHERE guild_id = %s", (guild_id,))
+        for count, actions in levels.items():
+            cur.execute(
+                "INSERT INTO warn_punishments (guild_id, warn_count, actions) VALUES (%s, %s, %s)",
+                (guild_id, count, json.dumps(actions)),
+            )
         cur.execute(
             "INSERT INTO warn_punishment_settings (guild_id, final_mode) VALUES (%s, %s) "
             "ON CONFLICT (guild_id) DO UPDATE SET final_mode = EXCLUDED.final_mode",

@@ -37,6 +37,7 @@ from aiohttp import web
 from disnake import ChannelType
 from disnake.ext import commands
 
+from cogs.warns import punishments as warn_punishments
 from cogs.birthdays import (
     BIRTHDAY_CHECK_HOUR_UTC,
     get_birthday_channel,
@@ -86,8 +87,9 @@ API_HOST = env_var("DASHBOARD_API_HOST", "127.0.0.1")
 API_PORT = env_int("DASHBOARD_API_PORT", 8765)
 MIN_TOKEN_LENGTH = 24
 
-SECTIONS = ("permissions", "logs", "birthdays", "voice", "honeypot", "sticky_roles", "levels", "personalization", "triggers", "language")
-ADMIN_SECTIONS = {"permissions", "birthdays", "voice", "language"}
+SECTIONS = ("permissions", "logs", "birthdays", "voice", "honeypot", "warns", "sticky_roles", "levels", "personalization",
+            "triggers", "language")
+ADMIN_SECTIONS = {"permissions", "birthdays", "voice", "language", "warns"}
 
 MAX_TRIGGERS_PER_GUILD = 100
 MAX_RESPONSES_PER_TRIGGER = 25
@@ -499,6 +501,89 @@ def _serialize_language(guild) -> dict:
     }
 
 
+def _serialize_warns(bot, guild) -> dict:
+    me = guild.me.guild_permissions
+    levels_cog = bot.get_cog("LevelsCog")
+    levels = []
+    for count, actions in warn_punishments.get_levels(guild.id).items():
+        item = {
+            "count": count,
+            "timeout": actions.get("timeout", 0),
+            "removal": actions.get("removal"),
+            "ban_duration": actions.get("ban_duration", 0),
+            "add_role_ids": [str(role_id) for role_id in actions.get("add_roles", [])],
+            "remove_role_ids": [str(role_id) for role_id in actions.get("remove_roles", [])],
+            "xp": actions.get("xp", 0),
+            "voice": actions.get("voice", 0),  # minutes
+        }
+        levels.append(item)
+
+    return {
+        "levels": levels,
+        "final_mode": warn_punishments.get_final_mode(guild.id),
+        "level_system": bool(levels_cog and levels_cog._guild_settings(guild.id).enabled),
+        "bot_can": {
+            "timeout": me.moderate_members, "kick": me.kick_members,
+            "ban": me.ban_members, "roles": me.manage_roles,
+        },
+        "limits": {
+            "levels": warn_punishments.MAX_LEVELS,
+            "count": warn_punishments.MAX_WARNS_COUNT,
+            "timeout": warn_punishments.MAX_TIMEOUT,
+            "ban": warn_punishments.MAX_BAN,
+            "xp": warn_punishments.MAX_XP,
+            "roles": warn_punishments.MAX_ROLES,
+        },
+    }
+
+
+def _whole(value, maximum: int, code: str, minimum: int = 0) -> int:
+    if value is None:
+        value = 0
+    if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
+        raise ApiError(400, code)
+    return value
+
+
+def _clean_warn_roles(guild, member, raw, saved: list[int]) -> list[int]:
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or len(raw) > warn_punishments.MAX_ROLES:
+        raise ApiError(400, "invalid_role")
+
+    role_ids: list[int] = []
+    for item in raw:
+        role_id = _parse_id(item, code="invalid_role")
+        if role_id not in saved:
+            role = guild.get_role(role_id)
+            if role is None or role.is_default() or role.managed:
+                raise ApiError(400, "invalid_role")
+            if role >= guild.me.top_role or (member.id != guild.owner_id and role >= member.top_role):
+                raise ApiError(400, "warn_role_too_high")
+        if role_id not in role_ids:
+            role_ids.append(role_id)
+    return role_ids
+
+
+def _clean_warn_level(guild, member, raw: dict, saved: dict) -> dict:
+
+    removal = raw.get("removal")
+    if removal not in (None, "kick", "ban"):
+        raise ApiError(400, "invalid_body")
+
+    actions = {
+        "add_roles": _clean_warn_roles(guild, member, raw.get("add_role_ids"), saved.get("add_roles", [])),
+        "remove_roles": _clean_warn_roles(guild, member, raw.get("remove_role_ids"), saved.get("remove_roles", [])),
+        "xp": _whole(raw.get("xp"), warn_punishments.MAX_XP, "invalid_xp_amount"),
+        "voice": _whole(raw.get("voice"), warn_punishments.MAX_BAN // 60, "invalid_duration"),
+        "timeout": _whole(raw.get("timeout"), warn_punishments.MAX_TIMEOUT, "invalid_timeout"),
+        "removal": removal,
+    }
+    if removal == "ban":
+        actions["ban_duration"] = _whole(raw.get("ban_duration"), warn_punishments.MAX_BAN, "invalid_duration")
+    return {key: value for key, value in actions.items() if value}
+
+
 def _compact_duration(seconds: int) -> str:
     parts = []
     for unit, size in (("d", 86400), ("h", 3600), ("m", 60), ("s", 1)):
@@ -629,6 +714,9 @@ class DashboardApi:
         if levels is None:
             sections = sections - {"levels"}
 
+        if self.bot.get_cog("WarnsCog") is None:
+            sections = sections - {"warns"}
+
         settings: dict = {}
         if "logs" in sections:
             settings["logs"] = _serialize_logs(guild.id)
@@ -643,6 +731,8 @@ class DashboardApi:
             settings["permissions"] = _serialize_permissions(guild)
         if "honeypot" in sections:
             settings["honeypot"] = _serialize_honeypot(guild, honeypot)
+        if "warns" in sections:
+            settings["warns"] = _serialize_warns(self.bot, guild)
         if "sticky_roles" in sections:
             settings["sticky_roles"] = _serialize_sticky_roles(guild, sticky_roles)
         if "levels" in sections:
@@ -816,6 +906,40 @@ class DashboardApi:
 
         await self.audit(guild, member, "honeypot", details)
         return web.json_response(_serialize_honeypot(guild, cog))
+
+    async def put_warns(self, request: web.Request) -> web.Response:
+        """Body: {"final_mode": "reset" | "keep" | "repeat", "levels": [...]}"""
+        guild, member, _ = await self.context(request, "warns")
+        if self.bot.get_cog("WarnsCog") is None:
+            raise ApiError(503, "warns_unavailable")
+        body = await _read_json(request)
+
+        mode, raw_levels = body.get("final_mode"), body.get("levels")
+        if mode not in warn_punishments.FINAL_MODES or not isinstance(raw_levels, list):
+            raise ApiError(400, "invalid_body")
+        if len(raw_levels) > warn_punishments.MAX_LEVELS:
+            raise ApiError(400, "too_many_warn_levels")
+
+        saved = warn_punishments.get_levels(guild.id)
+        levels: dict[int, dict] = {}
+        for raw in raw_levels:
+            if not isinstance(raw, dict):
+                raise ApiError(400, "invalid_body")
+            count = _whole(raw.get("count"), warn_punishments.MAX_WARNS_COUNT, "invalid_warn_count", minimum=1)
+            if count in levels:
+                raise ApiError(400, "duplicate_warn_count")
+            levels[count] = _clean_warn_level(guild, member, raw, saved.get(count, {}))
+
+        levels = dict(sorted(levels.items()))
+        warn_punishments.replace_all(guild.id, levels, mode)
+
+        lines = [
+            f"**{count}** → " + (" · ".join(warn_punishments.describe(actions, guild.id).values()) or "—")
+            for count, actions in levels.items()
+        ]
+        final = i18n.t(f"settings_cog.warns.modes.{mode}.name", locale=guild.id)
+        await self.audit(guild, member, "warns", "\n".join(lines + [final]))
+        return web.json_response(_serialize_warns(self.bot, guild))
 
     async def put_sticky_roles(self, request: web.Request) -> web.Response:
         guild, member, _ = await self.context(request, "sticky_roles")
@@ -1344,6 +1468,7 @@ def build_app(bot: commands.Bot, token: str | None = None) -> web.Application:
         web.put("/v1/guilds/{guild_id}/birthday-channel", api.put_birthday_channel),
         web.put("/v1/guilds/{guild_id}/temp-voice", api.put_temp_voice),
         web.put("/v1/guilds/{guild_id}/honeypot", api.put_honeypot),
+        web.put("/v1/guilds/{guild_id}/warns", api.put_warns),
         web.put("/v1/guilds/{guild_id}/sticky-roles", api.put_sticky_roles),
         web.put("/v1/guilds/{guild_id}/levels", api.put_levels),
         web.put("/v1/guilds/{guild_id}/levels/card", api.put_levels_card),
